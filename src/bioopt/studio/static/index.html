@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f5f6f4" />
+    <title>BioOpt Studio</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" aria-label="Project navigation">
+        <a class="brand" href="#" aria-label="BioOpt home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>bioopt<span class="brand-light">studio</span></span>
+        </a>
+        <div class="side-label">Workspace</div>
+        <button class="nav-item active" id="nav-projects" type="button">
+          <span class="nav-icon" aria-hidden="true">▦</span><span>Optimization runs</span>
+        </button>
+        <div class="side-label projects-label">Projects <span id="quest-count" class="count-pill">0</span></div>
+        <div id="quest-list" class="quest-list" aria-label="Optimization runs"></div>
+        <div class="sidebar-spacer"></div>
+        <div class="local-card">
+          <span class="online-dot" aria-hidden="true"></span>
+          <div><strong>Local workspace</strong><small id="service-state">Connecting to BioOpt</small></div>
+          <button id="refresh-button" class="icon-button" type="button" aria-label="Refresh workspace" title="Refresh">↻</button>
+        </div>
+        <div class="sidebar-footer">BioOpt · local research tools</div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Workspace</span><span class="crumb-sep">/</span><strong id="crumb-current">Optimization runs</strong></div>
+          <div class="top-actions">
+            <span class="privacy-label"><span class="privacy-lock" aria-hidden="true">◆</span>Runs stay on this machine</span>
+            <button id="new-run-button" class="button button-primary" type="button"><span aria-hidden="true">＋</span> New optimization</button>
+          </div>
+        </header>
+
+        <section id="overview-view" class="content overview-view" aria-labelledby="page-title">
+          <div class="page-intro">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-rule"></span>Research workspace</div>
+              <h1 id="page-title">Optimization runs</h1>
+              <p>Deploy a bioinformatics workflow, establish a measured baseline, then test focused changes against the same scientific contract.</p>
+            </div>
+            <div class="intro-stamp"><span class="stamp-glyph" aria-hidden="true">B</span><span>Evidence first<br /><b>Every attempt recorded</b></span></div>
+          </div>
+
+          <div class="stats-row" aria-label="Workspace summary">
+            <article class="stat-card"><div class="stat-head"><span>Active runs</span><span class="stat-symbol blue">◷</span></div><strong id="active-count">0</strong><small>Deploying, running, pausing, or paused</small></article>
+            <article class="stat-card"><div class="stat-head"><span>Completed</span><span class="stat-symbol green">✓</span></div><strong id="completed-count">0</strong><small>Runs with a recorded outcome</small></article>
+            <article class="stat-card"><div class="stat-head"><span>Optimizations accepted</span><span class="stat-symbol amber">↗</span></div><strong id="accepted-count">0</strong><small>Passed verification and performance gate</small></article>
+          </div>
+
+          <div class="section-heading"><div><div class="eyebrow small-eyebrow">Your workspace</div><h2>Recent activity</h2></div><span id="last-updated" class="muted-text">Waiting for local service</span></div>
+          <div id="empty-state" class="empty-state">
+            <div class="empty-illustration" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit-core"><i></i><i></i><i></i></span></div>
+            <div class="empty-copy"><span class="eyebrow small-eyebrow">Start with a repository</span><h2>No optimization runs yet</h2><p>BioOpt reads the repository instructions, prepares a local test workflow, and saves the input, baseline, changes, and verification result for each round.</p><button class="button button-primary" id="empty-new-button" type="button">Create your first run <span aria-hidden="true">↗</span></button></div>
+          </div>
+          <div id="runs-table-wrap" class="table-wrap hidden">
+            <table><thead><tr><th>Project</th><th>Stage</th><th>Rounds</th><th>Latest accepted gain</th><th>Updated</th></tr></thead><tbody id="runs-table"></tbody></table>
+          </div>
+          <section class="principles-row" aria-label="Optimization workflow">
+            <div><span class="principle-icon">01</span><span><b>Understand the task</b><small>Repository, data, outputs</small></span></div>
+            <span class="principle-line"></span>
+            <div><span class="principle-icon">02</span><span><b>Measure a baseline</b><small>Same inputs, recorded resources</small></span></div>
+            <span class="principle-line"></span>
+            <div><span class="principle-icon">03</span><span><b>Verify each change</b><small>Evidence decides promotion</small></span></div>
+          </section>
+        </section>
+
+        <section id="detail-view" class="content detail-view hidden" aria-live="polite"></section>
+      </main>
+    </div>
+
+    <dialog id="new-run-dialog" class="run-dialog" aria-labelledby="dialog-title">
+      <form id="new-run-form">
+        <div class="dialog-top"><div><div class="eyebrow small-eyebrow">New workspace</div><h2 id="dialog-title">Set up an optimization</h2><p>Provide a public GitHub repository and an optional small test dataset.</p></div><button id="close-dialog" class="icon-button close-button" type="button" aria-label="Close">×</button></div>
+        <div id="presets-section" class="presets-section hidden"><label class="field-label">Example setup</label><div id="preset-list" class="preset-list"></div></div>
+        <label class="field"><span class="field-label">GitHub repository <em>required</em></span><input id="repository" name="repository" type="url" placeholder="https://github.com/organization/project" required autocomplete="url" /></label>
+        <div class="form-grid"><label class="field"><span class="field-label">Branch, tag, or commit <small>optional</small></span><input id="ref" name="ref" type="text" placeholder="Default branch" /></label><label class="field"><span class="field-label">Small test data <small>optional</small></span><input id="data" name="data" type="text" placeholder="Repo path, HTTPS URL, or local path" /></label></div>
+        <label class="field"><span class="field-label">Task guidance <small>optional</small></span><textarea id="hint" name="hint" rows="3" placeholder="What scientific task should the workflow perform? Which outputs should be preserved?"></textarea></label>
+        <div class="form-grid settings-grid"><label class="field"><span class="field-label">Maximum optimization rounds</span><input id="rounds" name="rounds" type="number" min="1" max="20" value="3" /></label><label class="field"><span class="field-label">Paired repeats per comparison</span><input id="repeats" name="repeats" type="number" min="1" max="10" value="3" /></label><label class="field"><span class="field-label">Minimum speedup gate <small>×, default 1.05</small></span><input id="min-speedup" name="min_speedup" type="number" min="1" step="0.01" value="1.05" /></label><label class="field"><span class="field-label">Timeout per command <small>seconds</small></span><input id="timeout" name="timeout_seconds" type="number" min="1" max="3600" value="300" /></label></div>
+        <div id="form-error" class="form-error hidden" role="alert"></div>
+        <div class="dialog-actions"><span>Setup inspects repository instructions before running the declared workflow.</span><button id="create-button" class="button button-primary" type="submit">Create workspace <span aria-hidden="true">↗</span></button></div>
+      </form>
+    </dialog>
+    <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  </body>
+</html>

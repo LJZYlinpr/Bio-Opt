@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "case_id": "sum-values-demo",
+  "candidate_id": "builtin-sum",
+  "revision": "built-in example v1",
+  "candidate": ["python3", "examples/paired/sum_values.py", "candidate", "examples/paired/input.txt", "{output}/result.txt"]
+}

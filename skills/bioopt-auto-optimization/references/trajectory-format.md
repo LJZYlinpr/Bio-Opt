@@ -4,8 +4,12 @@ Use the same record shape for human and Agent trajectories so BioOpt can retriev
 
 ## What belongs in each library
 
-- **Expert trajectories.** Build an initial set of about five human-led cases from established algorithms or recurring bottlenecks. Each case should show the original implementation, the improved implementation, the reasoning that connects them, and verified outcomes. Treat those reviewed cases as reference examples. The initial set is a curation target.
-- **Agent trajectories.** Scale coverage across a broader set of algorithms and prompts, with roughly 100 algorithms as a possible campaign target. Preserve prompt or configuration identifiers, code revisions, failed and successful trials, and the strength of the evidence. Label any literature-only, extrapolated, and measured results.
+- **Gold.** Target at least 15 expert-led algorithm packages. Preserve the baseline, evidence, decisions, changes, and reproducible outcome.
+- **Silver.** Complete and evaluate autonomous optimization runs for at least 30 algorithm packages. Record the campaign denominator and admit only independently validated results to Silver. Preserve Agent configuration identifiers and code revisions.
+- **Failure Memory.** Keep rejected and inconclusive attempts with the failure evidence, scope, and conditions under which the observation may transfer.
+- **Agent Evolution Archive.** Keep versioned Agent configurations, allowed modifications, evaluation records, and promotion or rollback decisions.
+
+Preserve source and review status for existing curated records. Label literature-only, extrapolated, and measured evidence explicitly.
 
 ## Run record
 
@@ -19,4 +23,4 @@ Use the same record shape for human and Agent trajectories so BioOpt can retriev
 | Full-workload result | Versions, commands, raw run records, output validation, timing scope, performance and resource comparisons, exact tested scale, limitations, and retained implementation. |
 | Status and routing | Origin, evidence level, review status, tags, and the next suitable reuse or experiment. |
 
-Create the complete run record in the project workspace, for example under `trajectories/runs/<task-id>.md`. Keep raw Agent trials and evidence together and link them from the run record. When archive writes are authorized, add a run entry under the expert library and cross-link the Agent records. If publication is unavailable, deliver the local record and the proposed index entry. Mark the entry as Agent-generated and pending expert review until a human approves it for the curated reference set.
+Create the complete run record in the project workspace, for example under `trajectories/runs/<task-id>.md`. Keep raw trials and evidence together and link them from the run record. Route the result by its origin and evaluation status when archive writes are authorized. Preserve the Agent origin when a human reviews or curates an Agent-generated run. If publication is unavailable, deliver the local record and proposed index entry.

@@ -26,6 +26,8 @@ To measure baseline repeatability, give the [paired command runner](../scripts/p
 
 The [NumPy comparator](../scripts/compare_numpy.py) defaults to comparing output keys, shapes, dtypes, and bit patterns. It rejects nonfinite floating-point values and pickled data. Use `--float-key` with `--atol` or `--rtol` only for fields with explicitly approved tolerances. For output formats with special semantics, specify the acceptance criteria and use an independent format-specific comparator. A validation failure must return a nonzero exit status.
 
+For an evaluator-owned task, pass a versioned task document as the manifest and use `--candidate CANDIDATE.json` for the candidate command. Use the same command entry point for combined manifests and split manifests. The source Skill can find the Engine in a BioOpt checkout or in the current Python environment. The packaged Skill includes it.
+
 ## Records to save
 
 - The upstream example, commit, input hashes, commands, environment, patch, device, and resources.

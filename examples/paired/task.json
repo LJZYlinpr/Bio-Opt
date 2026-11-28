@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "case_id": "sum-values-demo",
+  "baseline_revision": "built-in example v1",
+  "claim_scope": "Command wall time including input parsing and output writing",
+  "equivalence_contract": "result.txt contains the same bytes for both implementations",
+  "input_sha256": {
+    "examples/paired/input.txt": "f6b49467f595b1a44e442c198b3df4d221e88efcaabc26254f8e0ad4f79b6242"
+  },
+  "baseline": ["python3", "examples/paired/sum_values.py", "baseline", "examples/paired/input.txt", "{output}/result.txt"],
+  "validate": ["cmp", "{baseline}/result.txt", "{candidate}/result.txt"],
+  "threads": 1,
+  "timeout_seconds": 30,
+  "warmups": 1,
+  "repeats": 3
+}

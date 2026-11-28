@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bioopt"
+version = "0.1.0"
+description = "Evidence-driven performance optimization for bioinformatics workflows"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[project.scripts]
+bioopt = "bioopt.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"bioopt.studio" = ["static/*.html", "static/*.css", "static/*.js"]
+"bioopt.studio.presets.spatialz" = ["*.txt", "*.lock"]

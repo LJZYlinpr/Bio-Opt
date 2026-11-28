@@ -1,0 +1,6 @@
+# Keep old SpatialZ/Scanpy/Squidpy interfaces compatible with their pinned API.
+matplotlib<3.8
+zarr<3
+numcodecs<0.16
+setuptools==80.9.0
+torch==2.2.2+cu118

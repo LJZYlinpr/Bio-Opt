@@ -1,0 +1,1 @@
+torch @ https://download-r2.pytorch.org/whl/cu118/torch-2.2.2%2Bcu118-cp310-cp310-linux_x86_64.whl#sha256=676b99efd763abd76cc4b3f70711ee2a0b85bdeafb656d4365740c807abbba69
