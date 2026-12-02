@@ -1,16 +1,12 @@
-"""Exercise the local HTTP and exact comparison boundaries without a provider call."""
-import http.client
-import json
+"""Exercise the exact comparison and evaluation sandbox."""
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
-import threading
 import unittest
 
 from bioopt.studio.sandbox import evaluation_command
-from bioopt.studio.server import StudioServer
 from bioopt.studio.verify import compare, output_paths
 
 
@@ -57,39 +53,3 @@ Path('output/result').write_text('measured')
                                          protected=(sibling,), cwd=root)
             subprocess.run(command, check=True, timeout=15)
             self.assertEqual((output / "result").read_text(), "measured")
-
-
-class StubController:
-    def list(self):
-        return []
-
-
-class LocalApiTests(unittest.TestCase):
-    def test_health_login_and_origin(self):
-        token = "fixture-token-abcdef1234567890123456"
-        with StudioServer(0, StubController(), {}, token) as server:
-            thread = threading.Thread(target=server.serve_forever, daemon=True)
-            thread.start()
-            connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
-            try:
-                def request(method, path, body=None, **headers):
-                    payload = None if body is None else json.dumps(body)
-                    if payload is not None:
-                        headers["Content-Type"] = "application/json"
-                    connection.request(method, path, payload, headers)
-                    response = connection.getresponse()
-                    return response.status, response.read(), response.getheader("Set-Cookie")
-
-                self.assertEqual(request("GET", "/api/health")[0], 200)
-                self.assertEqual(request("GET", "/api/quests")[0], 401)
-                self.assertEqual(request("POST", "/api/login", {"token": token}, Origin="https://example.com")[0], 403)
-                status, _, cookie = request("POST", "/api/login", {"token": token})
-                self.assertEqual(status, 200)
-                self.assertIn("HttpOnly", cookie)
-                self.assertEqual(json.loads(request("GET", "/api/quests", Cookie=cookie.split(";", 1)[0])[1]), [])
-                self.assertEqual(request("GET", "/", Host="example.com")[0], 421)
-                self.assertIn(b"BioOpt", request("GET", "/")[1])
-            finally:
-                connection.close()
-                server.shutdown()
-                thread.join(timeout=5)

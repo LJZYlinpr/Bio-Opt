@@ -14,7 +14,7 @@ Spatial omics workloads can be slowed by redundant computation, data movement, a
 
 ## Implemented features
 
-The release includes an importable skill, paired timing and independent output verification helpers, and a static website with a six-step interactive SpatialZ case study. The repository includes the original SpatialZ code, manual optimizations, a later batched MENDER benchmark, the SpaGRN data transfer optimization, and the UniST thread configuration comparison. The SpaGRN case documents which results were tested and how the original full-run time was estimated.
+BioOpt 0.1 includes an importable Skill, a paired benchmark engine, automatic Linux process-tree monitoring, independent output verification helpers, and a headless quest runner. The first Gold trajectory documents the human-led SpatialZ optimization. The SpaGRN, UniST, and later SpatialZ cases preserve their own measured scopes and limitations.
 
 ## Technical approach
 
@@ -22,9 +22,7 @@ Verify the local reproduction against the upstream task and fix the scientific a
 
 ## Demo
 
-Open the project showcase in a browser. For offline use, save the HTML and open it locally. [Live showcase](https://ljzylinpr.github.io/Bio-Opt/) · [Download HTML](https://github.com/LJZYlinpr/Bio-Opt/raw/refs/heads/main/docs/index.html)
-
-The six-step SpatialZ walkthrough supports keyboard navigation with the arrow keys. [Interactive walkthrough](https://ljzylinpr.github.io/Bio-Opt/spatialz-story.html)
+The [SpatialZ Gold trajectory](trajectories/gold/spatialz-expression-synthesis/README.md) records the manual optimization, its rejected alternative, and its evidence. The [watch guide](docs/task-monitoring.md) shows how to monitor a normal command through BioOpt or attach to an existing task.
 
 ## Code repository
 

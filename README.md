@@ -1,22 +1,24 @@
-# BioOpt
+# BioOpt 0.1
 
 BioOpt measures and improves the performance of existing bioinformatics workflows under predefined scientific acceptance criteria. Its research goals are to transfer verified optimization experience across algorithms, coordinate heterogeneous compute resources, and determine whether an optimizer can improve its own ability to solve unfamiliar tasks under a fixed budget.
 
-The repository provides a local optimization Studio, a standalone benchmark engine, an importable Skill, and workflow-specific evidence from spatial omics. Studio coordinates deployment and multiple candidate rounds through the Codex CLI and the same paired benchmark used by the Skill. Distributed scheduling and recursive self-improvement remain research milestones. See the [architecture and rollout](docs/architecture.md).
+The repository provides an Agent Skill, a standalone paired benchmark engine, and measured optimization trajectories from spatial omics. A headless quest controller and Codex runner support scripted evaluation. See the [architecture and rollout](docs/architecture.md).
 
-## Open the Studio
+## Use the Skill
 
-```sh
-PYTHONPATH=src python3 -m bioopt studio
-```
+The Skill guides an Agent through verifying a reproduced baseline, profiling, proposing changes, comparing independently reviewed pilots and compatible combinations, and validating the accepted candidate at the target scale. Its benchmark wrapper uses the same Engine.
 
-Open `http://127.0.0.1:21880` using the token in `runs/studio/access-token`. Create a task from a GitHub repository with a small test dataset or choose the SpatialZ example. The [Studio guide](docs/studio.md) covers Linux prerequisites, task inputs, and the optimization loop.
+In Codex, the [Skill directory](skills/bioopt-auto-optimization/) can be placed or linked under the repository's `.agents/skills/` directory and invoked as `$bioopt-auto-optimization`. In Mira, upload the [packaged Skill](skills/bioopt-auto-optimization.skill) or import the source directory from GitHub. See the [Skill entry point](skills/bioopt-auto-optimization/SKILL.md) and [trajectory guide](skills/bioopt-auto-optimization/references/trajectory-format.md).
+
+The [SpatialZ manual optimization](trajectories/gold/spatialz-expression-synthesis/README.md) is the first Gold trajectory and the format reference for new records. See the [trajectory archive instructions and templates](trajectories/README.md) for Gold, Silver, and Failure submissions.
 
 ## Run the Engine
 
 From the repository root, install BioOpt with Python 3.10 or newer. Benchmark execution requires Linux. The core engine has no third-party runtime dependencies.
 
 ```sh
+git clone --branch v0.1.0 --depth 1 https://github.com/LJZYlinpr/Bio-Opt.git
+cd Bio-Opt
 python3 -m pip install -e .
 printf '%s\n' 1 2 3 4 5 > examples/paired/input.txt
 bioopt check examples/paired/task.json --candidate examples/paired/candidate.json
@@ -27,23 +29,22 @@ You can also use `PYTHONPATH=src python3 -m bioopt` in place of `bioopt` from a 
 
 A task manifest fixes the baseline revision, input hashes, verification command, timing scope, and run settings. A candidate manifest supplies an implementation command and its revision. The runner alternates execution order, saves separate logs and output directories, and verifies each pair. The receipt records measured wall time, observed peak RSS, and paired speedup. See the [manifest and receipt reference](docs/benchmark-engine.md).
 
-## Use the Skill
+## Monitor a workload
 
-The Skill guides an Agent through checking a locally reproduced baseline, profiling, proposing changes, reviewing isolated pilots, comparing compatible combinations, and validating an accepted candidate at the target scale. Its benchmark wrapper uses the same Engine. In Mira, upload the [packaged Skill](skills/bioopt-auto-optimization.skill), or import the [Skill directory](skills/bioopt-auto-optimization/) from GitHub and make the Engine available in the execution environment.
+BioOpt monitors the launched process tree automatically and writes resource samples to JSONL. Try a single command or attach to an already-running task owned by your account.
 
-```text
-https://github.com/LJZYlinpr/Bio-Opt/tree/main/skills/bioopt-auto-optimization
+```sh
+bioopt run --out runs/watch-demo -- sleep 3
+python3 -m bioopt.monitor --pid PID --until-exit --log runs/attached.resources.jsonl
 ```
 
-See the [Skill entry point](skills/bioopt-auto-optimization/SKILL.md) and [trajectory guide](skills/bioopt-auto-optimization/references/trajectory-format.md).
-
-To turn a completed optimization run into a Gold, Silver, or Failure record, use the [trajectory archive instructions and templates](trajectories/README.md).
+Replace `PID` with the task's controller PID. The source checkout also provides `python3 tools/watch_user.py`. A single run writes `run.json`, `task.log`, and `task.resources.jsonl` when samples are available. Paired benchmarks save a trace for each arm. The default interval is 0.5 seconds. See the [watch guide](docs/task-monitoring.md) for metrics, attachment, and log interpretation.
 
 ## Existing evidence
 
 | Case | Reported result | Verification scope |
 | --- | --- | --- |
-| SpatialZ manual optimization | Three MERFISH core generation cases on an A100 took 157.229 s before and 39.943 s after optimization, a 3.94× speedup. | Coordinates, labels, MENDER descriptors, and expression matched. See [SpatialZ evidence](algorithms/SpatialZ/README.md). |
+| SpatialZ manual optimization | Three MERFISH core generation cases on an A100 took 157.229 s before and 39.943 s after optimization, a 3.94× speedup. | Coordinates, labels, MENDER descriptors, and expression matched. See the [Gold trajectory](trajectories/gold/spatialz-expression-synthesis/README.md). |
 | SpatialZ Agent optimization | Two paired V100 runs of 12 MERFISH layers recorded 8.40× and 8.70× generation speedups. | Coordinates, labels, and expression matched with a fixed seed per layer. Final merge, writing, and plotting were outside the timed scope. See the [batching trajectory](skills/bioopt-auto-optimization/references/agent-trajectories/spatialz-batched-mender.md). |
 | SpaGRN | A multiprocessing transport change completed the high-resolution tutorial. | A small pairwise comparison matched exactly. The original full-run time is an extrapolation. See the [transport trajectory](skills/bioopt-auto-optimization/references/agent-trajectories/spagrn-transport.md). |
 | UniST | Repeated interpolation timings averaged 6.287 s with two threads and 5.296 s with eight. | The reconstructed TIFF hash matched across all six runs. See the [thread benchmark](algorithms/UniST/README.md). |
@@ -53,10 +54,10 @@ To turn a completed optimization run into a Gold, Silver, or Failure record, use
 | Path | Responsibility |
 | --- | --- |
 | [`src/bioopt/`](src/bioopt/) | Shared manifest parser, local executor, paired benchmark, and CLI. |
-| [`src/bioopt/studio/`](src/bioopt/studio/) | Local Web Studio, quest controller, Codex runner, and optional task presets. |
+| [`src/bioopt/studio/`](src/bioopt/studio/) | Headless quest controller, Codex runner, and optional task presets for scripted pilots. |
 | [`algorithms/`](algorithms/) | Algorithm source provenance, adapters, historical evidence, and reproduction notes. |
 | [`skills/`](skills/) | Host integration, verification helpers, curated and contributed trajectories. |
 | [`trajectories/`](trajectories/) | Gold, Silver, and Failure archives with instructions for preparing new records. |
 | [`optimization-mining/`](optimization-mining/) | Literature-derived strategies and caveats for knowledge retrieval. |
 | [`examples/paired/`](examples/paired/) | Minimal task and candidate example with a locally generated input. |
-| [`docs/`](docs/) | Architecture, Engine reference, and the original [showcase](docs/index.html). |
+| [`docs/`](docs/) | Architecture and Engine reference. |

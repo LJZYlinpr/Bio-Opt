@@ -62,7 +62,7 @@ def _summarize(pairs):
     return summary
 
 
-def run_benchmark(spec: BenchmarkSpec, out: Path, workdir: Path) -> dict:
+def run_benchmark(spec: BenchmarkSpec, out: Path, workdir: Path, *, monitor: bool = True) -> dict:
     """Execute a trusted task in a fresh output directory and return its receipt."""
     out = out.resolve()
     workdir = workdir.resolve(strict=True)
@@ -112,7 +112,7 @@ def run_benchmark(spec: BenchmarkSpec, out: Path, workdir: Path) -> dict:
                 pair["runs"][label] = {"status": "running", "argv": cmd}
                 _save(receipt, receipt_path)
                 raw = run_command(cmd, folder / f"{label}.log", workdir, {**env, "TMPDIR": str(scratch)},
-                                  spec.timeout_seconds)
+                                  spec.timeout_seconds, monitor=monitor and label in IMPLEMENTATIONS)
                 pair["runs"][label].update(raw)
                 if raw["status"] != 0:
                     receipt["status"] = "validation_failed" if label == "validate" else "run_failed"

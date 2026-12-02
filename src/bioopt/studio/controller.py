@@ -216,7 +216,12 @@ class Controller:
         path = self._state_path(quest_id)
         if not path.is_file():
             raise KeyError(f"unknown quest: {quest_id}")
-        return read_json(path)
+        state = read_json(path)
+        # Read older persisted quest schemas through the current API without
+        # making GET itself launch work or rewrite prior history.
+        state.setdefault("goals", [])
+        state.setdefault("goal_start_requested", False)
+        return state
 
     def _save(self, state: dict[str, Any], event: str | None = None, detail: dict[str, Any] | None = None) -> None:
         now = _now()
@@ -411,6 +416,8 @@ class Controller:
                 "baseline_qualification": {"status": "pending", "attempts": []},
                 "incumbent": None,
                 "rounds": [],
+                "goals": [],
+                "goal_start_requested": False,
                 "active_round": None,
                 "pause_requested": False,
                 "error": None,
@@ -429,6 +436,97 @@ class Controller:
             if state.get("status") in {"deploying", "running", "pausing"}:
                 return str(state.get("id"))
         return None
+
+    def submit_goal(self, quest_id: str, goal: str, rounds: int | None = None) -> dict[str, Any]:
+        """Persist an explicit natural-language goal and start or queue its campaign."""
+        text = _safe_str(goal, "goal")
+        if len(text) > 4000:
+            raise ValueError("goal must be at most 4000 characters")
+        with self._lock:
+            state = self._read_state(quest_id)
+            if self._closing:
+                raise RuntimeError("controller is closing")
+            allowed = {"created", "deploying", "deployed", "running", "pausing",
+                       "paused", "completed", "failed", "interrupted"}
+            if state.get("status") not in allowed:
+                raise ValueError(f"cannot submit a goal in state {state.get('status')!r}")
+            if state.get("status") not in {"deploying", "running", "pausing", "paused"}:
+                other = self._active_job(except_id=quest_id)
+                if other:
+                    raise RuntimeError(f"quest {other} is already running in this studio")
+            budget = _bounded_int(rounds, "rounds", 3, _MAX_ROUNDS)
+            goals = state.setdefault("goals", [])
+            entry = {
+                "id": "goal-" + uuid.uuid4().hex[:16],
+                "text": text,
+                "rounds": budget,
+                "status": "queued",
+                "created_at": _now(),
+                "first_round": None,
+                "last_round": None,
+            }
+            goals.append(entry)
+            status = state["status"]
+            if status in {"created", "deploying"} or not state.get("deployment"):
+                state["goal_start_requested"] = True
+                self._save(state, "goal_queued", {"goal_id": entry["id"], "rounds": budget})
+                if status != "deploying":
+                    return self._deploy(quest_id)
+                return deepcopy(state)
+
+            self._save(state, "goal_queued", {"goal_id": entry["id"], "rounds": budget})
+            if status in {"running", "pausing", "paused"}:
+                # The current worker will pick this up at a round boundary. A
+                # paused quest stays paused until its owner explicitly resumes.
+                return deepcopy(state)
+
+            # A just-completed worker may still be in its finally block. Leave
+            # a durable handoff flag for it instead of rejecting the submission.
+            previous = self._workers.get(quest_id)
+            if previous is not None and previous.is_alive():
+                state["goal_start_requested"] = True
+                self._save(state, "goal_handoff_pending", {"goal_id": entry["id"]})
+                return deepcopy(state)
+            self._launch_worker_locked(quest_id, state, "goal_campaign_started")
+            return deepcopy(state)
+
+    def _launch_worker_locked(self, quest_id: str, state: dict[str, Any], event: str) -> None:
+        if self._closing:
+            raise RuntimeError("controller is closing")
+        other = self._active_job(except_id=quest_id)
+        if other:
+            raise RuntimeError(f"quest {other} is already running in this studio")
+        previous = self._workers.get(quest_id)
+        if previous is not None and previous.is_alive() and previous is not threading.current_thread():
+            raise RuntimeError("the previous worker is still finishing its checkpoint")
+        state["status"] = "running"
+        state["pause_requested"] = False
+        state["goal_start_requested"] = False
+        state["error"] = None
+        self._save(state, event)
+        worker = threading.Thread(target=self._worker, args=(quest_id,),
+                                  name=f"bioopt-{quest_id}", daemon=True)
+        self._workers[quest_id] = worker
+        worker.start()
+
+    def _dispatch_pending_goal_locked(self, quest_id: str) -> None:
+        if self._closing:
+            return
+        try:
+            state = self._read_state(quest_id)
+        except KeyError:
+            return
+        if not state.get("goal_start_requested"):
+            return
+        if state.get("status") not in {"deployed", "completed", "failed", "interrupted"}:
+            return
+        if not state.get("deployment"):
+            return
+        try:
+            self._launch_worker_locked(quest_id, state, "goal_campaign_started")
+        except RuntimeError:
+            # Keep the handoff durable; a later explicit action can dispatch it.
+            self._save(state, "goal_handoff_waiting")
 
     def action(self, quest_id: str, action: str) -> dict[str, Any]:
         if action not in {"deploy", "start", "pause", "resume"}:
@@ -464,6 +562,7 @@ class Controller:
                 raise RuntimeError("the previous worker is still finishing its checkpoint")
             state["status"] = "running"
             state["pause_requested"] = False
+            state["goal_start_requested"] = False
             state["error"] = None
             self._save(state, "started" if action == "start" else "resumed")
             worker = threading.Thread(target=self._worker, args=(quest_id,), name=f"bioopt-{quest_id}", daemon=True)
@@ -506,6 +605,11 @@ class Controller:
                 current = self._read_state(quest_id)
                 current["status"] = "failed"
                 current["error"] = f"deployment failed: {type(exc).__name__}: {exc}"
+                current["goal_start_requested"] = False
+                for goal in current.get("goals", []):
+                    if goal.get("status") == "queued":
+                        goal["status"] = "failed"
+                        goal["error"] = current["error"]
                 self._save(current, "deployment_failed", {"error": current["error"]})
         else:
             with self._lock:
@@ -514,10 +618,14 @@ class Controller:
                 current["status"] = "deployed"
                 current["error"] = None
                 self._save(current, "deployed", {"revision": deployment["revision"]})
+                # A caller observing "deployed" can start without waiting for thread teardown.
+                self._workers.pop(quest_id, None)
+                self._dispatch_pending_goal_locked(quest_id)
         finally:
             with self._lock:
                 if self._workers.get(quest_id) is threading.current_thread():
                     self._workers.pop(quest_id, None)
+                self._dispatch_pending_goal_locked(quest_id)
 
     def _validate_deployment(self, deployment: Any) -> dict[str, Any]:
         if not isinstance(deployment, dict):
@@ -795,6 +903,10 @@ class Controller:
                     state["error"] = details
                     state["active_round"] = None
                     state["pause_requested"] = False
+                    for goal in state.get("goals", []):
+                        if goal.get("status") in {"planning", "running"}:
+                            goal["status"] = "failed"
+                            goal["error"] = details
                     self._save(state, "worker_failed", {"error": details, "traceback": trace})
                     with (self._quest_dir(quest_id) / "controller.log").open("a", encoding="utf-8") as stream:
                         stream.write(trace + "\n")
@@ -804,28 +916,200 @@ class Controller:
             with self._lock:
                 if self._workers.get(quest_id) is threading.current_thread():
                     self._workers.pop(quest_id, None)
+                self._dispatch_pending_goal_locked(quest_id)
 
     def _execute_quest(self, quest_id: str) -> None:
         if not self._run_qualification(quest_id):
+            with self._lock:
+                state = self._read_state(quest_id)
+                reason = state.get("error") or "baseline qualification failed"
+                for goal in state.get("goals", []):
+                    if goal.get("status") == "queued":
+                        goal["status"] = "failed"
+                        goal["error"] = reason
+                if state.get("goals"):
+                    self._save(state, "queued_goals_failed_with_baseline", {"error": reason})
             return
         state = self.get(quest_id)
-        for index in range(1, state["config"]["rounds"] + 1):
+        if not state.get("goals"):
+            # Preserve classic Start semantics. If a new goal arrives while
+            # this legacy batch is running, switch to it at the next checkpoint.
+            for index in range(1, state["config"]["rounds"] + 1):
+                state = self.get(quest_id)
+                if state.get("goals"):
+                    break
+                record = next((item for item in state["rounds"] if item.get("index") == index), None)
+                if record and record.get("status") in {"promoted", "rejected", "no_change", "failed"}:
+                    continue
+                if self._pause_at_checkpoint(quest_id):
+                    return
+                self._run_round(quest_id, index)
+                if self._pause_at_checkpoint(quest_id):
+                    return
+
+        while True:
+            if self._pause_at_checkpoint(quest_id):
+                return
             state = self.get(quest_id)
-            record = next((item for item in state["rounds"] if item.get("index") == index), None)
-            if record and record.get("status") in {"promoted", "rejected", "no_change", "failed"}:
+            active = next((goal for goal in state.get("goals", [])
+                           if goal.get("status") in {"planning", "running"}), None)
+            queued = next((goal for goal in state.get("goals", [])
+                           if goal.get("status") == "queued"), None)
+            if active is not None or queued is not None:
+                if not self._run_goal_campaign(quest_id, (active or queued)["id"]):
+                    return
                 continue
-            if self._pause_at_checkpoint(quest_id):
+            with self._lock:
+                state = self._read_state(quest_id)
+                # A submission can race with the final round. Recheck under the
+                # same lock used by submit_goal before completing the quest.
+                if any(goal.get("status") in {"queued", "planning", "running"}
+                       for goal in state.get("goals", [])):
+                    continue
+                if state.get("pause_requested"):
+                    state["status"] = "paused"
+                    state["active_round"] = None
+                    state["pause_requested"] = False
+                    self._save(state, "paused_at_checkpoint")
+                    return
+                state["status"] = "completed"
+                state["active_round"] = None
+                state["pause_requested"] = False
+                state["error"] = None
+                self._save(state, "completed")
                 return
-            self._run_round(quest_id, index)
-            if self._pause_at_checkpoint(quest_id):
-                return
+
+    def _run_goal_campaign(self, quest_id: str, goal_id: str) -> bool:
         with self._lock:
             state = self._read_state(quest_id)
-            state["status"] = "completed"
+            goal = next((item for item in state.get("goals", []) if item.get("id") == goal_id), None)
+            if goal is None:
+                raise ValueError(f"unknown goal: {goal_id}")
+            if goal.get("status") == "queued":
+                next_index = max((item.get("index", 0) for item in state.get("rounds", [])), default=0) + 1
+                goal["status"] = "planning"
+                goal["first_round"] = next_index
+                goal["last_round"] = None
+                self._save(state, "goal_planning_started", {"goal_id": goal_id, "first_round": next_index})
+
+        self._ensure_goal_plan(quest_id, goal_id)
+        state = self.get(quest_id)
+        goal = next(item for item in state.get("goals", []) if item.get("id") == goal_id)
+        first_round = goal.get("first_round")
+        if type(first_round) is not int or first_round < 1:
+            raise ValueError("active goal has no valid first_round")
+        for index in range(first_round, first_round + goal["rounds"]):
+            if self._pause_at_checkpoint(quest_id):
+                return False
+            state = self.get(quest_id)
+            record = next((item for item in state["rounds"] if item.get("index") == index), None)
+            if record and record.get("goal_id") not in (None, goal_id):
+                raise ValueError(f"round {index} belongs to a different goal")
+            if record and record.get("status") in {"promoted", "rejected", "no_change", "failed"}:
+                self._record_goal_round(quest_id, goal_id, index)
+                if record.get("status") == "failed":
+                    self._fail_goal(quest_id, goal_id, self._round_failure(record))
+                    return False
+                continue
+            self._run_round(quest_id, index, goal_id=goal_id)
+            self._record_goal_round(quest_id, goal_id, index)
+            state = self.get(quest_id)
+            record = next(item for item in state["rounds"] if item.get("index") == index)
+            if record.get("status") == "failed":
+                self._fail_goal(quest_id, goal_id, self._round_failure(record))
+                return False
+            if self._pause_at_checkpoint(quest_id):
+                return False
+
+        with self._lock:
+            state = self._read_state(quest_id)
+            goal = next(item for item in state.get("goals", []) if item.get("id") == goal_id)
+            if goal.get("status") == "running":
+                goal["status"] = "completed"
+                self._save(state, "goal_completed", {
+                    "goal_id": goal_id, "first_round": goal.get("first_round"),
+                    "last_round": goal.get("last_round"),
+                })
+        return True
+
+    def _ensure_goal_plan(self, quest_id: str, goal_id: str) -> None:
+        with self._lock:
+            state = self._read_state(quest_id)
+            goal = next(item for item in state.get("goals", []) if item.get("id") == goal_id)
+            if isinstance(goal.get("plan"), dict):
+                if goal.get("status") == "planning":
+                    goal["status"] = "running"
+                    self._save(state, "goal_plan_restored", {"goal_id": goal_id})
+                return
+            if goal.get("status") not in {"planning", "running"}:
+                return
+            deployment = deepcopy(state["deployment"])
+            incumbent = deepcopy(state["incumbent"])
+            history = self._history(state, include_receipt_status=(
+                getattr(self.runner, "policy_version", None) == "G1"
+                or getattr(self.runner, "profile_summary", None) is not None
+            ))
+            text = goal["text"]
+            budget = goal["rounds"]
+        plan_dir = self._quest_dir(quest_id) / "goals" / goal_id / "plan"
+        plan_dir.mkdir(parents=True, exist_ok=True)
+        log_path = plan_dir / "plan.log"
+        deployment["goal_round_budget"] = budget
+        planner = getattr(self.runner, "plan_goal", None)
+        if not callable(planner):
+            raise ValueError("runner does not implement plan_goal for goal campaigns")
+        plan = planner(
+            self._quest_dir(quest_id), deployment, incumbent, text, history, plan_dir, log_path
+        )
+        plan = self._validate_goal_plan(plan)
+        with self._lock:
+            state = self._read_state(quest_id)
+            goal = next(item for item in state.get("goals", []) if item.get("id") == goal_id)
+            goal["plan"] = plan
+            if goal.get("status") == "planning":
+                goal["status"] = "running"
+            self._save(state, "goal_plan_saved", {"goal_id": goal_id})
+
+    @staticmethod
+    def _validate_goal_plan(plan: Any) -> dict[str, Any]:
+        if not isinstance(plan, dict):
+            raise ValueError("runner.plan_goal must return an object")
+        summary = plan.get("summary")
+        steps = plan.get("steps")
+        if not isinstance(summary, str) or not summary.strip() or len(summary) > 4000:
+            raise ValueError("goal plan summary must be a nonempty string of at most 4000 characters")
+        if not isinstance(steps, list) or len(steps) > 20 or any(
+            not isinstance(step, str) or not step.strip() or len(step) > 1000 for step in steps
+        ):
+            raise ValueError("goal plan steps must be a list of at most 20 nonempty strings")
+        return {"summary": summary.strip(), "steps": [step.strip() for step in steps]}
+
+    def _record_goal_round(self, quest_id: str, goal_id: str, index: int) -> None:
+        with self._lock:
+            state = self._read_state(quest_id)
+            goal = next(item for item in state.get("goals", []) if item.get("id") == goal_id)
+            if isinstance(goal.get("last_round"), int) and goal["last_round"] >= index:
+                return
+            goal["last_round"] = index
+            self._save(state, "goal_round_recorded", {"goal_id": goal_id, "round": index})
+
+    @staticmethod
+    def _round_failure(record: dict[str, Any]) -> str:
+        attempt = next((item for item in reversed(record.get("attempts", []))
+                        if item.get("status") == "failed"), {})
+        return attempt.get("error") or f"round {record.get('index')} failed"
+
+    def _fail_goal(self, quest_id: str, goal_id: str, error: str) -> None:
+        with self._lock:
+            state = self._read_state(quest_id)
+            goal = next(item for item in state.get("goals", []) if item.get("id") == goal_id)
+            goal["status"] = "failed"
+            goal["error"] = error
+            state["status"] = "failed"
             state["active_round"] = None
             state["pause_requested"] = False
-            state["error"] = None
-            self._save(state, "completed")
+            state["error"] = f"goal {goal_id} failed: {error}"
+            self._save(state, "goal_failed", {"goal_id": goal_id, "error": error})
 
     def _pause_at_checkpoint(self, quest_id: str) -> bool:
         with self._lock:
@@ -970,13 +1254,19 @@ class Controller:
             history.append(comparison)
         return history
 
-    def _run_round(self, quest_id: str, index: int) -> None:
+    def _run_round(self, quest_id: str, index: int, *, goal_id: str | None = None) -> None:
         with self._lock:
             state = self._read_state(quest_id)
             record = next((item for item in state["rounds"] if item.get("index") == index), None)
             if record is None:
                 record = {"index": index, "status": "running", "attempts": []}
+                if goal_id is not None:
+                    record["goal_id"] = goal_id
                 state["rounds"].append(record)
+            elif goal_id is not None:
+                if record.get("goal_id") not in (None, goal_id):
+                    raise ValueError(f"round {index} belongs to a different goal")
+                record["goal_id"] = goal_id
             record["status"] = "running"
             attempt_dir = self._attempt_directory(quest_id, f"round-{index:03d}-try")
             attempt = {
@@ -985,21 +1275,37 @@ class Controller:
                 "directory": str(attempt_dir.relative_to(self._quest_dir(quest_id))),
                 "started_at": _now(),
             }
+            if goal_id is not None:
+                attempt["goal_id"] = goal_id
             record.setdefault("attempts", []).append(attempt)
             state["active_round"] = f"round:{index}"
             incumbent = deepcopy(state["incumbent"])
             deployment = deepcopy(state["deployment"])
+            goal_record = next((item for item in state.get("goals", [])
+                                if item.get("id") == goal_id), None) if goal_id else None
+            goal_text = goal_record.get("text") if goal_record else None
+            goal_plan = deepcopy(goal_record.get("plan")) if goal_record else None
+            if state["config"].get("hint"):
+                deployment["task_guidance"] = state["config"]["hint"]
             include_receipt_status = (
                 getattr(self.runner, "policy_version", None) == "G1"
                 or getattr(self.runner, "profile_summary", None) is not None
             )
             history = self._history(state, include_receipt_status=include_receipt_status)
-            self._save(state, "optimization_round_started", {"round": index, "attempt": attempt_dir.name})
+            self._save(state, "optimization_round_started", {
+                "round": index, "attempt": attempt_dir.name, "goal_id": goal_id,
+            })
             log_path = attempt_dir / "proposal.log"
         try:
-            proposal = self.runner.propose(
-                self._quest_dir(quest_id), deployment, incumbent, history, attempt_dir, log_path
-            )
+            if goal_id is None:
+                proposal = self.runner.propose(
+                    self._quest_dir(quest_id), deployment, incumbent, history, attempt_dir, log_path
+                )
+            else:
+                proposal = self.runner.propose(
+                    self._quest_dir(quest_id), deployment, incumbent, history, attempt_dir, log_path,
+                    goal=goal_text, goal_plan=goal_plan,
+                )
             if not isinstance(proposal, dict):
                 raise ValueError("runner.propose must return an object")
             proposed = deepcopy(proposal)
@@ -1126,14 +1432,27 @@ class Controller:
     def log(self, quest_id: str) -> str:
         directory = self._quest_dir(quest_id)
         files = [directory / "controller.log", directory / "deploy.log"]
-        files.extend(sorted(directory.glob("attempts/*/proposal.log")))
-        files.extend(sorted(directory.glob("attempts/*/result/pair_*/**/*.log")))
-        chunks = []
+        files.extend(directory.glob("goals/*/plan/*.log"))
+        files.extend(directory.glob("attempts/*/proposal.log"))
+        files.extend(directory.glob("attempts/*/result/pair_*/**/*.log"))
+        modified = []
         for path in files:
-            content = self._tail(path, limit=8192)
+            try:
+                modified.append((path.stat().st_mtime_ns, path))
+            except OSError:
+                continue
+        chunks = []
+        remaining = 24000
+        for _, path in sorted(modified, reverse=True):
+            header = f"=== {path.relative_to(directory)} ===\n"
+            available = remaining - len(header) - 2
+            if available <= 0:
+                break
+            content = self._tail(path, limit=min(8192, available))[-available:]
             if content:
-                chunks.append(f"=== {path.relative_to(directory)} ===\n{content}")
-        return "\n\n".join(chunks)[-24000:]
+                chunks.append(header + content)
+                remaining -= len(header) + len(content) + 2
+        return "\n\n".join(reversed(chunks))
 
     def close(self) -> None:
         """Pause active work at its next durable checkpoint and wait for workers."""

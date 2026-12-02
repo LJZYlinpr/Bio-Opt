@@ -1,5 +1,6 @@
 """Exercise the durable controller with a nonscientific fixture and no model calls."""
 from hashlib import sha256
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -25,6 +26,8 @@ Path(sys.argv[2], 'result.txt').write_text(str(value * 2 + ERROR), encoding='utf
 class FixtureRunner:
     def __init__(self):
         self.proposals = []
+        self.goal_context = []
+        self.plans = []
 
     @staticmethod
     def _implementation(source, delay, error):
@@ -50,8 +53,14 @@ class FixtureRunner:
             "input_sha256": {"data.txt": sha256(data.read_bytes()).hexdigest()},
         }
 
-    def propose(self, quest, deployment, incumbent, history, attempt, log):
+    def plan_goal(self, quest, deployment, incumbent, goal, history, attempt, log):
+        self.plans.append((goal, deployment.get("goal_round_budget")))
+        log.write_text(f"Planned synthetic goal: {goal}\n", encoding="utf-8")
+        return {"summary": f"Plan for {goal}", "steps": ["Make one measured change"]}
+
+    def propose(self, quest, deployment, incumbent, history, attempt, log, *, goal=None, goal_plan=None):
         self.proposals.append((incumbent["revision"], history))
+        self.goal_context.append((goal, goal_plan))
         number = len(self.proposals)
         source = attempt / "source"
         self._implementation(source, 0.01, 1 if number == 2 else 0)
@@ -77,6 +86,27 @@ def wait_for(controller, quest, *states):
 
 @unittest.skipUnless(shutil.which("bwrap"), "bubblewrap required")
 class QuestTests(unittest.TestCase):
+    def test_log_prefers_recent_goal_output_over_old_receipts(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            controller = Controller(root, FixtureRunner())
+            quest = controller.create({"repository": "https://github.com/example/integers"})["id"]
+            workspace = root / "quests" / quest
+            try:
+                for index in range(4):
+                    log = workspace / "attempts" / "round-001-try-001" / "result" / f"pair_{index:03}" / "validate.log"
+                    log.parent.mkdir(parents=True, exist_ok=True)
+                    log.write_text("old benchmark output\n" * 600, encoding="utf-8")
+                    os.utime(log, (1, 1))
+                plan = workspace / "goals" / "goal-demo" / "plan" / "plan.log"
+                plan.parent.mkdir(parents=True)
+                plan.write_text("Codex is preparing the new goal.\n", encoding="utf-8")
+                log = controller.log(quest)
+                self.assertLessEqual(len(log), 24000)
+                self.assertTrue(log.endswith("=== goals/goal-demo/plan/plan.log ===\nCodex is preparing the new goal."))
+            finally:
+                controller.close()
+
     def test_three_rounds_and_persisted_resume(self):
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch)
@@ -138,3 +168,70 @@ class QuestTests(unittest.TestCase):
                 self.assertIn("recovered_interrupted", (workspace / "events.jsonl").read_text())
             finally:
                 resumed.close()
+
+    def test_completed_quest_accepts_goal_without_replacing_incumbent_or_receipts(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            runner = FixtureRunner()
+            controller = Controller(root, runner)
+            quest = controller.create({
+                "repository": "https://github.com/example/integers",
+                "rounds": 1, "repeats": 2, "min_speedup": 1.10,
+            })["id"]
+            try:
+                controller.action(quest, "deploy")
+                wait_for(controller, quest, "deployed")
+                controller.action(quest, "start")
+                completed = wait_for(controller, quest, "completed")
+                self.assertEqual(len(completed["rounds"]), 1)
+                old_receipt = root / "quests" / quest / completed["rounds"][0]["attempts"][0]["result_dir"] / "receipt.json"
+                old_bytes = old_receipt.read_bytes()
+                original_incumbent = completed["incumbent"]["revision"]
+
+                accepted = controller.submit_goal(quest, "Reduce the measured runtime further", rounds=2)
+                self.assertEqual(accepted["id"], quest)
+                result = wait_for(controller, quest, "completed")
+                self.assertEqual(result["id"], quest)
+                self.assertEqual(result["incumbent"]["revision"], original_incumbent)
+                self.assertEqual(len(result["rounds"]), 3)
+                goal = result["goals"][0]
+                self.assertEqual(goal["text"], "Reduce the measured runtime further")
+                self.assertEqual(goal["rounds"], 2)
+                self.assertEqual(goal["status"], "completed")
+                self.assertEqual((goal["first_round"], goal["last_round"]), (2, 3))
+                self.assertEqual(goal["plan"]["steps"], ["Make one measured change"])
+                self.assertEqual(runner.plans[-1], (goal["text"], 2))
+                for row in result["rounds"][1:]:
+                    self.assertEqual(row["goal_id"], goal["id"])
+                    self.assertEqual(row["attempts"][0]["goal_id"], goal["id"])
+                self.assertEqual(old_receipt.read_bytes(), old_bytes)
+                self.assertEqual(len(result["baseline_qualification"]["attempts"]), 1)
+            finally:
+                controller.close()
+
+    def test_goal_submission_from_fresh_draft_deploys_and_runs_once(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            runner = FixtureRunner()
+            controller = Controller(root, runner)
+            quest = controller.create({
+                "repository": "https://github.com/example/integers",
+                "rounds": 1, "repeats": 2, "min_speedup": 1.10,
+            })["id"]
+            try:
+                accepted = controller.submit_goal(quest, "Optimize the example", rounds=1)
+                self.assertEqual(accepted["id"], quest)
+                self.assertIn(accepted["status"], {"deploying", "running"})
+                self.assertEqual(len(accepted["goals"]), 1)
+                queued = controller.submit_goal(quest, "Then reduce memory use", rounds=1)
+                self.assertEqual(queued["id"], quest)
+                self.assertEqual(len(queued["goals"]), 2)
+                result = wait_for(controller, quest, "completed")
+                self.assertEqual(len(result["rounds"]), 2)
+                self.assertEqual([goal["status"] for goal in result["goals"]], ["completed", "completed"])
+                self.assertEqual([row["goal_id"] for row in result["rounds"]],
+                                 [goal["id"] for goal in result["goals"]])
+                self.assertEqual([(goal["first_round"], goal["last_round"])
+                                  for goal in result["goals"]], [(1, 1), (2, 2)])
+            finally:
+                controller.close()

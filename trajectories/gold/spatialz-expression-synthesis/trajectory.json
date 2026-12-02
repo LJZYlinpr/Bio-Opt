@@ -1,0 +1,305 @@
+{
+  "schema_version": "1.1",
+  "trajectory_id": "spatialz-expression-synthesis",
+  "category": "gold",
+  "algorithm": "SpatialZ",
+  "case_id": "spatialz-official-merfish-three-cases",
+  "origin": "expert_led",
+  "bottlenecks": [
+    "Dense reference-by-query cosine similarities",
+    "Python weighted sampling for each generated cell and gene"
+  ],
+  "optimization_mechanisms": [
+    "Candidate-only cosine evaluation after global XY neighbor selection and type filtering",
+    "C++/OpenMP gene sampling with draws prepared in original NumPy order"
+  ],
+  "baseline_revision": "e1b5ed01e933729149e08399febca08db16ced14",
+  "candidate_revision": "79833dcfb687007e96e252ad43b8d6d7e955f87c",
+  "agent": null,
+  "decision": "accepted",
+  "review": {
+    "status": "approved",
+    "record": {
+      "reviewer": "BioOpt project maintainer",
+      "date": "2026-12-02",
+      "method": "Maintainer approval for the BioOpt 0.1.0 Gold archive",
+      "scope": "The expert-led SpatialZ optimization and its historical MERFISH in-memory generation comparison",
+      "independent_of_candidate_generation": null,
+      "report": "trajectories/gold/spatialz-expression-synthesis/README.md#decision-and-applicability"
+    }
+  },
+  "claim_scope": "Accepted in the study release. The paired speedup and exact output checks cover three MERFISH in-memory generation cases in default mode on an A100. The ABCA-1 evidence covers an expression-only pilot, a streaming check against saved outputs, and production scale.",
+  "steps": [
+    {
+      "id": "trace-cosine-consumers",
+      "hypothesis": "The sampler reads only cosine scores for eligible XY donors.",
+      "change": "Trace the dense cosine matrix to the original donor filter and weighted sampler.",
+      "invariants": [
+        "Original eligible donor membership and order"
+      ],
+      "result": "The count of scored pairs can be bounded by the query count times the spatial neighbor cap.",
+      "decision": "diagnosed",
+      "evidence_ids": [
+        "original-source"
+      ]
+    },
+    {
+      "id": "reject-type-specific-tree",
+      "hypothesis": "An XY tree built per type could give the same eligible donors as the global tree.",
+      "change": "Query a separate tree per cell type in a later transfer pilot.",
+      "invariants": [
+        "Same donor lists, including empty lists"
+      ],
+      "result": "A rare-type cell can acquire a donor outside the original global neighborhood. The expert notes record rejection in the transfer pilot.",
+      "decision": "rejected",
+      "evidence_ids": [
+        "original-source",
+        "expert-notes"
+      ]
+    },
+    {
+      "id": "combine-score-pruning-and-compiled-sampling",
+      "hypothesis": "Scoring only eligible donors and moving draws out of the Python loop can preserve expression values.",
+      "change": "Use candidate-only scores and a C++/OpenMP sampler with uniforms prepared in query and gene order.",
+      "invariants": [
+        "Global XY query",
+        "Same-type filtering and donor order",
+        "Weighting and per-gene sampling",
+        "Draw order and empty-row handling"
+      ],
+      "result": "Exact expression values were reported for the fixed 40 µm ABCA-1 layer. The two changes were timed together.",
+      "decision": "retained",
+      "evidence_ids": [
+        "candidate-source",
+        "abca-pilot",
+        "expert-notes"
+      ]
+    },
+    {
+      "id": "validate-through-generation",
+      "hypothesis": "The change preserves generated XY, labels, descriptors, and expression in the default generation path.",
+      "change": "Compare both generation paths starting from the same measured MERFISH slices and seed. The candidate uses the baseline output shape for the query allocation.",
+      "invariants": [
+        "Seed 42",
+        "SpatialZ geometry and labeling rules",
+        "Ordered expression and descriptor values"
+      ],
+      "result": "All tested fields matched and the summed A100 runtime fell by a factor of 3.93633.",
+      "decision": "retained",
+      "evidence_ids": [
+        "merfish-pair-report",
+        "paired-harness",
+        "release-verifier"
+      ]
+    },
+    {
+      "id": "persist-per-layer",
+      "hypothesis": "Layer checkpoints allow CPU synthesis and writing to overlap GPU geometry for later layers.",
+      "change": "Dispatch adjacent pairs and save each layer before releasing its buffers.",
+      "invariants": [
+        "Stable layer identity",
+        "XY, labels, ordered genes, and CSR expression arrays"
+      ],
+      "result": "Three streaming outputs matched saved references on the tested fields. The figure metadata records 1,133 depths in the full volume.",
+      "decision": "retained",
+      "evidence_ids": [
+        "layer-source",
+        "streaming-pilot",
+        "fig3-geometry",
+        "fig3-geometry-audit",
+        "expert-notes"
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "merfish-a100-core",
+      "scope": "In-memory generation from measured slices through XY, labels, MENDER and expression. Serialization, merging, and plotting excluded.",
+      "workload": "Three target layers from five tutorial sections, 155 genes",
+      "comparison_type": "paired_generation",
+      "conditions": {
+        "gpu": "NVIDIA A100-SXM4-40GB",
+        "seed": 42,
+        "syn_mode": "default",
+        "beta": 1,
+        "num_projections": 80,
+        "iterations": 1000,
+        "k_sam": 50,
+        "baseline_mender_worker_limit": 200,
+        "candidate_mender_worker_limit": 32,
+        "candidate_sampler_threads": 4
+      },
+      "verification": {
+        "comparison": "Exact array equality in paired harness",
+        "fields": [
+          "xy",
+          "cell_type",
+          "mender",
+          "expression"
+        ],
+        "expression_entries": 2612370,
+        "expression_different_entries": 0,
+        "expression_max_abs_error": 0.0
+      },
+      "timing": {
+        "paired_workloads": 3,
+        "repeats_per_workload": 1,
+        "aggregation": "sum",
+        "baseline_seconds": 157.2292195316404,
+        "candidate_seconds": 39.943097492679954,
+        "speedup": 3.936330164691272,
+        "provenance": "raw_paired_report"
+      },
+      "limitations": [
+        "No matched ablation for the mechanisms and worker-limit change",
+        "No paired resource utilization series",
+        "Candidate reads the baseline output shape but recomputes all compared values"
+      ],
+      "evidence_ids": [
+        "merfish-pair-report",
+        "paired-harness",
+        "release-verifier"
+      ]
+    },
+    {
+      "id": "abca-40-expression",
+      "scope": "Expression synthesis given frozen coordinates, labels, reference inputs, and MENDER descriptors.",
+      "workload": "ABCA-1 at 40 µm, 8,756 cells × 1,122 genes",
+      "comparison_type": "paired_component",
+      "conditions": {
+        "seed": 42,
+        "gpu": null,
+        "input_hashes": null
+      },
+      "verification": {
+        "comparison": "Exact expression equality in the archived pilot flags",
+        "fields": [
+          "expression",
+          "xy",
+          "cell_type",
+          "gene_axis"
+        ],
+        "expression_entries": 9824232,
+        "expression_different_entries": 0,
+        "expression_max_abs_error": 0.0
+      },
+      "timing": {
+        "paired_workloads": 1,
+        "repeats_per_workload": null,
+        "aggregation": null,
+        "baseline_seconds": 96.107,
+        "candidate_seconds": 0.139,
+        "speedup": null,
+        "provenance": "expert_summary"
+      },
+      "limitations": [
+        "Geometry, labels, and descriptors are fixed inputs",
+        "The release equality record omits timings",
+        "Historical frozen files and runtime environment are not identified by hash"
+      ],
+      "evidence_ids": [
+        "abca-pilot",
+        "expert-notes"
+      ]
+    },
+    {
+      "id": "abca-streaming-three-layers",
+      "scope": "Layer checkpoints and memory release against a saved reference",
+      "workload": "ABCA-1 pair z006_z007, target depths 560, 580 and 600 µm",
+      "comparison_type": "saved_output_check",
+      "conditions": {
+        "endpoint_cells": 15788
+      },
+      "verification": {
+        "comparison": "Exact values in compared saved arrays",
+        "fields": [
+          "X/data",
+          "X/indices",
+          "X/indptr",
+          "obsm/spatial",
+          "obs/cell_class/codes",
+          "obs/cell_class/categories",
+          "var/_index"
+        ]
+      },
+      "timing": null,
+      "limitations": [
+        "Resource figures are within-run observations",
+        "No matched full-volume speedup"
+      ],
+      "evidence_ids": [
+        "streaming-pilot",
+        "fig3-geometry"
+      ]
+    }
+  ],
+  "artifacts": {
+    "task_manifest": null,
+    "candidate_manifest": null,
+    "patch": null,
+    "receipts": [],
+    "other_evidence": [
+      {
+        "id": "original-source",
+        "kind": "source",
+        "path": "algorithms/SpatialZ/original/SpatialZ.py",
+        "sha256": "58cf0b6812d74d05dbff9d105f9b7718a00d71f502b9e723990fcc3b967d63ff"
+      },
+      {
+        "id": "candidate-source",
+        "kind": "source",
+        "path": "https://github.com/Nirvana-shen/3D-ST-Benchmark/tree/79833dcfb687007e96e252ad43b8d6d7e955f87c/spatialz_acceleration/optimized"
+      },
+      {
+        "id": "layer-source",
+        "kind": "source",
+        "path": "algorithms/SpatialZ/optimized/full_pair.py"
+      },
+      {
+        "id": "paired-harness",
+        "kind": "source",
+        "path": "https://github.com/Nirvana-shen/3D-ST-Benchmark/blob/79833dcfb687007e96e252ad43b8d6d7e955f87c/spatialz_acceleration/reproduce_official.py",
+        "sha256": "e95137271d621f15d6bf03448f7f4de7a97080e8995abda83a23ed829c023e06"
+      },
+      {
+        "id": "release-verifier",
+        "kind": "source",
+        "path": "https://github.com/Nirvana-shen/3D-ST-Benchmark/blob/79833dcfb687007e96e252ad43b8d6d7e955f87c/spatialz_acceleration/verify_reproduction.py"
+      },
+      {
+        "id": "merfish-pair-report",
+        "kind": "paired_report",
+        "path": "algorithms/SpatialZ/evidence/merfish_a100_three_cases.json",
+        "sha256": "c95eb071c517976e11337050303117169e9caf57541cc4f99436b7a8fce4d2dc"
+      },
+      {
+        "id": "abca-pilot",
+        "kind": "validation_report",
+        "path": "https://github.com/Nirvana-shen/3D-ST-Benchmark/blob/79833dcfb687007e96e252ad43b8d6d7e955f87c/spatialz_acceleration/records/abca_pilot/COMPARISON.json",
+        "sha256": "bc68ed3da54f5c4394bf348bd8773f1684a1f633533551eff1e0f4b30be1049f"
+      },
+      {
+        "id": "streaming-pilot",
+        "kind": "validation_report",
+        "path": "algorithms/SpatialZ/evidence/streaming_three_layers.json",
+        "sha256": "e42150eeafc45b48af014fba6027a043d714ef5fdebec31b3683b24f46002ddc"
+      },
+      {
+        "id": "fig3-geometry",
+        "kind": "production_metadata",
+        "path": "https://github.com/Nirvana-shen/3D-ST-Benchmark/blob/79833dcfb687007e96e252ad43b8d6d7e955f87c/reproducibility/figures/fig3/source_geometry.json"
+      },
+      {
+        "id": "fig3-geometry-audit",
+        "kind": "production_metadata",
+        "path": "trajectories/gold/spatialz-expression-synthesis/evidence/abca1-geometry-audit-summary.json",
+        "sha256": "ab801f9b36d04dc647f845644ef0c3909cff05c15881a1fa163b772b08e0db9a"
+      },
+      {
+        "id": "expert-notes",
+        "kind": "retrospective_summary",
+        "path": "skills/bioopt-auto-optimization/references/expert-trajectories/README.md"
+      }
+    ]
+  }
+}

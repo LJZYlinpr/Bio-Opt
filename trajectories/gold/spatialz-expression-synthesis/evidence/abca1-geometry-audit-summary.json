@@ -1,0 +1,8 @@
+{
+  "source": "3D-ST-Benchmark study handoff, Fig. 3, abca_full_geometry.json",
+  "source_sha256": "671003cc08c1b4f41561ad476c3a746646c72a9eddd682e182754ef6f1b7e513",
+  "cells": 22574061,
+  "depths": 1133,
+  "measured_depths": 144,
+  "generated_depths": 989
+}

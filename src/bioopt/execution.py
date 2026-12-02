@@ -4,6 +4,7 @@ from pathlib import Path
 import platform
 import signal
 import subprocess
+import sys
 import threading
 import time
 
@@ -32,7 +33,66 @@ def capture_environment(threads: int | None) -> dict:
     }
 
 
-def run_command(argv: list[str], log_path: Path, workdir: Path, env: dict, timeout: int) -> dict:
+def _start_watch(pid: int, log_path: Path):
+    import pwd
+
+    resource_log = log_path.with_suffix(".resources.jsonl")
+    error_log = log_path.with_suffix(".monitor.log")
+    report = {
+        "pid": pid, "interval_seconds": 0.5, "log": str(resource_log.resolve()),
+        "diagnostics": str(error_log.resolve()), "status": "unavailable",
+    }
+    try:
+        with error_log.open("wb") as errors:
+            watcher = subprocess.Popen(
+                [sys.executable, str(Path(__file__).with_name("monitor.py").resolve()),
+                 "--user", pwd.getpwuid(os.getuid()).pw_name, "--pid", str(pid),
+                 "--until-exit", "--interval", "0.5", "--top", "0", "--threads", "0",
+                 "--log", report["log"]],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=errors,
+                start_new_session=True,
+            )
+    except (OSError, KeyError) as exc:
+        report["error"] = str(exc)
+        return None, report
+    return watcher, report
+
+
+def _finish_watch(watcher, report):
+    if watcher is None:
+        return
+    stopped = False
+    try:
+        watcher.wait(timeout=2)
+    except (subprocess.TimeoutExpired, KeyboardInterrupt) as exc:
+        stopped = True
+        try:
+            os.killpg(watcher.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            watcher.wait(timeout=1)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(watcher.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            watcher.wait()
+        if isinstance(exc, KeyboardInterrupt):
+            raise
+    try:
+        has_samples = Path(report["log"]).stat().st_size > 0
+    except OSError:
+        has_samples = False
+    if not has_samples:
+        report["status"] = "no_samples"
+    else:
+        report["status"] = "partial" if stopped or watcher.returncode else "complete"
+    report["exit_code"] = watcher.returncode
+
+
+def run_command(argv: list[str], log_path: Path, workdir: Path, env: dict, timeout: int | None,
+                *, monitor: bool = True) -> dict:
     start = time.monotonic()
     timed_out = threading.Event()
     with log_path.open("wb") as log:
@@ -56,21 +116,32 @@ def run_command(argv: list[str], log_path: Path, workdir: Path, env: dict, timeo
             if kill_process_group():
                 timed_out.set()
 
-        timer = threading.Timer(timeout, on_timeout)
-        timer.start()
+        timer = threading.Timer(timeout, on_timeout) if timeout is not None else None
+        if timer is not None:
+            timer.start()
+        watcher, resources = None, None
         try:
             try:
+                if monitor:
+                    watcher, resources = _start_watch(proc.pid, log_path)
                 _, status, usage = os.wait4(proc.pid, 0)
             except BaseException:
                 kill_process_group()
                 proc.wait()
                 raise
+            elapsed = time.monotonic() - start
             proc.returncode = os.waitstatus_to_exitcode(status)
         finally:
-            timer.cancel()
-            timer.join()
-    return {
-        "elapsed_seconds": time.monotonic() - start,
+            if timer is not None:
+                timer.cancel()
+                timer.join()
+            if resources is not None:
+                _finish_watch(watcher, resources)
+    result = {
+        "elapsed_seconds": elapsed,
         "peak_rss_kib": usage.ru_maxrss,
         "status": "timeout" if timed_out.is_set() else proc.returncode,
     }
+    if resources is not None:
+        result["resources"] = resources
+    return result

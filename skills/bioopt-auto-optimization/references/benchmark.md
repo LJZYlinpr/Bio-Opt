@@ -28,6 +28,8 @@ The [NumPy comparator](../scripts/compare_numpy.py) defaults to comparing output
 
 For an evaluator-owned task, pass a versioned task document as the manifest and use `--candidate CANDIDATE.json` for the candidate command. Use the same command entry point for combined manifests and split manifests. The source Skill can find the Engine in a BioOpt checkout or in the current Python environment. The packaged Skill includes it.
 
+The runner monitors each workload's process tree on Linux and links each resource JSONL in the receipt when samples are available. Use `--no-monitor` for an unmonitored comparison. The [watch guide](https://github.com/LJZYlinpr/Bio-Opt/blob/v0.1.0/docs/task-monitoring.md) describes task counters and their coverage.
+
 ## Records to save
 
 - The upstream example, commit, input hashes, commands, environment, patch, device, and resources.

@@ -1,12 +1,12 @@
 # BioOpt architecture
 
-BioOpt accepts an existing scientific workload and improves its execution under a fixed correctness contract. The Engine and the Skill share the benchmark implementation. Studio uses these contracts to deploy a task, drive multiple Codex rounds, and preserve the evidence in a durable quest.
+BioOpt accepts an existing scientific workload and improves its execution under a fixed correctness contract. The Engine and the Skill share the benchmark implementation. The headless quest controller uses the same contracts to deploy a task, drive Codex rounds, and record the evidence for scripted pilots.
 
 ```mermaid
 flowchart LR
     Task[Evaluator-owned task] --> Bench[Paired benchmark]
     Skill[Skill and host Agent] --> Candidate[Candidate manifest]
-    Engine[Studio quest controller] --> Candidate
+    Engine[Headless quest controller] --> Candidate
     Candidate --> Bench
     Bench --> Executor[Local Linux executor]
     Bench --> Verify[Task-owned verifier]
@@ -23,11 +23,11 @@ flowchart LR
 | Component | Present implementation | Extension boundary |
 | --- | --- | --- |
 | Task and provenance | `contracts.py` parses the baseline, candidate, verification criteria, timing scope, run settings, and input pins. | Add repository setup and adapter metadata when real cases require them. Pin upstream commits, dependency locks, commands, and dataset digests. |
-| Execution and profiling | `execution.py` launches trusted commands inside the caller's Linux allocation and captures wall time, RSS, and allocation context. | Add stage spans and resource samplers at this boundary. Keep official workload entry points and case-specific measurements in algorithm adapters. |
+| Execution and profiling | `execution.py` launches trusted commands inside the caller's Linux allocation and captures wall time, RSS, and allocation context. `monitor.py` samples the process tree and records a resource trace for each workload. | Add stage spans. Keep official workload entry points and case-specific measurements in algorithm adapters. |
 | Benchmark and verification | `benchmark.py` controls repetitions, order, evidence capture, and the acceptance gates. The task supplies the verifier command. | Add independent verification adapters for scientific formats and scale-dependent criteria. Keep short development trials and evaluator-owned final runs separate. |
-| Optimization controller | Studio qualifies the original, invokes Codex for each candidate, and uses receipts and an attempt budget to retain or reject changes. The Skill remains an independent entry point for a host Agent. | Add coordinated pilots, fusion rounds, and campaign-level trajectory retrieval after the single-workload loop is established. |
+| Optimization controller | The headless controller qualifies the original, invokes Codex for each candidate, and uses receipts and an attempt budget to retain or reject changes. The Skill guides optimization when invoked directly by an Agent. | Add coordinated pilots, fusion rounds, and campaign-level trajectory retrieval after the single-workload loop is established. |
 | Resource Scheduler | Commands inherit the current allocation and get aligned numerical library thread settings. | Represent stage dependencies and resource requirements as a DAG. Add an allocation backend when workloads need it, with policy separate from execution and independent accounting for compute and I/O. |
-| Trajectory Library | The Skill stores expert and Agent case notes. `optimization-mining/` records literature patterns separately. The Engine writes a versioned receipt per benchmark invocation. | Index measured evidence by bottleneck, stage, workload size, hardware, invariants, and review status. Keep patch, receipt, failures, and scope attached to every trajectory. |
+| Trajectory Library | The Skill stores expert and Agent case notes. The [SpatialZ Gold trajectory](../trajectories/gold/spatialz-expression-synthesis/README.md) is the first record in the versioned archive. `optimization-mining/` records literature patterns separately. | Index measured evidence by bottleneck, stage, workload size, hardware, invariants, and review status. Keep patch, receipt, failures, and scope attached to every trajectory. |
 | RSI | The benchmark accepts versioned artifacts that can be used to compare controller variants. | Add a versioned optimizer configuration and separate evolution trials. Put promotion and holdout scoring under the independent evaluator. |
 | BioOpt Zoo | `algorithms/` contains existing cases and reproduction artifacts. | Package validated implementations with their adapters, evidence, and reproduction instructions. |
 
@@ -52,4 +52,4 @@ Use distinct development, validation, and final blind workloads. Record all atte
 | Blind validation | Target at least five unseen algorithm packages, selected independently across computing patterns. Measure accepted optimizations and cost under matched model and resource settings and collect expert review. |
 | Feasibility | Measure the largest verified workload completed by the original and optimized implementations under the same time and resource limits. Document original failures and verify outputs at the claimed scale. |
 
-The first implementation milestone is a repeatable measurement and acceptance loop. The planned study uses the same receipts and task definitions to compare ordinary Coding Agents, Agents with the Skill, and Studio under comparable conditions.
+The first implementation milestone is a repeatable measurement and acceptance loop. The planned study uses the same receipts and task definitions to compare coding agents, agents with the Skill, and headless controller variants under comparable conditions.

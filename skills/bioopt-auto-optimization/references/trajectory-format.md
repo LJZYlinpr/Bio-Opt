@@ -2,6 +2,8 @@
 
 Use the same record shape for human and Agent trajectories so BioOpt can retrieve relevant evidence while profiling a new task. Index entries by algorithm or task, bottleneck mechanism, execution boundary, optimization route, evidence scope, and review status.
 
+Follow the [BioOpt archive schema](https://github.com/LJZYlinpr/Bio-Opt/blob/v0.1.0/trajectories/README.md) when preparing a contribution. The [SpatialZ Gold case](https://github.com/LJZYlinpr/Bio-Opt/tree/v0.1.0/trajectories/gold/spatialz-expression-synthesis) shows the report, machine-readable decision steps, comparison scopes, and evidence links.
+
 ## What belongs in each library
 
 - **Gold.** Target at least 15 expert-led algorithm packages. Preserve the baseline, evidence, decisions, changes, and reproducible outcome.
