@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.2",
+  "trajectory_id": "method/github-login/short-topic",
+  "category": "gold",
+  "title": "Specific optimization title",
+  "algorithm": "Canonical method display name",
+  "submitter": "github-login",
+  "contributors": ["Credit the people or teams that produced the evidence"],
+  "case_id": "Stable workload or task ID",
+  "origin": "expert_led",
+  "bottlenecks": ["Observable symptom and affected stage"],
+  "optimization_mechanisms": ["Transferable mechanism"],
+  "baseline_revision": "Pinned baseline revision",
+  "candidate_revision": "Pinned candidate revision",
+  "agent": null,
+  "decision": "accepted",
+  "review": {"status": "pending", "record": null},
+  "claim_scope": "State the strongest supported measured claim and its limits",
+  "steps": [
+    {
+      "id": "first-decision",
+      "hypothesis": "Explain why this change might address the observed symptom",
+      "change": "Describe the test or source change",
+      "invariants": ["State what makes the change scientifically valid"],
+      "result": "Record what the evidence showed",
+      "decision": "retained",
+      "evidence_ids": ["paired-report"]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "paired-pilot",
+      "scope": "State the measured stages and excluded work",
+      "workload": "Identify the inputs and tested scale",
+      "comparison_type": "paired",
+      "conditions": {},
+      "verification": {"comparison": "Describe the actual test and measured result"},
+      "timing": null,
+      "limitations": [],
+      "evidence_ids": ["paired-report"]
+    }
+  ],
+  "artifacts": {
+    "task_manifest": null,
+    "candidate_manifest": null,
+    "patch": null,
+    "receipts": [],
+    "other_evidence": [
+      {
+        "id": "paired-report",
+        "kind": "paired_report",
+        "path": "Replace with a repository-relative file, HTTPS URL, or artifact ID",
+        "sha256": null
+      }
+    ]
+  }
+}

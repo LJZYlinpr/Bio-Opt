@@ -1,122 +1,78 @@
-# BioOpt optimization trajectories
+# BioOpt trajectory archive
 
-Read this guide when asked to prepare an optimization trajectory from an existing BioOpt run. Use the available source revisions, patches, task and candidate manifests, profiler outputs, logs, benchmark receipts, and verification reports. A trajectory records how an optimization was chosen, what was measured, and where the result applies.
+A trajectory records the decisions that led from an existing implementation to a tested optimization. Each record includes the scientific task, measured bottleneck, attempted changes, verification, performance scope, and conditions for reuse.
 
-Use the [SpatialZ manual optimization report](gold/spatialz-expression-synthesis/README.md) and [its JSON record](gold/spatialz-expression-synthesis/trajectory.json) as the reference for new records. Copy the structure and replace the workload, steps, and evidence with those for the new case.
+## Choose a tier
 
-## 1. Choose a destination
-
-| Directory | Admission criteria |
+| Tier | Admission |
 | --- | --- |
-| [`gold/`](gold/) | An expert led the optimization and the recorded changes meet the declared scientific and performance criteria. The evidence supports reproduction, and a human reviewer has approved the record. |
-| [`silver/`](silver/) | An Agent led the optimization autonomously. An evaluator independent of candidate generation checked the result against the frozen scientific criteria and performance goal. Record the Agent configuration, actual budget, and any human intervention. Human review can approve a Silver record while preserving its Agent origin. |
-| [`failure/`](failure/) | An evaluated attempt was rejected or remains inconclusive. Record the observed failure, evidence, and the scope in which it occurred. |
+| [Gold](gold/) | A human expert led the technical optimization. The original and candidate are identifiable, the measured gains and scientific checks support the stated workload, and a human reviewer recorded approval. Describe any Agent assistance. |
+| [Silver](silver/) | An Agent led candidate selection and implementation within a documented budget. An evaluator independent of candidate generation checked the original and candidate against the frozen scientific and performance criteria. Record the Agent configuration and human interventions. |
+| [Failure](failure/) | An experiment was rejected or remains inconclusive. Keep its evidence and applicability as a separate record or as a failed step in a later successful trajectory. |
 
-Keep drafts awaiting evidence or review in the run workspace until a routing decision has been made. Record the specific missing item if authorship or review status cannot be established. Keep literature-only reports in [`optimization-mining/`](../optimization-mining/). Keep any designated final blind inputs and verifier assets in evaluator-controlled storage.
+Find reusable cases in the [published catalog](../skills/bioopt-auto-optimization/references/trajectory-catalog.md). Historical Agent cases can serve as reference material while their eligibility for Silver is evaluated. [Agent case notes](../skills/bioopt-auto-optimization/references/agent-trajectories/README.md)
 
-## 2. Collect the evidence
-
-1. Identify the algorithm, workload, upstream and tested revisions, environment, input identity, and original command. Record what the scientific output represents and which values, structures, or downstream results the verifier checks.
-2. Locate the frozen acceptance criteria and compare them with the actual verifier invocation. Note tolerances, random seeds, and any timing or resource limits. Record missing evidence as `null` or an empty list in JSON and describe the gap in the report.
-3. Read the profile, raw timings, validation outputs, and code changes. Link each attempted change to its hypothesis, evidence, result, and decision. Preserve failed trials inside a successful trajectory when they help explain the accepted change.
-4. Record the measured workload, timing boundary, output comparison, repeat count, hardware, and resource settings. Label estimates and untested hypotheses. Report a speedup only within the directly measured comparison and declared timing scope. Use the evidence to support the archive decision.
-
-Preparing a record uses existing artifacts. Running or rerunning an optimization, benchmark, or verifier requires explicit user authorization. Preserve the original evidence and report its limitations. Use the historical format when an older run predates the Engine, and link the original files instead of creating a retrospective Engine receipt.
-
-## 3. Create one directory per trajectory
-
-Choose a stable lowercase ID with words separated by hyphens, such as `spatialz-batched-mender`. Use a distinct ID for a materially different optimization or evaluation. Store the archive record under the selected category.
+## File one record per trajectory
 
 ```text
-trajectories/<category>/<trajectory-id>/
-├── trajectory.json    # Machine-readable record
-├── README.md          # Human-readable optimization report
-├── task.json          # Frozen task manifest, if available locally
-├── candidate.json     # Evaluated candidate manifest, if available locally
-└── evidence/          # Original receipts or small supporting artifacts
+trajectories/<gold-or-silver>/<method>/<github-login>/<short-topic>/
+├── README.md          # Decision narrative and reproduction commands
+├── trajectory.json    # Metadata, review, steps, comparisons and evidence references
+├── task.json          # Optional frozen task manifest
+├── candidate.json     # Optional candidate manifest
+└── evidence/          # Optional small measured artifacts or patch
 ```
 
-Reuse existing versioned files by linking them. Store large inputs, outputs, and traces in their existing storage and record the location and SHA-256 when available. Record the optimizer patch or exact candidate revision. If the files live outside Git, include a durable identifier and access instructions appropriate for the project.
+Reuse the method slug in the catalog. The current project methods use `spatialz`, `isost`, `spagrn`, and `spacetracer`. For a new method, propose a slug in the PR. Use lowercase letters, digits and hyphen separators. Use the submitting account's lowercase GitHub login for its directory and credit everyone who produced the result in `contributors`. A team's members can submit under their own accounts without editing each other's directories.
 
-### `trajectory.json`
+For example, `spatialz/alice/cache-weights`, `spatialz/alice/stage-overlap` and `spatialz/bob/batch-descriptors` are three different IDs. They can all coexist. Both tiers share the ID namespace `method/github-login/short-topic`. Amend the current record for corrections or add a new comparison for the same mechanism. Give a materially different optimization or experimental question a new topic and link related cases. Keep one archive copy of each trajectory.
 
-Use the following keys for new records. Version `1.1` adds `claim_scope`, `steps`, and `comparisons` to the original format. Set `category` to `gold`, `silver`, or `failure`. Use `expert_led`, `agent_autonomous`, `mixed`, or `unknown` for `origin`. Use `accepted`, `rejected`, or `inconclusive` for the outcome of the optimization. Set `review.status` to `approved`, `rejected`, or `pending` according to the archive review. Use paths relative to the repository root for repository files. Use external artifact identifiers or URLs for other files.
+## Submit a pull request
 
-```json
-{
-  "schema_version": "1.1",
-  "trajectory_id": "algorithm-optimization",
-  "category": "failure",
-  "algorithm": "Algorithm name",
-  "case_id": "task manifest case ID or stable workload ID",
-  "origin": "unknown",
-  "bottlenecks": [],
-  "optimization_mechanisms": [],
-  "baseline_revision": null,
-  "candidate_revision": null,
-  "agent": null,
-  "decision": "inconclusive",
-  "review": {
-    "status": "pending",
-    "record": null
-  },
-  "claim_scope": "What the validation and measured performance cover",
-  "steps": [],
-  "comparisons": [],
-  "artifacts": {
-    "task_manifest": null,
-    "candidate_manifest": null,
-    "patch": null,
-    "receipts": [],
-    "other_evidence": []
-  }
-}
+1. Fork [Bio-Opt](https://github.com/LJZYlinpr/Bio-Opt) or open a branch if you have write access. Copy both [templates](templates/) into your trajectory directory. A collaborator can create the same paths with GitHub's file editor and upload small supporting files.
+2. Fill in the report, manifest, and evidence before requesting review. Link pinned code and raw timings. For large, restricted, or licensed artifacts, use an authorized stable location or an `artifact:` identifier, add an access route and SHA-256 where available, and share only the permitted evidence. Keep secrets and sensitive samples outside Git.
+3. Run the draft check below. Push your branch and open a PR against `main`. Use the [trajectory PR checklist](../.github/PULL_REQUEST_TEMPLATE/trajectory.md). Set `review.status` to `pending` until the reviewer has inspected the evidence. A draft can contain multiple trajectories. Give each its own directory and review.
+4. The reviewer checks the scientific contract, the matched workload and timing boundary, the accessible evidence, the scope of the claim, and its author and review provenance. Record the approved scope and link the review. The maintainer refreshes the catalog and Skill package before merge. The archive check requires approved records and up-to-date generated files.
+
+```bash
+git switch -c trajectory/spatialz-cache-weights
+entry=trajectories/gold/spatialz/your-github-login/cache-weights
+mkdir -p "$entry"
+cp trajectories/templates/README.md trajectories/templates/trajectory.json "$entry/"
+# Edit both files and add or link the supporting evidence.
+python3 tools/trajectory_archive.py --allow-pending
+git add -- "$entry"
+git commit -m "Submit SpatialZ cache-weights trajectory"
+git push -u origin HEAD
 ```
 
-| Field | What to record |
+After the review is recorded, regenerate the shared files on the PR branch. When parallel submissions touch the catalog, update from `main` and regenerate from all records.
+
+```bash
+python3 tools/trajectory_archive.py --write-catalog
+python3 tools/package_skill.py
+python3 tools/trajectory_archive.py
+git add -- skills/bioopt-auto-optimization/references/trajectory-catalog.md skills/bioopt-auto-optimization.skill
+```
+
+## Manifest and evidence
+
+Version `1.2` uses the tier from the directory, the path-based trajectory ID, a title, a submitting account, and credited contributors. See the [JSON template](templates/trajectory.json) and the [accepted Gold example](gold/spatialz/ljzylinpr/expression-synthesis/trajectory.json).
+
+| Field | Required content |
 | --- | --- |
-| `claim_scope` | The precise workload and output boundary for the strongest supported claim. |
-| `steps[]` | A stable `id`, `hypothesis`, `change`, `invariants`, `result`, `decision`, and `evidence_ids` for each step in decision order. Mark retrospective reasoning and give the first divergence for rejected attempts when available. |
-| `comparisons[]` | One entry per evidence scope, with `id`, `scope`, `workload`, `comparison_type`, `conditions`, `verification`, `timing`, `limitations`, and `evidence_ids`. State which stages each arm computed and which inputs or intermediates were shared. |
-| `timing` | Paired workload count, repeats per workload, aggregation, baseline and candidate seconds, speedup, and provenance. Retain raw run records. Use `null` for unavailable measurements. |
-| `artifacts.other_evidence[]` | Original files or reports keyed by `id`, with a `kind`, `path`, and `sha256` when available. Resolve every `evidence_ids` entry to a file here. |
+| `origin` and `decision` | `expert_led` for Gold and `agent_autonomous` for Silver. `accepted` records the scientific and performance outcome. Review records the separate archive decision. |
+| `claim_scope` | The strongest directly measured claim, including the tested task, scale, output coverage and timing boundary. An extrapolation can appear as a labeled secondary result. |
+| `steps[]` | Stable step ID, observed symptom in the report, hypothesis, tested change, invariants, outcome, decision and evidence IDs. Preserve causal alternatives, negative results and the experiment that distinguished them. Label retrospective reasoning. |
+| `comparisons[]` | Workload, what each arm executes, hardware, parameters, scientific checks, timings or resource measurements, repeats, limitations and evidence IDs. Record any shared inputs or intermediates and whether runs were interleaved. |
+| `artifacts` | Pinned patch or candidate origin and original measurements. Each step or comparison points to named items in `other_evidence`. Use repository-relative file paths, HTTPS URLs, or `artifact:` identifiers. Include digests where available. |
+| `review` | Pending submissions use a null record. For approval record `reviewer`, ISO `date`, `method`, `scope`, `report` and `independent_of_candidate_generation`. Silver requires this last value to be true. A review link can be a PR comment or a checked-in report. |
+| `agent` | For Silver, provide `model`, `harness`, `config_revision`, `budget`, and `human_intervention`. Give actual budget and interventions. Explain unavailable historical configuration details in the report. |
 
-For an Agent run, use an `agent` object with `model`, `harness`, `config_revision`, `budget`, and `human_intervention`. Use `null` for unavailable values and explain any material gaps. The review record should identify who or what evaluated the run, the evaluator version or report, and whether the reviewer was independent of candidate generation. See the [Engine manifest and receipt reference](../docs/benchmark-engine.md).
+A reviewer should be able to repeat or inspect the scientific verification for the stated claim. Report exact, numerical or downstream checks with their tolerances and raw results. For performance, retain paired measurements and explain why they support the claimed gain. Use a stable baseline revision, input identifiers, and commands for inspecting both implementations. For the reusable lesson, state the precondition and the smallest experiment a new task can use to verify it.
 
-### Case `README.md`
+## 中文投稿说明
 
-Use these headings so that people and Agents can find the same information in each case.
+按 `轨迹等级/算法/你的 GitHub 用户名/轨迹主题` 建目录。同一算法允许多人投稿，同一人也可以提交多条独立轨迹。复制 Markdown 和 JSON 两个模板，写清为什么改、依据是什么、怎么核验、实测范围及失败尝试，再向 `main` 提 PR。
 
-```markdown
-# Algorithm and optimization
-
-Outcome, timing and correctness scope, author or origin, and link to trajectory.json.
-
-## Workload and baseline
-Upstream source, tested revisions, task, input identity, command, environment, and resource allocation.
-
-## Bottleneck evidence
-Affected stage and code path, supporting profile or log, and plausible alternative explanations.
-
-## Optimization attempts
-Use the JSON step IDs. For each attempt, give the hypothesis, change or patch, trial conditions, preserved behavior, raw evidence, and decision.
-
-## Scientific validation
-Frozen criteria, verifier, output fields checked, tolerances, randomness controls, and observed differences.
-
-## Performance and resources
-Timing boundary, raw paired runs or receipt links, trial count, speedup or other measured outcome, and resource observations.
-
-## Decision and applicability
-Acceptance or failure reason, review status, hardware and workload conditions for reuse, and open questions.
-
-### Reproduction commands
-Pinned source and input locations, environment, and pinned commands to repeat the reported checks.
-```
-
-## Existing examples
-
-- [SpatialZ manual optimization](gold/spatialz-expression-synthesis/README.md) shows how to document expert decisions, an edge case that invalidates a rewrite, and progressively larger comparisons.
-- [SpatialZ batched MENDER](../skills/bioopt-auto-optimization/references/agent-trajectories/spatialz-batched-mender.md) shows how to record rejected trials, rebuild a randomized baseline, and state the timing and verification scope.
-
-A request to an Agent can be as short as: “Read `trajectories/README.md` and prepare the trajectory for `<run path>` using the existing evidence. Choose the archive category based on the evidence and report any missing material.”
+Gold 需要人类专家主导及人工审核。Silver 需要 Agent 主导，保留实际预算、人工干预记录和独立验收凭据。投稿时先写 `pending`，评审确认后由维护人员更新索引并重打包 Skill。投稿前的本地检查命令为 `python3 tools/trajectory_archive.py --allow-pending`。

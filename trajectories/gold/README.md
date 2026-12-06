@@ -1,9 +1,7 @@
 # Gold trajectories
 
-Store one approved, reproducible expert-led optimization per directory. Document how the expert diagnosed the bottleneck, chose and evaluated the changes, and checked the scientific results. See the [archive instructions and templates](../README.md).
+Gold contains reviewed, reproducible expert-led decisions. File each case under `<method>/<github-login>/<short-topic>/` and credit the experiment contributors in its manifest. Multiple submitters and multiple topics per submitter are supported.
 
-| Trajectory | Measured scope | Release |
-| --- | --- | --- |
-| [SpatialZ manual expression synthesis](spatialz-expression-synthesis/README.md) · [JSON](spatialz-expression-synthesis/trajectory.json) | Three MERFISH in-memory generation cases on an A100. 3.94× combined speedup with exact equality of XY, cell types, MENDER descriptors, and expression values. | 0.1.0 |
-
-Use the SpatialZ record as the format reference for new trajectories.
+- [Submit an expert trajectory](../README.md#submit-a-pull-request)
+- [Gold catalog](../../skills/bioopt-auto-optimization/references/trajectory-catalog.md#gold)
+- [SpatialZ manual expression synthesis](spatialz/ljzylinpr/expression-synthesis/README.md)

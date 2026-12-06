@@ -4,7 +4,7 @@ Use the same record shape for human and Agent trajectories so BioOpt can retriev
 
 For each curated case, link individual decisions from the [expert decision index](expert-trajectories/index.md). Describe the observable signal before the change, plausible alternatives, the condition that makes the chosen change valid, the cheapest test that could disprove it, the result, and a failure or boundary case. Mark retrospective interpretations. Give each decision a stable section link so the Skill can retrieve the reasoning and the original comparison together.
 
-Follow the [BioOpt archive schema](https://github.com/LJZYlinpr/Bio-Opt/blob/v0.1.0/trajectories/README.md) when preparing a contribution. The [SpatialZ Gold case](https://github.com/LJZYlinpr/Bio-Opt/tree/v0.1.0/trajectories/gold/spatialz-expression-synthesis) shows the report, machine-readable decision steps, comparison scopes, and evidence links.
+Follow the [current contribution guide and templates](https://github.com/LJZYlinpr/Bio-Opt/blob/main/trajectories/README.md). Gold and Silver records use `<tier>/<method>/<github-login>/<short-topic>/` and a stable ID without the tier. Record contributors, origin, and approval separately. Merged cases appear in the [published catalog](trajectory-catalog.md) the next time the maintainer rebuilds the Skill. The [SpatialZ Gold case](https://github.com/LJZYlinpr/Bio-Opt/tree/main/trajectories/gold/spatialz/ljzylinpr/expression-synthesis) shows the report, decision steps, comparison scopes, and evidence links.
 
 ## What belongs in each library
 

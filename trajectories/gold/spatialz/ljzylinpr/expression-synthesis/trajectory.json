@@ -1,7 +1,11 @@
 {
-  "schema_version": "1.1",
-  "trajectory_id": "spatialz-expression-synthesis",
+  "schema_version": "1.2",
+  "trajectory_id": "spatialz/ljzylinpr/expression-synthesis",
+  "legacy_id": "spatialz-expression-synthesis",
+  "submitter": "ljzylinpr",
+  "contributors": ["3D-ST-Benchmark SpatialZ optimization team"],
   "category": "gold",
+  "title": "Manual expression-synthesis optimization",
   "algorithm": "SpatialZ",
   "case_id": "spatialz-official-merfish-three-cases",
   "origin": "expert_led",
@@ -25,7 +29,7 @@
       "method": "Maintainer approval for the BioOpt 0.1.0 Gold archive",
       "scope": "The expert-led SpatialZ optimization and its historical MERFISH in-memory generation comparison",
       "independent_of_candidate_generation": null,
-      "report": "trajectories/gold/spatialz-expression-synthesis/README.md#decision-and-applicability"
+      "report": "trajectories/gold/spatialz/ljzylinpr/expression-synthesis/README.md#decision-and-applicability"
     }
   },
   "claim_scope": "Accepted in the study release. The paired speedup and exact output checks cover three MERFISH in-memory generation cases in default mode on an A100. The ABCA-1 evidence covers an expression-only pilot, a streaming check against saved outputs, and production scale.",
@@ -292,7 +296,7 @@
       {
         "id": "fig3-geometry-audit",
         "kind": "production_metadata",
-        "path": "trajectories/gold/spatialz-expression-synthesis/evidence/abca1-geometry-audit-summary.json",
+        "path": "trajectories/gold/spatialz/ljzylinpr/expression-synthesis/evidence/abca1-geometry-audit-summary.json",
         "sha256": "ab801f9b36d04dc647f845644ef0c3909cff05c15881a1fa163b772b08e0db9a"
       },
       {

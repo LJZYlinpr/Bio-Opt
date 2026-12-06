@@ -1,0 +1,33 @@
+name: Trajectory archive
+
+on:
+  pull_request:
+    paths:
+      - 'trajectories/**'
+      - 'tools/trajectory_archive.py'
+      - 'tools/package_skill.py'
+      - 'skills/**'
+      - '.github/workflows/trajectory-archive.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'trajectories/**'
+      - 'tools/trajectory_archive.py'
+      - 'tools/package_skill.py'
+      - 'skills/**'
+      - '.github/workflows/trajectory-archive.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tools/trajectory_archive.py
+      - run: |
+          python3 tools/package_skill.py
+          git diff --exit-code -- skills/bioopt-auto-optimization.skill
