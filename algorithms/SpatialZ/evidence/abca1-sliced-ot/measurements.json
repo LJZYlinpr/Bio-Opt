@@ -1,0 +1,589 @@
+{
+  "source_run_ids": {
+    "four_card_baseline": "spatialz-abca1-four-v100-exact-20261204-CHY5tl",
+    "four_card_candidate": "spatialz-abca1-four-v100-shared-ot-20261205-YmSR63",
+    "scheduling": "abca1-ot-scheduling-20261204-OGhGjY",
+    "cache": "abca1-ot-quantile-cache-20261205-VHvG3g",
+    "direct_sort": "abca1-ot-direct-sort-20261205-5r7s95",
+    "shared_plan": "spatialz-ot-shared-index-transfer-20261205-ku6moi"
+  },
+  "four_card_baseline": {
+    "finished_at_cst": "2026-12-05T02:09:43+08:00",
+    "completed": 951,
+    "shape": [
+      21387643,
+      1122
+    ],
+    "dtype": "float32",
+    "bytes": 97863324236,
+    "qualification_s": 299.965,
+    "generation_total_s": 17234.934,
+    "merge_and_structure_check_s": 395.481,
+    "wall_s": 17630.415,
+    "generation_gpu_samples": [
+      {
+        "card_slot": "2",
+        "n": 3355,
+        "sampled_peak_used_mib": 9256,
+        "median_gpu_busy_pct": 99
+      },
+      {
+        "card_slot": "3",
+        "n": 3355,
+        "sampled_peak_used_mib": 9582,
+        "median_gpu_busy_pct": 99
+      },
+      {
+        "card_slot": "4",
+        "n": 3355,
+        "sampled_peak_used_mib": 9800,
+        "median_gpu_busy_pct": 99
+      },
+      {
+        "card_slot": "5",
+        "n": 3355,
+        "sampled_peak_used_mib": 8302,
+        "median_gpu_busy_pct": 99
+      }
+    ],
+    "logged_ot": {
+      "layers": 951,
+      "median_s": 59.83,
+      "sum_device_s": 58171.85
+    }
+  },
+  "four_card_candidate": {
+    "finished_at_cst": "2026-12-06T03:15:41+08:00",
+    "completed": 951,
+    "shape": [
+      21387643,
+      1122
+    ],
+    "dtype": "float32",
+    "bytes": 97863324236,
+    "qualification_s": 262.718,
+    "generation_total_s": 15137.717,
+    "merge_and_structure_check_s": 356.596,
+    "wall_s": 15494.313,
+    "generation_gpu_samples": [
+      {
+        "card_slot": "2",
+        "n": 2947,
+        "sampled_peak_used_mib": 8534,
+        "median_gpu_busy_pct": 93
+      },
+      {
+        "card_slot": "3",
+        "n": 2947,
+        "sampled_peak_used_mib": 8280,
+        "median_gpu_busy_pct": 94
+      },
+      {
+        "card_slot": "4",
+        "n": 2947,
+        "sampled_peak_used_mib": 8548,
+        "median_gpu_busy_pct": 93
+      },
+      {
+        "card_slot": "5",
+        "n": 2947,
+        "sampled_peak_used_mib": 7650,
+        "median_gpu_busy_pct": 89
+      }
+    ],
+    "logged_ot": {
+      "layers": 951,
+      "median_s": 40.28,
+      "sum_device_s": 38955.82
+    },
+    "layers_with_2000_calls_and_exact_column_checks": 951
+  },
+  "full_comparison": {
+    "measure": "first launch through merged H5AD and structural check, includes matched qualification",
+    "baseline_wall_s": 17630.415,
+    "candidate_wall_s": 15494.313,
+    "wall_ratio": 1.1378636148630792,
+    "wall_percent_reduction": 12.116005210314107,
+    "baseline_generation_s": 17234.934,
+    "candidate_generation_s": 15137.717,
+    "generation_ratio": 1.1385424895973415,
+    "completed_layers": 951,
+    "first_logged_loss_matches": 951,
+    "first_logged_loss_differences": [],
+    "first_logged_loss_missing": [],
+    "full_layer_exactness": "not directly measured because previous full reconstruction arrays were deleted",
+    "same_physical_gpus_and_cpu_masks": true,
+    "physical_gpu_count": 4,
+    "settings": {
+      "schedule_sha256": "9c0f72a60dbcb20864620c19f9a94ea6a3914c82e2951ca245dbbb516f4b7c26",
+      "trial_sha256": "d74306fd7182bcc03a6d46d6c7b4a21334925df1183b5978b391851d2ee4a2ac",
+      "cache_sha256": "593b9a921a62993178efef9246548f6c4158539bc96489413db114f7e82e1547",
+      "measured": 147,
+      "targets": 951,
+      "per_layer_seed": 42,
+      "counts_per_card": 3,
+      "mode": "one GPU-phase process with a single preparation-ahead worker per card",
+      "ot_variant": "uniform_quantile_cache+direct_sort+shared_columns"
+    },
+    "iterations": 1000,
+    "projections": 200,
+    "qualifications": [
+      {
+        "file": "088-089-001.h5ad",
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 40465325,
+        "baseline_ot_s": 100.66,
+        "candidate_ot_s": 62.96
+      },
+      {
+        "file": "125-126-002.h5ad",
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 25353345,
+        "baseline_ot_s": 61.54,
+        "candidate_ot_s": 41.09
+      },
+      {
+        "file": "148-149-003.h5ad",
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 15219953,
+        "baseline_ot_s": 37.14,
+        "candidate_ot_s": 29.01
+      },
+      {
+        "file": "125-126-005.h5ad",
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 25275907,
+        "baseline_ot_s": 61.27,
+        "candidate_ot_s": 40.79
+      }
+    ],
+    "candidate_exit_code": 0
+  },
+  "scheduling": {
+    "cases": {
+      "A": "one OT slot",
+      "B": "one OT slot with prep ahead",
+      "C": "two OT slots"
+    },
+    "results": {
+      "gpu2": {
+        "A": {
+          "elapsed_s": 502.72239616466686,
+          "last_gpu_handoff_s": 387.35730528784916,
+          "peak_sampled_gpu_mib": 6544,
+          "median_sampled_gpu_pct": 94,
+          "exact_files": 4,
+          "checked_values": 106314530
+        },
+        "B": {
+          "elapsed_s": 479.09893393702805,
+          "last_gpu_handoff_s": 362.9945291741751,
+          "peak_sampled_gpu_mib": 6544,
+          "median_sampled_gpu_pct": 95.0,
+          "exact_files": 4,
+          "checked_values": 106314530
+        },
+        "C": {
+          "elapsed_s": 479.96939909411594,
+          "last_gpu_handoff_s": 364.6295541161671,
+          "peak_sampled_gpu_mib": 6544,
+          "median_sampled_gpu_pct": 99,
+          "exact_files": 4,
+          "checked_values": 106314530
+        }
+      },
+      "gpu4": {
+        "A": {
+          "elapsed_s": 499.0902859708294,
+          "last_gpu_handoff_s": 379.59560195961967,
+          "peak_sampled_gpu_mib": 6544,
+          "median_sampled_gpu_pct": 94.0,
+          "exact_files": 4,
+          "checked_values": 106314530
+        },
+        "B": {
+          "elapsed_s": 484.4414010960609,
+          "last_gpu_handoff_s": 363.51307645905763,
+          "peak_sampled_gpu_mib": 6544,
+          "median_sampled_gpu_pct": 94,
+          "exact_files": 4,
+          "checked_values": 106314530
+        },
+        "C": {
+          "elapsed_s": 509.48357933200896,
+          "last_gpu_handoff_s": 387.88421920500696,
+          "peak_sampled_gpu_mib": 6544,
+          "median_sampled_gpu_pct": 99.0,
+          "exact_files": 4,
+          "checked_values": 106314530
+        }
+      }
+    }
+  },
+  "cache": {
+    "pairs": {
+      "gpu2": [
+        {
+          "name": "148-149-003",
+          "expected_cells": 12303,
+          "order": [
+            "baseline",
+            "cache"
+          ],
+          "coordinate_exact": true,
+          "archived_xy_exact": true,
+          "baseline_ot_s": 37.8,
+          "candidate_ot_s": 29.5
+        },
+        {
+          "name": "125-126-002",
+          "expected_cells": 20298,
+          "order": [
+            "cache",
+            "baseline"
+          ],
+          "coordinate_exact": true,
+          "archived_xy_exact": true,
+          "baseline_ot_s": 61.48,
+          "candidate_ot_s": 44.97
+        },
+        {
+          "name": "088-089-001",
+          "expected_cells": 31937,
+          "order": [
+            "baseline",
+            "cache"
+          ],
+          "coordinate_exact": true,
+          "archived_xy_exact": true,
+          "baseline_ot_s": 100.66,
+          "candidate_ot_s": 70.59
+        }
+      ],
+      "gpu4": [
+        {
+          "name": "148-149-003",
+          "expected_cells": 12303,
+          "order": [
+            "cache",
+            "baseline"
+          ],
+          "coordinate_exact": true,
+          "archived_xy_exact": true,
+          "baseline_ot_s": 37.82,
+          "candidate_ot_s": 29.59
+        },
+        {
+          "name": "125-126-002",
+          "expected_cells": 20298,
+          "order": [
+            "baseline",
+            "cache"
+          ],
+          "coordinate_exact": true,
+          "archived_xy_exact": true,
+          "baseline_ot_s": 61.47,
+          "candidate_ot_s": 44.97
+        },
+        {
+          "name": "088-089-001",
+          "expected_cells": 31937,
+          "order": [
+            "cache",
+            "baseline"
+          ],
+          "coordinate_exact": true,
+          "archived_xy_exact": true,
+          "baseline_ot_s": 100.59,
+          "candidate_ot_s": 70.57
+        }
+      ]
+    },
+    "operation_audit": [
+      {
+        "source_rows": 20298,
+        "reference_rows": 20340,
+        "projection_count": 200,
+        "loss_exact": true,
+        "gradient_exact": true
+      },
+      {
+        "source_rows": 20298,
+        "reference_rows": 20175,
+        "projection_count": 200,
+        "loss_exact": true,
+        "gradient_exact": true
+      },
+      {
+        "source_rows": 20298,
+        "reference_rows": 20340,
+        "projection_count": 200,
+        "loss_exact": true,
+        "gradient_exact": true
+      },
+      {
+        "source_rows": 20298,
+        "reference_rows": 20175,
+        "projection_count": 200,
+        "loss_exact": true,
+        "gradient_exact": true
+      }
+    ],
+    "complete_layer_check": {
+      "exact": true,
+      "files": [
+        {
+          "file": "125-126-002.h5ad",
+          "exact": true,
+          "datasets": 12,
+          "attributes": 55,
+          "values": 25353345
+        }
+      ]
+    }
+  },
+  "direct_sort": {
+    "pairs": {
+      "gpu2": [
+        {
+          "name": "125-126-002",
+          "expected_cells": 20298,
+          "order": [
+            "cache",
+            "direct"
+          ],
+          "coordinate_exact": true,
+          "archived_xy_exact": true,
+          "baseline_ot_s": 44.96,
+          "candidate_ot_s": 42.33
+        },
+        {
+          "name": "088-089-001",
+          "expected_cells": 31937,
+          "order": [
+            "direct",
+            "cache"
+          ],
+          "coordinate_exact": true,
+          "archived_xy_exact": true,
+          "baseline_ot_s": 70.59,
+          "candidate_ot_s": 65.35
+        }
+      ],
+      "gpu4": [
+        {
+          "name": "125-126-002",
+          "expected_cells": 20298,
+          "order": [
+            "direct",
+            "cache"
+          ],
+          "coordinate_exact": true,
+          "archived_xy_exact": true,
+          "baseline_ot_s": 44.94,
+          "candidate_ot_s": 42.62
+        },
+        {
+          "name": "088-089-001",
+          "expected_cells": 31937,
+          "order": [
+            "cache",
+            "direct"
+          ],
+          "coordinate_exact": true,
+          "archived_xy_exact": true,
+          "baseline_ot_s": 70.57,
+          "candidate_ot_s": 65.33
+        }
+      ]
+    },
+    "operation_audit": [
+      {
+        "source_rows": 20298,
+        "reference_rows": 20340,
+        "projection_count": 200,
+        "loss_exact": true,
+        "gradient_exact": true
+      },
+      {
+        "source_rows": 20298,
+        "reference_rows": 20175,
+        "projection_count": 200,
+        "loss_exact": true,
+        "gradient_exact": true
+      },
+      {
+        "source_rows": 20298,
+        "reference_rows": 20340,
+        "projection_count": 200,
+        "loss_exact": true,
+        "gradient_exact": true
+      },
+      {
+        "source_rows": 20298,
+        "reference_rows": 20175,
+        "projection_count": 200,
+        "loss_exact": true,
+        "gradient_exact": true
+      }
+    ],
+    "complete_layer_check": {
+      "exact": true,
+      "files": [
+        {
+          "file": "125-126-002.h5ad",
+          "exact": true,
+          "datasets": 12,
+          "attributes": 55,
+          "values": 25353345
+        }
+      ]
+    }
+  },
+  "shared_plan": {
+    "abca1": [
+      {
+        "test": [
+          "125-126-002"
+        ],
+        "exact": true,
+        "variants": {
+          "direct": {
+            "ot_s": 42.4,
+            "elapsed_s": 55.464480869006366,
+            "cache_storage_bytes": 324444000
+          },
+          "shared": {
+            "ot_s": 40.99,
+            "elapsed_s": 54.00946334330365,
+            "cache_storage_bytes": 1622220
+          }
+        }
+      },
+      {
+        "test": [
+          "088-089-001"
+        ],
+        "exact": true,
+        "variants": {
+          "shared": {
+            "ot_s": 62.91,
+            "elapsed_s": 76.09698895085603,
+            "cache_storage_bytes": 2494800
+          },
+          "direct": {
+            "ot_s": 65.35,
+            "elapsed_s": 78.55502963392064,
+            "cache_storage_bytes": 498960000
+          }
+        }
+      }
+    ],
+    "merfish": [
+      {
+        "test": [
+          "merfish-04-09",
+          "0.04",
+          "0.09",
+          "0.75"
+        ],
+        "cells": 5505,
+        "exact": true,
+        "variants": {
+          "baseline": {
+            "ot_s": 25.05,
+            "elapsed_s": 37.98599402979016,
+            "cache_storage_bytes": null
+          },
+          "direct": {
+            "ot_s": 21.99,
+            "elapsed_s": 34.67879756167531,
+            "cache_storage_bytes": 35288000
+          },
+          "shared": {
+            "ot_s": 21.57,
+            "elapsed_s": 34.27767099626362,
+            "cache_storage_bytes": 441100
+          }
+        }
+      },
+      {
+        "test": [
+          "merfish-14-19",
+          "0.14",
+          "0.19",
+          "0.50"
+        ],
+        "cells": 5864,
+        "exact": true,
+        "variants": {
+          "shared": {
+            "ot_s": 21.61,
+            "elapsed_s": 34.32753753801808,
+            "cache_storage_bytes": 469140
+          },
+          "direct": {
+            "ot_s": 22.1,
+            "elapsed_s": 34.77765772910789,
+            "cache_storage_bytes": 37531200
+          },
+          "baseline": {
+            "ot_s": 25.43,
+            "elapsed_s": 38.0828863941133,
+            "cache_storage_bytes": null
+          }
+        }
+      }
+    ],
+    "operation_audit_abca1": [
+      {
+        "source_rows": 20298,
+        "reference_rows": 20340,
+        "projection_count": 200,
+        "loss_exact": true,
+        "gradient_exact": true
+      },
+      {
+        "source_rows": 20298,
+        "reference_rows": 20175,
+        "projection_count": 200,
+        "loss_exact": true,
+        "gradient_exact": true
+      },
+      {
+        "source_rows": 20298,
+        "reference_rows": 20340,
+        "projection_count": 200,
+        "loss_exact": true,
+        "gradient_exact": true
+      },
+      {
+        "source_rows": 20298,
+        "reference_rows": 20175,
+        "projection_count": 200,
+        "loss_exact": true,
+        "gradient_exact": true
+      }
+    ],
+    "complete_layer_check_merfish": {
+      "exact": true,
+      "files": [
+        {
+          "file": "merfish-04-09.h5ad",
+          "exact": true,
+          "datasets": 11,
+          "attributes": 53,
+          "values": 1381927
+        }
+      ]
+    }
+  }
+}

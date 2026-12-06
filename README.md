@@ -12,6 +12,10 @@ In Codex, the [Skill directory](skills/bioopt-auto-optimization/) can be placed 
 
 The [SpatialZ manual optimization](trajectories/gold/spatialz-expression-synthesis/README.md) is the first Gold trajectory and the format reference for new records. See the [trajectory archive instructions and templates](trajectories/README.md) for Gold, Silver, and Failure submissions.
 
+The [expert decision index](skills/bioopt-auto-optimization/references/expert-trajectories/index.md) lets the Skill retrieve individual experiments by bottleneck and applicability. The [ABCA-1 sliced OT follow-up](skills/bioopt-auto-optimization/references/expert-trajectories/spatialz-sliced-ot.md) documents the later four-V100 reconstruction, with paired timings and the scope of the fidelity checks.
+
+BioOpt 面向已复现的生物信息学工作流，在预先确定科学验收标准后优化计算性能。Skill 可按瓶颈和数据依赖检索专家决策。SpatialZ 的 ABCA-1 案例记录了四卡调度对照、OT 逐项优化和全量验收范围。 [专家决策索引](skills/bioopt-auto-optimization/references/expert-trajectories/index.md) · [ABCA-1 轨迹](skills/bioopt-auto-optimization/references/expert-trajectories/spatialz-sliced-ot.md)
+
 ## Run the Engine
 
 From the repository root, install BioOpt with Python 3.10 or newer. Benchmark execution requires Linux. The core engine has no third-party runtime dependencies.

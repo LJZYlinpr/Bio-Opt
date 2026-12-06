@@ -2,6 +2,8 @@
 
 Use these cases to retrieve expert decisions and verification patterns while diagnosing a new task. Archive new run records with their origin and review status. Human approval is required for inclusion in the curated reference cases. [Trajectory format and archive rules](../trajectory-format.md)
 
+Use the [expert decision index](index.md) to look up a mechanism or a symptom from a new task. The [ABCA-1 sliced OT follow-up](spatialz-sliced-ot.md) covers the later four-V100 scheduling and solver experiments and states the independent scope of its evidence.
+
 ## SpatialZ manual optimization
 
 [BioOpt 0.1 Gold record](https://github.com/LJZYlinpr/Bio-Opt/tree/v0.1.0/trajectories/gold/spatialz-expression-synthesis) provides the pinned comparisons, source revisions, decisions, and reproduction commands.
