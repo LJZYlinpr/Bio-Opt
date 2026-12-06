@@ -1,6 +1,8 @@
 # SpatialZ optimization and reproduction
 
-The [SpatialZ Gold trajectory](../../trajectories/gold/spatialz-expression-synthesis/README.md) documents the paper-associated manual optimization and the three A100 MERFISH comparison cases. It links the pinned study release, original inputs, and reproduction commands.
+The [SpatialZ Gold trajectory](../../trajectories/gold/spatialz/ljzylinpr/expression-synthesis/README.md) documents the paper-associated optimization of upstream `syn_mode="default"` and the three A100 MERFISH comparison cases. The [pinned study reproduction](https://github.com/Nirvana-shen/3D-ST-Benchmark/tree/79833dcfb687007e96e252ad43b8d6d7e955f87c/spatialz_acceleration) bundles the original tutorial inputs and build instructions.
+
+The later [four-V100 ABCA-1 sliced OT experiment](../../skills/bioopt-auto-optimization/references/expert-trajectories/spatialz-sliced-ot.md) also ran default mode. Its archived cache module is tied to the frozen CUDA runner used for the full reconstruction. See the trajectory for the matched timing and fidelity scope.
 
 | File or directory | Purpose |
 |---|---|

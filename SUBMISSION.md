@@ -22,7 +22,7 @@ Verify the local reproduction against the upstream task and fix the scientific a
 
 ## Demo
 
-The [SpatialZ Gold trajectory](trajectories/gold/spatialz-expression-synthesis/README.md) records the manual optimization, its rejected alternative, and its evidence. The [watch guide](docs/task-monitoring.md) shows how to monitor a normal command through BioOpt or attach to an existing task.
+The [SpatialZ Gold trajectory](trajectories/gold/spatialz/ljzylinpr/expression-synthesis/README.md) records the manual optimization, its rejected alternative, and its evidence. The [watch guide](docs/task-monitoring.md) shows how to monitor a normal command through BioOpt or attach to an existing task.
 
 ## Code repository
 
