@@ -29,9 +29,11 @@ Start with a locally reproduced implementation, normally handed off by Mira. Ask
 | Route | Candidate mechanisms and checks |
 |---|---|
 | CPU multiprocessing | Partition independent work, batch fine-grained tasks, or reuse read-only data inside workers. Check serialization, load balance, and library thread oversubscription. |
-| CPU to GPU | Migrate the dominant operation, batch operations, or keep data resident on the device. Check numerical behavior, transfer, and synchronization. |
-| Memory use and batching | Share repeated initialization, stream or chunk work, or reuse buffers and remove excess copies. Check dependencies, merge order, and peak memory. |
-| Single GPU and multi-GPU scaling | Reduce memory peaks, batch independent work, and improve the CPU handoff on one GPU. Consider multi-GPU sharding and communication after establishing that one GPU cannot meet the workload or resource target. |
+| CPU to GPU | Migrate the dominant operation, batch operations, keep reusable data resident, or overlap input preparation and transfer with active compute. Check numerical behavior, transfer, and synchronization. |
+| Memory use and batching | Share repeated initialization, stream or chunk work, or reuse buffers and remove excess copies. Treat spare device memory as bounded staging capacity, not a utilization target. |
+| Single GPU and multi-GPU scaling | Compare one active compute slot with staged preparation against concurrent GPU workers. Improve the CPU handoff and measure whole-batch throughput before adding GPU concurrency or sharding. |
+
+- When GPU memory is available but activity has gaps, read [GPU memory staging and serialized compute](references/gpu-memory-staging.md) before choosing between prefetch and same-device concurrency.
 
 ## 4. Run isolated pilots and explore a different angle
 
