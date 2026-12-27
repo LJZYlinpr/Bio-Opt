@@ -1,0 +1,4 @@
+interface:
+  display_name: "BioOpt Source Audit"
+  short_description: "Review source functions and trace optimization opportunities"
+  default_prompt: "Use $bioopt-source-audit to review every script and function, trace data dependencies, and propose testable optimizations."

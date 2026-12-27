@@ -2,13 +2,27 @@
 
 BioOpt measures and improves the performance of existing bioinformatics workflows under predefined scientific acceptance criteria. Its research goals are to transfer verified optimization experience across algorithms, coordinate heterogeneous compute resources, and determine whether an optimizer can improve its own ability to solve unfamiliar tasks under a fixed budget.
 
-The repository provides an Agent Skill, a standalone paired benchmark engine, and measured optimization trajectories from spatial omics. A headless quest controller and Codex runner support scripted evaluation. See the [architecture and rollout](docs/architecture.md).
+The repository provides Agent Skills, a standalone paired benchmark engine, and measured optimization trajectories from spatial omics. A headless quest controller and Codex runner support scripted evaluation. See the [architecture and rollout](docs/architecture.md).
 
-## Use the Skill
+## Start with a new repository
 
-The Skill guides an Agent through verifying a reproduced baseline, profiling, proposing changes, comparing independently reviewed pilots and compatible combinations, and validating the accepted candidate at the target scale. Its benchmark wrapper uses the same Engine.
+Use [`$bioopt`](skills/bioopt/SKILL.md) or install the [all-in-one Skill](skills/bioopt.skill). It includes Watcher, AU and AO. The host agent prepares the environment, verifies what the workload means, implements changes and asks before saving a result. The installed CLI also works without a Skill host. See the [worked example](docs/new-repository.md).
 
-In Codex, the [Skill directory](skills/bioopt-auto-optimization/) can be placed or linked under the repository's `.agents/skills/` directory and invoked as `$bioopt-auto-optimization`. In Mira, upload the [packaged Skill](skills/bioopt-auto-optimization.skill) or import the source directory from GitHub. See the [Skill entry point](skills/bioopt-auto-optimization/SKILL.md) and [trajectory guide](skills/bioopt-auto-optimization/references/trajectory-format.md).
+新库可直接使用 `$bioopt`。先复现原版并核对任务，再结合 Watcher、AU 和历史轨迹迭代。只在用户确认后保存为私人经验，再单独询问是否准备脱敏投稿。未确认的试验保留在实验目录，不会自动入库或上传。
+
+## Use the Skills
+
+**AO** ([`$ao`](skills/ao/SKILL.md), [offline package](skills/ao.skill)) coordinates autonomous optimization for a reproduced algorithm. **AU** ([`$au`](skills/au/SKILL.md), [offline package](skills/au.skill)) inventories source and reviews each function and its consumers. The historical [optimization](skills/bioopt-auto-optimization.skill) and [audit](skills/bioopt-source-audit.skill) packages remain available. Repository discovery uses `.agents/skills/`. Run `python3 tools/package_skill.py` to refresh all five packages after changing the engine or knowledge base.
+
+AO 自主优化把 [Watcher](docs/task-monitoring.md) 六项资源、AU 源码台账、金银轨迹、失败案例与文献机制一起用于设计小试。宿主 Agent 编写候选，配对引擎验证输出与性能。已通过的试验保留待独立复核，正式入库单独审批。AU 源码审计可只读运行。源码版从完整仓库调用，单独分发请用打包文件。
+
+```sh
+python3 skills/ao/scripts/ao.py retrieve "NumPy sampling random order"
+python3 skills/ao/scripts/ao.py au scan /path/to/source /path/to/new-ledger
+python3 skills/ao/scripts/ao.py diagnose /path/to/task.resources.summary.json
+```
+
+See the [source handoff](skills/ao/references/source-audit.md) and [bounded experiments](skills/ao/references/experiment-design.md) for verified paired trials, explicit resource ceilings, and review.
 
 The [SpatialZ manual optimization](trajectories/gold/spatialz/ljzylinpr/expression-synthesis/README.md) is the first Gold trajectory and the format reference for new records. Browse the [Gold and Silver catalog](skills/bioopt-auto-optimization/references/trajectory-catalog.md). Collaborators can submit multiple trajectories for a method by following the [contribution guide](trajectories/README.md).
 
@@ -23,7 +37,7 @@ BioOpt 面向已复现的生物信息学工作流，在预先确定科学验收�
 From the repository root, install BioOpt with Python 3.10 or newer. Benchmark execution requires Linux. The core engine has no third-party runtime dependencies.
 
 ```sh
-git clone --branch v0.1.0 --depth 1 https://github.com/LJZYlinpr/Bio-Opt.git
+git clone --depth 1 https://github.com/LJZYlinpr/Bio-Opt.git
 cd Bio-Opt
 python3 -m pip install -e .
 printf '%s\n' 1 2 3 4 5 > examples/paired/input.txt

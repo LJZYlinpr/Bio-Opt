@@ -1,0 +1,4 @@
+interface:
+  display_name: "AO · BioOpt 自主优化"
+  short_description: "关联六项资源与源码审计，检索优化经验，运行配对验证并保留失败证据"
+  default_prompt: "用 $ao 在给定预算内优化当前已复现算法，先锁定保真标准，再定位瓶颈和验证增益。"

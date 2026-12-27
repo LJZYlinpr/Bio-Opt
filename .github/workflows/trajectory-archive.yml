@@ -6,6 +6,10 @@ on:
       - 'trajectories/**'
       - 'tools/trajectory_archive.py'
       - 'tools/package_skill.py'
+      - 'tools/ao_library.py'
+      - 'optimization-mining/entries/**'
+      - 'src/bioopt/*.py'
+      - 'src/bioopt/knowledge.json'
       - 'skills/**'
       - '.github/workflows/trajectory-archive.yml'
   push:
@@ -14,6 +18,10 @@ on:
       - 'trajectories/**'
       - 'tools/trajectory_archive.py'
       - 'tools/package_skill.py'
+      - 'tools/ao_library.py'
+      - 'optimization-mining/entries/**'
+      - 'src/bioopt/*.py'
+      - 'src/bioopt/knowledge.json'
       - 'skills/**'
       - '.github/workflows/trajectory-archive.yml'
 
@@ -30,4 +38,4 @@ jobs:
       - run: python3 tools/trajectory_archive.py
       - run: |
           python3 tools/package_skill.py
-          git diff --exit-code -- skills/bioopt-auto-optimization.skill
+          git diff --exit-code -- 'skills/*.skill' src/bioopt/knowledge.json

@@ -93,6 +93,9 @@ def _finish_watch(watcher, report):
 
 def run_command(argv: list[str], log_path: Path, workdir: Path, env: dict, timeout: int | None,
                 *, monitor: bool = True) -> dict:
+    stages_path = log_path.with_suffix(".stages.jsonl").resolve()
+    if monitor:
+        env = {**env, "BIOOPT_WATCH_STAGES": str(stages_path)}
     start = time.monotonic()
     timed_out = threading.Event()
     with log_path.open("wb") as log:
@@ -143,5 +146,12 @@ def run_command(argv: list[str], log_path: Path, workdir: Path, env: dict, timeo
         "status": "timeout" if timed_out.is_set() else proc.returncode,
     }
     if resources is not None:
+        if resources.get("status") in ("complete", "partial"):
+            try:
+                from .watch_report import write_summary
+                write_summary(resources, stages_path)
+            except Exception as exc:
+                # Monitoring failures must not change the command's exit status.
+                resources["summary_error"] = str(exc)
         result["resources"] = resources
     return result
