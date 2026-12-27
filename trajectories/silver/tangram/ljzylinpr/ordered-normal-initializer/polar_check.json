@@ -1,0 +1,98 @@
+[
+  {
+    "n": 3,
+    "mode": "base",
+    "seconds": 4.537496715784073e-05,
+    "fingerprint": [
+      "f9b08e840d364382810eff14a95f6768ff907143a92af123acd26be383b5b028",
+      "ab65d7eb5ea7688647f3a669b3cec2a82c5affa6575640c591dd1cd13005fad4",
+      8,
+      1,
+      1.5230298564080254
+    ]
+  },
+  {
+    "n": 3,
+    "mode": "new",
+    "seconds": 0.0003058859147131443,
+    "fingerprint": [
+      "f9b08e840d364382810eff14a95f6768ff907143a92af123acd26be383b5b028",
+      "ab65d7eb5ea7688647f3a669b3cec2a82c5affa6575640c591dd1cd13005fad4",
+      8,
+      1,
+      1.5230298564080254
+    ]
+  },
+  {
+    "n": 65537,
+    "mode": "base",
+    "seconds": 0.007792555959895253,
+    "fingerprint": [
+      "5cfb8394ba45a0a4f7d79b0f5e2345c1752df2abdb4633c5dab97c2cbd26c41f",
+      "3287c1714afc28ffdf1d00b7c45c01af819aa861e3e66f4a69e7c59dd44085e6",
+      428,
+      1,
+      -0.948564261389555
+    ]
+  },
+  {
+    "n": 65537,
+    "mode": "new",
+    "seconds": 0.00469769979827106,
+    "fingerprint": [
+      "5cfb8394ba45a0a4f7d79b0f5e2345c1752df2abdb4633c5dab97c2cbd26c41f",
+      "3287c1714afc28ffdf1d00b7c45c01af819aa861e3e66f4a69e7c59dd44085e6",
+      428,
+      1,
+      -0.948564261389555
+    ]
+  },
+  {
+    "n": 25962496,
+    "mode": "base",
+    "seconds": 1.9462068199645728,
+    "fingerprint": [
+      "5722b47aa542910fe8d1a32822f356eacb3d07fbd88d65ff55ca10953019105f",
+      "dd64f3ce76f3107b60a4d9e4607b09e65db1f05c9a334e5f3411a8b7acba7845",
+      528,
+      0,
+      0.0
+    ]
+  },
+  {
+    "n": 25962496,
+    "mode": "new",
+    "seconds": 0.8500733550172299,
+    "fingerprint": [
+      "5722b47aa542910fe8d1a32822f356eacb3d07fbd88d65ff55ca10953019105f",
+      "dd64f3ce76f3107b60a4d9e4607b09e65db1f05c9a334e5f3411a8b7acba7845",
+      528,
+      0,
+      0.0
+    ]
+  },
+  {
+    "n": 115574784,
+    "mode": "base",
+    "seconds": 8.649179181782529,
+    "fingerprint": [
+      "637ae359128fac9a14cc3d6b111547c7e13676a4aef3cbe3595528c018940c41",
+      "b8ce0d67d7a33972c67991306d14c96f4b772f4c5a29bba203c9a544abd8e116",
+      356,
+      0,
+      0.0
+    ]
+  },
+  {
+    "n": 115574784,
+    "mode": "new",
+    "seconds": 4.020284540951252,
+    "fingerprint": [
+      "637ae359128fac9a14cc3d6b111547c7e13676a4aef3cbe3595528c018940c41",
+      "b8ce0d67d7a33972c67991306d14c96f4b772f4c5a29bba203c9a544abd8e116",
+      356,
+      0,
+      0.0
+    ]
+  }
+]
