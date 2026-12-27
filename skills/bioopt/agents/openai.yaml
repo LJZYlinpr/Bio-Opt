@@ -1,0 +1,4 @@
+interface:
+  display_name: "BioOpt · 从复现到验收"
+  short_description: "为新代码库建立基线，调度监控和源码审计，验证优化并按需准备投稿"
+  default_prompt: "用 $bioopt 帮我复现并优化这个代码库，同时核对输出和资源成本。"

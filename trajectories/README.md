@@ -52,7 +52,7 @@ After the review is recorded, regenerate the shared files on the PR branch. When
 python3 tools/trajectory_archive.py --write-catalog
 python3 tools/package_skill.py
 python3 tools/trajectory_archive.py
-git add -- skills/bioopt-auto-optimization/references/trajectory-catalog.md skills/bioopt-auto-optimization.skill
+git add -- skills/bioopt-auto-optimization/references/trajectory-catalog.md src/bioopt/knowledge.json 'skills/*.skill'
 ```
 
 ## Manifest and evidence

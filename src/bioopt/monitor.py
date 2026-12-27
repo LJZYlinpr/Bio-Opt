@@ -22,6 +22,11 @@ import sys
 import time
 from typing import NamedTuple
 
+if __package__:
+    from . import watch_metrics as metrics
+else:  # The execution engine also runs this file by absolute path.
+    import watch_metrics as metrics
+
 
 PROC = Path("/proc")
 MIB = 1024**2
@@ -62,6 +67,8 @@ class Task(NamedTuple):
     threads: int
     rss: int
     last_cpu: int
+    minor_faults: int
+    major_faults: int
 
 
 class Process(NamedTuple):
@@ -79,6 +86,7 @@ def task_stat(path):
     return Task(
         raw[start + 1:end], int(fields[1]), fields[0], int(fields[11]) + int(fields[12]),
         int(fields[19]), int(fields[17]), max(0, int(fields[21])) * PAGE_SIZE, int(fields[36]),
+        int(fields[7]), int(fields[9]),
     )
 
 
@@ -207,7 +215,10 @@ def process_details(tasks):
                     key = pid, stat.started, int(thread.name), value.started
                     threads[key] = value
                     # Thread counters do not include I/O inherited from reaped children.
-                    thread_io[key] = paired(counters(read(thread / "io")), "read_bytes", "write_bytes")
+                    io = counters(read(thread / "io"))
+                    thread_io[key] = tuple(io.get(k) for k in
+                                           ("read_bytes", "write_bytes", "rchar", "wchar", "syscr", "syscw")) + (
+                        metrics.wait_ns(thread),)
         except OSError:
             continue
     return processes, threads, thread_io
@@ -227,7 +238,8 @@ def host_counters(interface, disks):
     for line in read(PROC / "diskstats").splitlines():
         fields = line.split()
         if len(fields) >= 14 and fields[2] in disks:
-            disk[fields[2]] = (int(fields[5]) * 512, int(fields[9]) * 512, int(fields[12]))
+            disk[fields[2]] = (int(fields[5]) * 512, int(fields[9]) * 512, int(fields[12]),
+                               int(fields[3]) + int(fields[7]), int(fields[6]) + int(fields[10]), int(fields[13]))
     network = None
     for line in read(PROC / "net/dev").splitlines()[2:]:
         name, _, raw = line.partition(":")
@@ -251,7 +263,8 @@ def tcp_counters(ss, uid):
         inode = fields.get("ino")
         if inode and inode != "0" and int(fields.get("uid", 0)) == uid:
             key = (inode, fields.get("sk"))
-            sockets[key] = (int(fields.get("bytes_received", 0)), int(fields.get("bytes_acked", 0)))
+            sockets[key] = (int(fields.get("bytes_received", 0)), int(fields.get("bytes_acked", 0)),
+                            *metrics.tcp_details(record))
     return sockets
 
 
@@ -273,8 +286,10 @@ def task_socket_inodes(processes):
 def tcp_rates(current, previous, seconds):
     if current is None or previous is None or not seconds:
         return None, None
-    flows = [rates(value, previous.get(key), seconds) for key, value in current.items()]
-    return sum(rx or 0 for rx, _ in flows), sum(tx or 0 for _, tx in flows)
+    if not current:
+        return 0, 0
+    flows = [rates(value[:2], previous[key][:2], seconds) for key, value in current.items() if key in previous]
+    return tuple(observed_sum(flow[i] for flow in flows) for i in (0, 1))
 
 
 def number(value, cast=float):
@@ -366,6 +381,7 @@ class Monitor:
         self.pmon_future = None
         self.pmon_sample = None
         self.pmon_started = 0.0
+        self.nfs_previous = None
 
     def gpu_rows(self, raw, processes, now):
         if self.pmon_future and self.pmon_future.done():
@@ -379,8 +395,12 @@ class Monitor:
         if age is not None and age > 3:
             usage, age = {}, None
         identities = {}
+        other = defaultdict(set)
         for uuid, pid, vram in apps:
-            if uuid not in cards or pid not in processes:
+            if uuid not in cards:
+                continue
+            if pid not in processes:
+                other[uuid].add(pid)
                 continue
             card = cards[uuid]
             proc = processes[pid]
@@ -400,6 +420,8 @@ class Monitor:
             if self.scope["type"] == "user":
                 card["user_vram_mib"] = card["tracked_vram_mib"]
             card["process_sample_age_seconds"] = age
+            card["other_compute_processes"] = len(other[card["uuid"]])
+            card["process_sample_monotonic"] = stamp if age is not None else None
         return selected
 
     def sample(self):
@@ -421,6 +443,13 @@ class Monitor:
         self.previous = now, processes, threads, thread_io, cpu, disk, net, tcp, user_io, tracked_tcp
         user_io_rates = {key: rates(values, old_user_io.get(key), elapsed) for key, values in user_io.items()}
 
+        faults = [rates((p.task.minor_faults, p.task.major_faults),
+                        (old.task.minor_faults, old.task.major_faults), elapsed)
+                  for pid, p in processes.items() if (old := old_processes.get(pid))
+                  and old.task.started == p.task.started]
+        nfs = metrics.nfs_counters(PROC)
+        rpc, rpc_retx = rates(nfs, self.nfs_previous, elapsed)
+        self.nfs_previous = nfs
         thread_rows = []
         tracked_io_rates = defaultdict(list)
         for key, task in threads.items():
@@ -430,7 +459,7 @@ class Monitor:
             if load:
                 thread_rows.append({"pid": pid, "tid": tid, "name": task.name,
                                     "last_cpu": task.last_cpu, "cpu_pct": load * 100 / TICKS})
-            tracked_io_rates[pid].append(rates(thread_io[key], old_thread_io.get(key), elapsed))
+            tracked_io_rates[pid].append(rates(thread_io[key], old_thread_io.get(key), elapsed, width=7))
         thread_rows.sort(key=lambda row: (-row["cpu_pct"], row["pid"], row["tid"]))
 
         process_rows = []
@@ -438,8 +467,8 @@ class Monitor:
             old_task = old_processes[pid].task if pid in old_processes else None
             same_process = old_task is not None and task.started == old_task.started
             load = delta(task.ticks, old_task.ticks if same_process else None, elapsed)
-            read_bps = observed_sum(read_bps for read_bps, _ in tracked_io_rates[pid])
-            write_bps = observed_sum(write_bps for _, write_bps in tracked_io_rates[pid])
+            read_bps = observed_sum(row[0] for row in tracked_io_rates[pid])
+            write_bps = observed_sum(row[1] for row in tracked_io_rates[pid])
             process_rows.append({
                 "pid": pid, "ppid": task.parent, "start_ticks": task.started, "name": name, "state": task.state,
                 "cpu_pct": load * 100 / TICKS if load is not None else None,
@@ -460,8 +489,8 @@ class Monitor:
 
         disk_rows = []
         for name, values in sorted(disk.items()):
-            rd, wr, busy = rates(values, old_disk.get(name), elapsed, width=3)
-            disk_rows.append({"name": name, "read_Bps": rd, "write_Bps": wr,
+            rd, wr, busy, *_ = rates(values, old_disk.get(name), elapsed, width=6)
+            disk_rows.append({**metrics.disk_extra(values, old_disk.get(name), elapsed), "name": name, "read_Bps": rd, "write_Bps": wr,
                               "busy_pct": min(100., busy / 10) if busy is not None else None})
         host_rx, host_tx = rates(net, old_net, elapsed)
         tcp_rx, tcp_tx = tcp_rates(tcp, old_tcp, elapsed)
@@ -477,9 +506,26 @@ class Monitor:
             user_io_processes = sum(rd is not None or wr is not None for rd, wr in user_io_rates.values())
 
         cpu_pct = observed_sum(row["cpu_pct"] for row in process_rows) if process_rows else 0
-        cpu_metrics = {"tracked_core_equivalents": cpu_pct / 100 if cpu_pct is not None else None,
+        def thread_total(index):
+            return observed_sum(row[index] for rows in tracked_io_rates.values() for row in rows)
+
+        wait = thread_total(6)
+        tcp_rows = tracked_tcp or {}
+        rtt = [v[2] for v in tcp_rows.values() if v[2] is not None]
+        retrans = observed_sum(delta(v[3], old_tracked_tcp[k][3], elapsed)
+                               for k, v in tcp_rows.items() if old_tracked_tcp and k in old_tracked_tcp)
+        bounds = {}
+        for pid, started in self.selector.roots:
+            if pid in processes and processes[pid].task.started == started:
+                bounds[str(pid)] = metrics.limits(pid)
+        cpu_metrics = {"runnable_wait_s_per_s": wait / 1e9 if wait is not None else None,
+                       "blocked_threads": sum(t.state == "D" for t in threads.values()),
+                       "runnable_threads": sum(t.state == "R" for t in threads.values()),
+                       "tracked_core_equivalents": cpu_pct / 100 if cpu_pct is not None else None,
                        "host_logical_cpus": self.logical_cpus, "host_busy_pct": host_busy, "host_iowait_pct": host_wait}
-        memory_metrics = {"tracked_observed_pss_bytes": pss, "peak_observed_pss_bytes": self.pss_peak,
+        memory_metrics = {"minor_faults_per_s": observed_sum(x[0] for x in faults),
+                          "major_faults_per_s": observed_sum(x[1] for x in faults),
+                          "tracked_observed_pss_bytes": pss, "peak_observed_pss_bytes": self.pss_peak,
                           "pss_processes": sum(row["pss_bytes"] is not None for row in process_rows),
                           "host_available_bytes": available * 1024 if available is not None else None,
                           "host_total_bytes": total or None}
@@ -487,10 +533,13 @@ class Monitor:
             cpu_metrics["user_core_equivalents"] = cpu_metrics["tracked_core_equivalents"]
             memory_metrics["user_observed_pss_bytes"] = pss
         return {
+            "watch_schema": 2, "root_limits": bounds,
             "time_utc": timestamp, "host": self.host, "user": self.args.user, "uid": self.uid,
             "interval_seconds": elapsed or None, "target_interval_seconds": self.args.interval,
             "scope": self.scope, "cpu": cpu_metrics, "memory": memory_metrics,
-            "io": {"tracked_observed_read_Bps": task_reads,
+            "io": {"tracked_logical_read_Bps": thread_total(2), "tracked_logical_write_Bps": thread_total(3),
+                   "tracked_read_calls_per_s": thread_total(4), "tracked_write_calls_per_s": thread_total(5),
+                   "tracked_observed_read_Bps": task_reads,
                    "tracked_observed_write_Bps": task_writes,
                    "tracked_io_processes": task_io_processes,
                    "user_observed_read_Bps": user_reads,
@@ -498,7 +547,10 @@ class Monitor:
                    "observed_processes": user_io_processes,
                    "user_processes": len(tasks),
                    "disks": disk_rows},
-            "network": {"interface": self.interface, "link_Mbps": self.link_mbps,
+            "network": {"tracked_tcp_max_rtt_ms": max(rtt, default=None),
+                        "tracked_tcp_retrans_per_s": retrans, "host_nfs_rpc_per_s": rpc,
+                        "host_nfs_retrans_per_s": rpc_retx,
+                        "interface": self.interface, "link_Mbps": self.link_mbps,
                         "host_rx_Bps": host_rx, "host_tx_Bps": host_tx,
                         "user_tcp_rx_Bps_estimate": tcp_rx, "user_tcp_tx_Bps_estimate": tcp_tx,
                         "tracked_tcp_rx_Bps_estimate": tracked_rx, "tracked_tcp_tx_Bps_estimate": tracked_tx,
@@ -557,10 +609,15 @@ def render(frame, top, top_threads):
                      f"  |  I/O wait {fmt(cpu['host_iowait_pct'], unit='%')}")
         ram_line += f"  |  Host available {gib(ram['host_available_bytes'])} / {gib(ram['host_total_bytes'])}"
     lines.extend((cpu_line, ram_line))
+    lines.append(f"Run queue wait {fmt(cpu.get('runnable_wait_s_per_s'), '.2f')} thread-s/s  "
+                 f"D-state {cpu.get('blocked_threads', '--')}  major faults/s {fmt(ram.get('major_faults_per_s'))}")
     if project_mode:
         lines.append(f"I/O  Project est.  R {throughput(io['tracked_observed_read_Bps'])}  "
                      f"W {throughput(io['tracked_observed_write_Bps'])}  "
                      f"({io['tracked_io_processes']}/{len(processes)} PIDs)")
+        lines.append(f"     Logical R {throughput(io.get('tracked_logical_read_Bps'))}  "
+                     f"W {throughput(io.get('tracked_logical_write_Bps'))}  "
+                     f"TCP max RTT {fmt(net.get('tracked_tcp_max_rtt_ms'))} ms")
     user_io_label = "User raw est." if project_mode else "User total est."
     lines.append(f"I/O  {user_io_label}  R {throughput(io['user_observed_read_Bps'])}  "
                  f"W {throughput(io['user_observed_write_Bps'])}  ({io['observed_processes']}/{io['user_processes']} PIDs)")
@@ -594,6 +651,8 @@ def render(frame, top, top_threads):
                 f"{vram:>32}  {fmt(card['power_w'], '.0f', ' W'):>7}"
             )
             lines.append(f"{card['index']:>3}  {card['name']:<24.24} {values}")
+            if card.get("other_compute_processes"):
+                lines.append(f"     Other compute contexts on device: {card['other_compute_processes']} PIDs")
             for row in card["processes"]:
                 lines.append(f"     PID {row['pid']:<8} {display_name(row['name']):<17.17} "
                              f"SM {fmt(row['sm_pct'], '.0f', '%'):>4}  "

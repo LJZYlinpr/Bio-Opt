@@ -1,0 +1,307 @@
+[
+  {
+    "change": [
+      "Candidate-only cosine evaluation after global XY neighbor selection and type filtering",
+      "C++/OpenMP gene sampling with draws prepared in original NumPy order"
+    ],
+    "id": "spatialz/ljzylinpr/expression-synthesis",
+    "review": {
+      "record": {
+        "date": "2026-12-02",
+        "independent_of_candidate_generation": null,
+        "method": "Maintainer approval for the BioOpt 0.1.0 Gold archive",
+        "report": "trajectories/gold/spatialz/ljzylinpr/expression-synthesis/README.md#decision-and-applicability",
+        "reviewer": "BioOpt project maintainer",
+        "scope": "The expert-led SpatialZ optimization and its historical MERFISH in-memory generation comparison"
+      },
+      "status": "approved"
+    },
+    "scope": "Accepted in the study release. The paired speedup and exact output checks cover three MERFISH in-memory generation cases in default mode on an A100. The ABCA-1 evidence covers an expression-only pilot, a streaming check against saved outputs, and production scale.",
+    "signal": [
+      "Dense reference-by-query cosine similarities",
+      "Python weighted sampling for each generated cell and gene"
+    ],
+    "source": "trajectories/gold/spatialz/ljzylinpr/expression-synthesis/trajectory.json",
+    "steps": [
+      {
+        "change": "Trace the dense cosine matrix to the original donor filter and weighted sampler.",
+        "decision": "diagnosed",
+        "evidence_ids": [
+          "original-source"
+        ],
+        "hypothesis": "The sampler reads only cosine scores for eligible XY donors.",
+        "id": "trace-cosine-consumers",
+        "invariants": [
+          "Original eligible donor membership and order"
+        ],
+        "result": "The count of scored pairs can be bounded by the query count times the spatial neighbor cap."
+      },
+      {
+        "change": "Query a separate tree per cell type in a later transfer pilot.",
+        "decision": "rejected",
+        "evidence_ids": [
+          "original-source",
+          "expert-notes"
+        ],
+        "hypothesis": "An XY tree built per type could give the same eligible donors as the global tree.",
+        "id": "reject-type-specific-tree",
+        "invariants": [
+          "Same donor lists, including empty lists"
+        ],
+        "result": "A rare-type cell can acquire a donor outside the original global neighborhood. The expert notes record rejection in the transfer pilot."
+      },
+      {
+        "change": "Use candidate-only scores and a C++/OpenMP sampler with uniforms prepared in query and gene order.",
+        "decision": "retained",
+        "evidence_ids": [
+          "candidate-source",
+          "abca-pilot",
+          "expert-notes"
+        ],
+        "hypothesis": "Scoring only eligible donors and moving draws out of the Python loop can preserve expression values.",
+        "id": "combine-score-pruning-and-compiled-sampling",
+        "invariants": [
+          "Global XY query",
+          "Same-type filtering and donor order",
+          "Weighting and per-gene sampling",
+          "Draw order and empty-row handling"
+        ],
+        "result": "Exact expression values were reported for the fixed 40 µm ABCA-1 layer. The two changes were timed together."
+      },
+      {
+        "change": "Compare both generation paths starting from the same measured MERFISH slices and seed. The candidate uses the baseline output shape for the query allocation.",
+        "decision": "retained",
+        "evidence_ids": [
+          "merfish-pair-report",
+          "paired-harness",
+          "release-verifier"
+        ],
+        "hypothesis": "The change preserves generated XY, labels, descriptors, and expression in the default generation path.",
+        "id": "validate-through-generation",
+        "invariants": [
+          "Seed 42",
+          "SpatialZ geometry and labeling rules",
+          "Ordered expression and descriptor values"
+        ],
+        "result": "All tested fields matched and the summed A100 runtime fell by a factor of 3.93633."
+      },
+      {
+        "change": "Dispatch adjacent pairs and save each layer before releasing its buffers.",
+        "decision": "retained",
+        "evidence_ids": [
+          "layer-source",
+          "streaming-pilot",
+          "fig3-geometry",
+          "fig3-geometry-audit",
+          "expert-notes"
+        ],
+        "hypothesis": "Layer checkpoints allow CPU synthesis and writing to overlap GPU geometry for later layers.",
+        "id": "persist-per-layer",
+        "invariants": [
+          "Stable layer identity",
+          "XY, labels, ordered genes, and CSR expression arrays"
+        ],
+        "result": "Three streaming outputs matched saved references on the tested fields. The figure metadata records 1,133 depths in the full volume."
+      }
+    ],
+    "tier": "gold",
+    "title": "Manual expression-synthesis optimization"
+  },
+  {
+    "change": "Query a separate tree per cell type in a later transfer pilot.",
+    "id": "spatialz/ljzylinpr/expression-synthesis#reject-type-specific-tree",
+    "invariants": [
+      "Same donor lists, including empty lists"
+    ],
+    "scope": "Accepted in the study release. The paired speedup and exact output checks cover three MERFISH in-memory generation cases in default mode on an A100. The ABCA-1 evidence covers an expression-only pilot, a streaming check against saved outputs, and production scale.",
+    "signal": "A rare-type cell can acquire a donor outside the original global neighborhood. The expert notes record rejection in the transfer pilot.",
+    "source": "trajectories/gold/spatialz/ljzylinpr/expression-synthesis/trajectory.json",
+    "tier": "failure",
+    "title": "An XY tree built per type could give the same eligible donors as the global tree."
+  },
+  {
+    "change": "Score only eligible pairs",
+    "id": "references/expert-trajectories/README.md#1-trace-the-data-flow-to-find-redundant-work",
+    "scope": "Membership and ordering are determined independently of the omitted scores",
+    "signal": "A dense matrix is produced, but its consumer reads only a small subset",
+    "source": "references/expert-trajectories/README.md#1-trace-the-data-flow-to-find-redundant-work",
+    "tier": "expert_note",
+    "title": "Score only eligible pairs"
+  },
+  {
+    "change": "Move the loop into compiled or batched execution",
+    "id": "references/expert-trajectories/README.md#3-address-redundant-arithmetic-and-interpreter-overhead",
+    "scope": "Match which inputs consume draws and how draws are assigned, including empty and tied cases",
+    "signal": "An interpreter calls a weighted sampler once per scalar output",
+    "source": "references/expert-trajectories/README.md#3-address-redundant-arithmetic-and-interpreter-overhead",
+    "tier": "expert_note",
+    "title": "Move the loop into compiled or batched execution"
+  },
+  {
+    "change": "Overlap stages and checkpoint at the unit boundary",
+    "id": "references/expert-trajectories/README.md#5-change-the-execution-structure-for-a-full-reconstruction",
+    "scope": "Verify dependencies, stable unit identity, and bounded buffering",
+    "signal": "Independent units alternate between GPU and CPU stages",
+    "source": "references/expert-trajectories/README.md#5-change-the-execution-structure-for-a-full-reconstruction",
+    "tier": "expert_note",
+    "title": "Overlap stages and checkpoint at the unit boundary"
+  },
+  {
+    "change": "Compare overlapping preparation with running multiple GPU tasks on one device",
+    "id": "references/expert-trajectories/spatialz-sliced-ot.md#1-distinguish-gpu-concurrency-from-preparation-overlap",
+    "scope": "Measure complete-batch throughput and the tail on the same hardware",
+    "signal": "A GPU is busy with memory to spare, and there is a queue of eligible jobs",
+    "source": "references/expert-trajectories/spatialz-sliced-ot.md#1-distinguish-gpu-concurrency-from-preparation-overlap",
+    "tier": "expert_note",
+    "title": "Compare overlapping preparation with running multiple GPU tasks on one device"
+  },
+  {
+    "change": "Cache only the invariant part of the operator",
+    "id": "references/expert-trajectories/spatialz-sliced-ot.md#2-cache-the-weight-dependent-maps",
+    "scope": "Identify every dependency and compare the forward result and gradients",
+    "signal": "An iterative solver rebuilds maps from fixed weights or metadata as its state changes",
+    "source": "references/expert-trajectories/spatialz-sliced-ot.md#2-cache-the-weight-dependent-maps",
+    "tier": "expert_note",
+    "title": "Cache only the invariant part of the operator"
+  },
+  {
+    "change": "Use the sorted values returned by the equivalent sort",
+    "id": "references/expert-trajectories/spatialz-sliced-ot.md#3-use-the-sorted-values-directly",
+    "scope": "Check permutation consumers, ties, and gradient assignment",
+    "signal": "A permutation is used immediately to gather sorted values",
+    "source": "references/expert-trajectories/spatialz-sliced-ot.md#3-use-the-sorted-values-directly",
+    "tier": "expert_note",
+    "title": "Use the sorted values returned by the equivalent sort"
+  },
+  {
+    "change": "Keep one column and use a broadcast view",
+    "id": "references/expert-trajectories/spatialz-sliced-ot.md#4-share-identical-tables-across-lanes",
+    "scope": "Compare all columns and check whether consumers materialize or mutate the view",
+    "signal": "A table repeats the same values along a batch or projection axis",
+    "source": "references/expert-trajectories/spatialz-sliced-ot.md#4-share-identical-tables-across-lanes",
+    "tier": "expert_note",
+    "title": "Keep one column and use a broadcast view"
+  },
+  {
+    "id": "references/agent-trajectories/cpu-gpu-equivalence-audit/README.md",
+    "scope": "Historical case. Check the linked scope and negative results.",
+    "signal": "# CPU/GPU equivalence audit\n\nA team member contributed the [original audit package](cpu-gpu-equivalence-audit.zip). It contains a skill, equivalence criteria, a benchmark template, SpaceTracer static partition notes, and three evaluation prompts with expected response characteristics. The case documents an audit method and experiment design.\n\n## Why partition the workflow before migrating it?\n\nA paper can suggest that some mathematics is suitable for GPU execution while leaving actual call boundaries, format conversions, and data volume unknown. If dynamic preparation dominates, moving a small operation can add enough synchronization and transfer to increase total time. Mapping inputs, outputs, and ordering dependencies exposes two testable options. Reduce device transfers, or migrate a numerical hotspot with sufficient workload. Proceed to experiments once the implementation and baseline can be inspected.\n\n## Turn those observations into verification\n\n1. **Locate device boundaries.** For each stage, record inputs, outputs, device, dtypes, randomness, dependence on upstream ordering, and transfer volume. Include CPU preparation, GPU operations, synchronization, host transfers, and writing in the same table. When only the paper is available, use static analysis to propose candidates and identify missing code, data, or environments.\n2. **Order candidates by risk.** Look for avoidable transfers and reusable intermediates, then compare batching on the same backend and evaluate migrating operations across devices. Handle changes to precision, sampling, iteration budget, or scien",
+    "source": "references/agent-trajectories/cpu-gpu-equivalence-audit/README.md",
+    "tier": "agent_note",
+    "title": "CPU/GPU equivalence audit"
+  },
+  {
+    "id": "references/agent-trajectories/spagrn-transport.md",
+    "scope": "Historical case. Check the linked scope and negative results.",
+    "signal": "# SpaGRN multiprocessing data transfer\n\nThe experiment reproduced the high-resolution gene regulatory network tutorial. After preprocessing, the data contained 13,408 observations and 9,799 genes. The bivariate stage processed 2,088,160 TF–target pairs and showed intermittent worker activity.\n\n## Why inspect the task payloads first?\n\nThere were three possible bottlenecks. A single pair might be expensive to score, tasks might be too fine-grained, or large matrices might be crossing process boundaries repeatedly. The code showed that each small task carried the same object of several hundred MB. Increasing worker count could intensify serialization and memory contention. Changing the scoring formulas would also introduce numerical risk. The team changed the data transfer path while retaining the original scoring functions and task order to isolate the effect of repeated data movement.\n\n1. **Separate computation from transfer.** The original code included about 525 MB of expression data and spatial weights in per-pair task payloads. Measured original throughput was about 4.2 tasks per second. Keep the Geary and Moran workers and the pair order fixed.\n2. **Implement the transfer change.** Pass expression, weights, and indices at worker initialization. Dispatch batches of gene index pairs and assemble the adjacency table in original order. Pass-once initialization can still create per-process copies. Check aggregate memory when selecting a worker count.\n3. **Probe exact equivalence.** Use the same spatial weights and 15 candidate pairs for each of Geary and Moran. Check pair id",
+    "source": "references/agent-trajectories/spagrn-transport.md",
+    "tier": "agent_note",
+    "title": "SpaGRN multiprocessing data transfer"
+  },
+  {
+    "id": "references/agent-trajectories/spatialz-batched-mender.md",
+    "scope": "Historical case. Check the linked scope and negative results.",
+    "signal": "# SpatialZ from split caching to batched MENDER\n\n## Baseline and observations\n\nThe starting point used the manual candidate-only cosine scores and compiled C++ sampling. Profiling three single-layer generations from the MERFISH tutorial on a V100 gave about 0.24–0.29 seconds for sampling, 11.35–12.95 seconds for geometry, and 20.17–27.02 seconds for MENDER. MENDER accounted for 60%–67% of the measured time. Increasing MENDER workers from 32 to 64 gave no consistent improvement. The third case slowed from 30.48 to 32.58 seconds.\n\nThe profile made further sampling work a lower priority. The team considered two explanations for MENDER's cost. It might be repeatedly computing reference descriptors, or repeatedly preparing the model. The explanations called for different changes.\n\n## Experiments that distinguish the explanations\n\nThe first test checked whether reference and query descriptors could be computed separately while matching the joint calculation bit for bit. The timing test then compared three original model initializations with four in the split design, one for the shared reference and one for each query. If reference computation dominated, splitting should save time. If preparation was substantial, the additional initialization could make it slower. The outputs matched and runtime increased. That redirected work from caching to reducing initializations. The test supports a preparation-cost explanation without directly measuring initialization time in isolation.\n\nBatching can change descriptors or row correspondence. The team checked three target layers for one refer",
+    "source": "references/agent-trajectories/spatialz-batched-mender.md",
+    "tier": "agent_note",
+    "title": "SpatialZ from split caching to batched MENDER"
+  },
+  {
+    "id": "references/agent-trajectories/unist-threads.md",
+    "scope": "Historical case. Check the linked scope and negative results.",
+    "signal": "# UniST verifying a thread configuration gain\n\nThe experiment reproduced the official interpolation tutorial. It used measured slices 1 and 5 to generate slices 2–4 and included image conversion, interpolation, and volume merging. The CPU comparison kept the interpolation model, inputs, and parameters fixed.\n\n## Why start with thread count?\n\nThread configuration is reversible and can expose parallelism in existing CPU operations. An initial large difference could have come from genuine thread scaling, execution order, cold startup, or host load. Matching TIFF hashes checked correctness but could not distinguish these explanations for the timing difference.\n\n1. **Initial run.** Sequential runs with 1 and 4 threads on the same node took 78.489 and 5.762 seconds, with matching final TIFF hashes. The single comparison could not isolate startup, load, and thread effects. The 13.62× estimate was rejected.\n2. **Revised design.** Use the same inputs and three commands and run 2, 4, 8, 2, 4, and 8 threads in one CPU allocation. Save all times and output hashes. Interleaving avoids always assigning the same configuration to the first or last run. A thread effect should recur across repetitions. The revised design does not reestablish the single-thread reference, so the supported comparison starts with two threads.\n3. **Verification.** The 2-, 4-, and 8-thread means were 6.287, 5.638, and 5.296 seconds. All six final TIFF files had the same SHA-256. Raising the setting from 2 to 8 threads gave about 1.19×, with a smaller incremental benefit from 4 to 8.\n\nThe declining marginal gain wa",
+    "source": "references/agent-trajectories/unist-threads.md",
+    "tier": "agent_note",
+    "title": "UniST verifying a thread configuration gain"
+  },
+  {
+    "change": "Replace the integrated area under each cell's rank-recovery curve with the algebraically identical normalized Mann-Whitney U statistic, computed as one clipped rank sum per gene set for all cells in a chunk.",
+    "families": "[O1, O6, O7, O10]",
+    "id": "aucell-ucell",
+    "scope": "approximate",
+    "source": "optimization-mining/entries/aucell-ucell.md",
+    "tier": "literature",
+    "title": "AUCell -> UCell (gene signature scoring)"
+  },
+  {
+    "change": "Replace hierarchical Bayesian negative-binomial inference with a deterministic leverage-weighted CountSketch plus a graph-regularized non-negative least-squares fit solved by a parallel block coordinate descent.",
+    "families": "[O1, O3, O5, O6, O9, O10, O11]",
+    "id": "cell2location-flashdeconv",
+    "scope": "approximate",
+    "source": "optimization-mining/entries/cell2location-flashdeconv.md",
+    "tier": "literature",
+    "title": "cell2location"
+  },
+  {
+    "change": "Replace the label-permutation null with an analytic null for the communication score, obtained by FFT convolution of discretized single-cell expression distributions.",
+    "families": "[O1, O2, O6, O9]",
+    "id": "cellchat-fastccc",
+    "scope": "changed-output",
+    "source": "optimization-mining/entries/cellchat-fastccc.md",
+    "tier": "literature",
+    "title": "CellChat"
+  },
+  {
+    "change": "Reimplement each LR method, including CellPhoneDB, as a shared set of sparse statistics scored by compiled parallel permutation kernels, then aggregate methods by rank instead of running each tool separately.",
+    "families": "[O4, O6, O9, O10]",
+    "id": "cellphonedb-liana",
+    "scope": "changed-output",
+    "source": "optimization-mining/entries/cellphonedb-liana.md",
+    "tier": "literature",
+    "title": "CellPhoneDB"
+  },
+  {
+    "change": "Replace the Potts-model HMRF label field (50 beta values, each refitting the label field in an external smfishHmrf process) with a single feature augmentation (own expression concatenated with kNN neighborhood means), one PCA, and graph clustering on the resulting embedding.",
+    "families": "[O1, O5, O6, O11]",
+    "id": "giotto-hmrf-banksy",
+    "scope": "changed-output",
+    "source": "optimization-mining/entries/giotto-hmrf-banksy.md",
+    "tier": "literature",
+    "title": "Giotto HMRF -> BANKSY (spatial domain segmentation)"
+  },
+  {
+    "change": "Rewrite preranked GSEA in C++ so the enrichment score is computed from the K hit positions only, one sampled gene-set null is shared by all pathways of the same size, and adaptive multilevel splitting replaces 1e5-1e8 brute-force permutations.",
+    "families": "[O1, O6, O8, O10]",
+    "id": "gsea-fgsea",
+    "scope": "approximate",
+    "source": "optimization-mining/entries/gsea-fgsea.md",
+    "tier": "literature",
+    "title": "GSEA -> fgsea (preranked gene set enrichment)"
+  },
+  {
+    "change": "Replace per-target random-forest GENIE3 with early-stopped stochastic gradient boosting (GRNBoost2) over a fixed TF predictor matrix, and run the independent per-target regressions through a process pool or dask instead of a serial R loop.",
+    "families": "[O8, O9, O10, O11]",
+    "id": "scenic-pyscenic",
+    "scope": "changed-output",
+    "source": "optimization-mining/entries/scenic-pyscenic.md",
+    "tier": "literature",
+    "title": "SCENIC (R, GENIE3) -> pySCENIC (GRNBoost2 + distributed per-target fits)"
+  },
+  {
+    "change": "Replace per-gene penalized quasi-likelihood fitting of a Poisson mixed model (iterative AI-REML over an n-by-n covariance) with a closed-form distance-covariance test whose d-by-d eigenproblem and kernel spectrum are computed once and shared by all genes.",
+    "families": "[O1, O6, O10, O11]",
+    "id": "spark-sparkx",
+    "scope": "changed-output",
+    "source": "optimization-mining/entries/spark-sparkx.md",
+    "tier": "literature",
+    "title": "SPARK -> SPARK-X (spatially expressed gene detection)"
+  },
+  {
+    "change": "Replace per-edge graph attention (and its tied-attention reconstruction decoder) with a linear graph convolution on a once-normalized sparse adjacency plus a permutation-contrastive DGI objective, cutting per-epoch message passing to two sparse matmuls.",
+    "families": "[O4, O5, O8, O10]",
+    "id": "stagate-graphst",
+    "scope": "changed-output",
+    "source": "optimization-mining/entries/stagate-graphst.md",
+    "tier": "literature",
+    "title": "STAGATE -> GraphST (graph self-supervised spatial clustering)"
+  },
+  {
+    "change": "Re-express WOT's entropic W-type OT on OTT-JAX so the cost matrix is never materialized (Sinkhorn mat-vecs query the cost row by row), the iteration is JIT-compiled and run on GPU, and the coupling can be constrained to low rank for linear memory.",
+    "families": "[O3, O9, O10, O12]",
+    "id": "wot-moscot",
+    "scope": "approximate",
+    "source": "optimization-mining/entries/wot-moscot.md",
+    "tier": "literature",
+    "title": "Waddington-OT (WOT) -> moscot.time (scalable optimal transport)"
+  }
+]

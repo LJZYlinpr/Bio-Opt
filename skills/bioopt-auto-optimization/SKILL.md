@@ -5,6 +5,8 @@ description: Optimize an existing bioinformatics implementation after its local 
 
 # BioOpt performance optimization
 
+This is the legacy entry point for **AO**. Load the [AO workflow](references/ao.md) first. Use `scripts/ao.py` from this skill root. Its budget, evidence and approval rules take precedence over the historical suggestions below.
+
 Start with a locally reproduced implementation, normally handed off by Mira. Ask for the source revision, command, inputs, environment, logs, outputs, and resource budget as needed. The successful run is a proposed baseline. Verify the scientific task and execution before using it. This workflow adapts the [Codex Scout, Baseline, Optimize, and Experiment rules](references/workflow-base.md).
 
 ## 1. Investigate the algorithm and task
@@ -23,8 +25,9 @@ Start with a locally reproduced implementation, normally handed off by Mira. Ask
 ## 3. Diagnose bottlenecks and retrieve relevant trajectories
 
 - Follow the actual call path and inspect the code and stage outputs. Measure the baseline where necessary. Select or set up monitors within the available environment for CPU and GPU utilization, elapsed time, host and device peak memory, I/O, and transfers or synchronization when relevant. Tie each suspected bottleneck to a function, profiler measurement, or log and label inferences.
+- When improvements stall or the user requests a full source review, use the companion `$bioopt-source-audit` if available. Trace the upstream and current call paths, account for every script and function, and bring back the remaining hypotheses and falsification tests. If unavailable, do the same review manually and report coverage gaps.
 - For each bottleneck, use the [published Gold and Silver catalog](references/trajectory-catalog.md) and the [expert decision index](references/expert-trajectories/index.md) to retrieve by observed symptom, data dependency, and optimization mechanism. Open a relevant decision and record the local evidence that matches it, the condition you still need to establish, and the smallest test that could reject it. Search the [Agent case notes](references/agent-trajectories/README.md) for candidate breadth, negative results, and empirical comparisons.
-- Form distinct candidate mechanisms grounded in local evidence. Use at least three per applicable route when exploring the candidate space. Document inapplicable routes and keep the number of tests within budget. For each candidate, record its ID, observation, technical hypothesis, supporting trajectory if any, smallest useful change, invariants, risk, resources, and a test that could disprove the hypothesis.
+- Form distinct candidate mechanisms grounded in local evidence. Select distinct mechanisms within budget. Document inapplicable routes and keep the number of tests within budget. For each candidate, record its ID, observation, technical hypothesis, supporting trajectory if any, smallest useful change, invariants, risk, resources, and a test that could disprove the hypothesis.
 
 | Route | Candidate mechanisms and checks |
 |---|---|
@@ -35,7 +38,7 @@ Start with a locally reproduced implementation, normally handed off by Mira. Ask
 
 ## 4. Run isolated pilots and explore a different angle
 
-- Assign candidates to parallel subagents or separate workers when available. Give each one a candidate ID, source revision, change boundary, isolated outputs, reference command, acceptance criteria, and time and resource budget. Isolate formal timing from other pilots.
+- Use separate workspaces. Only delegate when authorized. Give each one a candidate ID, source revision, change boundary, isolated outputs, reference command, acceptance criteria, and time and resource budget. Isolate formal timing from other pilots.
 - Test critical intermediates and final artifacts on representative small inputs and edge cases against the same baseline. Capture the patch, commands, raw paired timings, variability, peak resources, correctness, and the first difference where applicable. Use the first differing intermediate to retrieve relevant counterexamples. Preserve failed and inconclusive results with their reasons.
 - Give a separate exploratory agent the first-round results, including failures, conflicting observations, and diminishing returns. Ask it to challenge the diagnosis or propose a different mechanism. It can look for avoidable work, a different batching boundary, or another cause of idle resources. Admit new ideas through the same bounded pilot protocol. If delegation is unavailable, perform a separate written pass before choosing follow-up trials.
 

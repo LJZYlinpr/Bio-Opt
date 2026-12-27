@@ -17,3 +17,4 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "bioopt.studio.presets.spatialz" = ["*.txt", "*.lock"]
+"bioopt" = ["knowledge.json"]
