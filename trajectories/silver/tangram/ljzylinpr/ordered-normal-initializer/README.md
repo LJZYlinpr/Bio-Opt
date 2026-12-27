@@ -1,5 +1,7 @@
 # Tangram with ordered parallel normal initialization
 
+[Earlier full comparison](../abca1-147-section-prefetch/README.md) · [ABCA-1 V100 history](../../../../abca1-v100.md)
+
 **Across two pairs of sections, summed mean time fell from 83.90 s with B to 78.01 s with D (7.03% less time).** First-section preparation fell from 13.37 to 7.46 s. Training changed only from 69.11 to 69.03 s. Independent Silver review is pending.
 
 | Group | Order | A (s) | B (s) | D (s) | B to D reduction |

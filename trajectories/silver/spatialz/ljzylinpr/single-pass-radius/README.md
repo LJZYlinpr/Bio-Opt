@@ -1,5 +1,7 @@
 # SpatialZ on ABCA-1 with one neighborhood query
 
+[Earlier full comparison](../../../../gold/spatialz/ljzylinpr/abca1-four-v100-sliced-ot/README.md) · [ABCA-1 V100 history](../../../../abca1-v100.md)
+
 **The two layer means summed to 38.87 s with D, down from 47.94 s with C (18.91% less time).** Both arms already use optimized label votes, OT gradients and expression synthesis. This measures an incremental change in the default MENDER path. Independent Silver review is pending.
 
 ## Where the time went

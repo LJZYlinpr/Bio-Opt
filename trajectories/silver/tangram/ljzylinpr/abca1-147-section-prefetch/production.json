@@ -1,0 +1,59 @@
+{
+  "upstream": "4c68995a418f41dc8caef567598c4d9b47781a13",
+  "runs": {
+    "initial_production": {
+      "id": "tangram-abca1-full-Vc5liI",
+      "controller_interval_s": 7045.356844,
+      "receipts_sha256": "8b8ddaa15c7d625d387c81abdf01863d0e03c48284dbbb04687d740fce55d97a",
+      "sections": 147,
+      "cells": 4167870,
+      "genes": 1122,
+      "coordinates_available": 2846908,
+      "cells_with_training_signal": 4167865,
+      "median_section_heldout_pearson_r": 0.13698174825757914,
+      "merge_seconds": 57.331354113761336
+    },
+    "later_upstream": {
+      "id": "tangram-abca1-upstream-40cpu-4v100-20261207-0Cuywdml",
+      "controller_interval_s": 6344.239028,
+      "receipts_sha256": "9d606496b90187225650befdf4a2a132b4ff1ef3eac498bb99ecdb750ae428eb",
+      "sections": 147,
+      "cells": 4167870,
+      "genes": 1122,
+      "coordinates_available": 2846908,
+      "cells_with_training_signal": 4167865,
+      "median_section_heldout_pearson_r": 0.13698174825757914,
+      "merge_seconds": 57.68751073628664
+    },
+    "strict_legacy": {
+      "id": "abca1-strict-benchmark-PvSYOV/tangram-full",
+      "controller_interval_s": 4870.556439,
+      "receipts_sha256": "d84162339eb42376e56fb81b03814ab756f9e7c321786e2a1c4bd3bcdf61599b",
+      "sections": 147,
+      "cells": 4167870,
+      "genes": 1122,
+      "coordinates_available": 2846908,
+      "cells_with_training_signal": 4167865,
+      "median_section_heldout_pearson_r": 0.13698174825757914,
+      "merge_seconds": 57.20023281686008
+    }
+  },
+  "legacy_vs_initial_merged": {
+    "exact": true,
+    "datasets": 24,
+    "attributes": 82,
+    "values": 4730866364
+  },
+  "initial_vs_later_upstream_merged": {
+    "exact": true,
+    "files": [
+      {
+        "file": "whole_brain_projected.h5ad",
+        "exact": true,
+        "datasets": 24,
+        "attributes": 82,
+        "values": 4730866364
+      }
+    ]
+  }
+}

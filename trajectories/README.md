@@ -2,6 +2,8 @@
 
 A trajectory records the decisions that led from an existing implementation to a tested optimization. Each record includes the scientific task, measured bottleneck, attempted changes, verification, performance scope, and conditions for reuse.
 
+See the [ABCA-1 V100 history](abca1-v100.md) for full runs, rejected attempts and follow-up pilots with their own timing boundaries.
+
 ## Choose a tier
 
 | Tier | Admission |

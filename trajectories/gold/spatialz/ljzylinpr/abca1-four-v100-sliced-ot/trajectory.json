@@ -1,0 +1,283 @@
+{
+  "schema_version": "1.2",
+  "trajectory_id": "spatialz/ljzylinpr/abca1-four-v100-sliced-ot",
+  "category": "gold",
+  "title": "SpatialZ full ABCA-1 reconstruction with shared uniform sliced-OT tables",
+  "algorithm": "SpatialZ",
+  "submitter": "ljzylinpr",
+  "contributors": [
+    "LJZYlinpr",
+    "Codex agent under maintainer direction"
+  ],
+  "case_id": "abca1-spatialz-full-v100",
+  "origin": "expert_led",
+  "bottlenecks": [
+    "Repeated construction of uniform transport plans on 951 layers",
+    "Preparation and OT compete for device admission"
+  ],
+  "optimization_mechanisms": [
+    "Overlap one preparation with a single active OT slot per GPU",
+    "Cache invariant weights, use sorted values directly and share identical lookup columns"
+  ],
+  "baseline_revision": "Four V100 deterministic trial sha256 39ba4f484a5b99c90ccc0a892ee9bf4f3ef602f5433b903d9b21fd1b3c25b76d",
+  "candidate_revision": "Shared-column trial sha256 d74306fd7182bcc03a6d46d6c7b4a21334925df1183b5978b391851d2ee4a2ac",
+  "agent": null,
+  "decision": "accepted",
+  "review": {
+    "status": "pending",
+    "record": null
+  },
+  "claim_scope": "Four V100s, one matched whole reconstruction per arm. End-to-end time fell 12.12%. Full elementwise equivalence for the shared-table arm remains unverified.",
+  "steps": [
+    {
+      "id": "reject-window",
+      "hypothesis": "One matching layer could hide later mismatches.",
+      "change": "Compare all layers in the first five-section test.",
+      "invariants": [
+        "Same 147 anchors and 951 targets",
+        "Seed 42, 1,000 iterations and 200 projections",
+        "Preserve default expression and MENDER behavior"
+      ],
+      "result": "17 of 26 generated layers and the merged file failed. The apparent timing gain was excluded.",
+      "decision": "rejected",
+      "evidence_ids": [
+        "pilots"
+      ]
+    },
+    {
+      "id": "deterministic-window",
+      "hypothesis": "Both arms need the same stable geometry calculation.",
+      "change": "Pin uniform cumulative masses and deterministic execution. Repeat the five-section test.",
+      "invariants": [
+        "Same 147 anchors and 951 targets",
+        "Seed 42, 1,000 iterations and 200 projections",
+        "Preserve default expression and MENDER behavior"
+      ],
+      "result": "All 26 layers and merged data matched. Median layer speedup was 10.043x on 25 same-device pairs.",
+      "decision": "retained",
+      "evidence_ids": [
+        "pilots"
+      ]
+    },
+    {
+      "id": "resource-pilot",
+      "hypothesis": "The large two-card reference leaves scheduling and OT work to inspect.",
+      "change": "Test fast transport, preparation overlap and revised memory reservation on 23 layers.",
+      "invariants": [
+        "Same 147 anchors and 951 targets",
+        "Seed 42, 1,000 iterations and 200 projections",
+        "Preserve default expression and MENDER behavior"
+      ],
+      "result": "Four baseline runs vs three final runs give 1.62x. Another 29 layers matched. This was a separate pilot.",
+      "decision": "diagnosed",
+      "evidence_ids": [
+        "pilots",
+        "layers-table"
+      ]
+    },
+    {
+      "id": "admission",
+      "hypothesis": "Spare VRAM could allow a second OT job.",
+      "change": "Compare one slot, one with preparation and two simultaneous OT jobs.",
+      "invariants": [
+        "Same 147 anchors and 951 targets",
+        "Seed 42, 1,000 iterations and 200 projections",
+        "Preserve default expression and MENDER behavior"
+      ],
+      "result": "Overlapping preparation improved both batches. Dual OT had mixed results and increased tails. Keep one active OT.",
+      "decision": "retained",
+      "evidence_ids": [
+        "published-measurements"
+      ]
+    },
+    {
+      "id": "four-card-reference",
+      "hypothesis": "Scaling out might change the generated layers.",
+      "change": "Verify every newly generated layer against the archived two-card reference.",
+      "invariants": [
+        "Same 147 anchors and 951 targets",
+        "Seed 42, 1,000 iterations and 200 projections",
+        "Preserve default expression and MENDER behavior"
+      ],
+      "result": "951 layer comparisons passed. Hardware and admission changed.",
+      "decision": "retained",
+      "evidence_ids": [
+        "layers-table",
+        "src-baseline_trial-py"
+      ]
+    },
+    {
+      "id": "cache",
+      "hypothesis": "Uniform weights make quantile indices invariant to the projected-coordinate ordering.",
+      "change": "Cache by the frozen shapes and numerical configuration, retain coordinate sorting, and audit gradients.",
+      "invariants": [
+        "Same 147 anchors and 951 targets",
+        "Seed 42, 1,000 iterations and 200 projections",
+        "Preserve default expression and MENDER behavior"
+      ],
+      "result": "All six final coordinate comparisons matched.",
+      "decision": "retained",
+      "evidence_ids": [
+        "published-measurements",
+        "published-quantile_cache"
+      ]
+    },
+    {
+      "id": "sort-and-share",
+      "hypothesis": "Duplicated gathers and identical projection columns consume bandwidth.",
+      "change": "Reuse sorted values and share the verified index columns. Rebuild per layer.",
+      "invariants": [
+        "Same 147 anchors and 951 targets",
+        "Seed 42, 1,000 iterations and 200 projections",
+        "Preserve default expression and MENDER behavior"
+      ],
+      "result": "Four-card wall fell by 2,136.102 s. Four pilot outputs and 951 first losses matched.",
+      "decision": "retained",
+      "evidence_ids": [
+        "measurements",
+        "layers-table",
+        "src-shared_trial-py",
+        "published-measurements"
+      ]
+    },
+    {
+      "id": "next-pilot",
+      "hypothesis": "Host stages become visible after OT acceleration.",
+      "change": "Try batched labels, sparse counts and a guarded backward pass on two layers.",
+      "invariants": [
+        "Same 147 anchors and 951 targets",
+        "Seed 42, 1,000 iterations and 200 projections",
+        "Preserve default expression and MENDER behavior"
+      ],
+      "result": "A later matched two-layer test reached 44.98 s from 179.68 s. Its successor has a separate submission.",
+      "decision": "diagnosed",
+      "evidence_ids": [
+        "pilots"
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "production",
+      "comparison_type": "historical output comparison",
+      "scope": "Two-card reference through volume merge compared with the next four-card reconstruction.",
+      "workload": "951 generated layers, 21,387,643 merged rows by 1,122 genes.",
+      "conditions": {
+        "runs": 1,
+        "devices": [
+          2,
+          4
+        ]
+      },
+      "verification": {
+        "comparison": "All 951 generated H5AD files matched on 12 datasets and 55 attributes apiece."
+      },
+      "timing": {
+        "two_gpu_s": 35828.524954,
+        "four_gpu_s": 17630.415
+      },
+      "limitations": [
+        "Different GPU count and scheduling. These are contextual elapsed times. The merged volumes were not compared element by element."
+      ],
+      "evidence_ids": [
+        "measurements",
+        "layers-table"
+      ]
+    },
+    {
+      "id": "full-ot",
+      "comparison_type": "matched workload",
+      "scope": "From launch through qualification, generation, merged output and structural checks. Post-run verification excluded.",
+      "workload": "Same 147 measured sections and 951 targets on four Tesla V100s.",
+      "conditions": {
+        "repeats": 1,
+        "concurrent_ot_per_gpu": 1,
+        "parameters": {
+          "device": "cuda:0",
+          "syn_mode": "default",
+          "cell_type_key": "cell_class",
+          "micro_env_key": "mender",
+          "k_sam": 50,
+          "Beta": 100,
+          "nb_iter_max": 1000,
+          "num_projections": 200,
+          "lr": 100000.0,
+          "n_mag": 1.0,
+          "seed": 42,
+          "verbose": true
+        }
+      },
+      "verification": {
+        "comparison": "4/4 H5ADs per arm vs pilot, 951/951 first logged losses across arms. Each layer accounted for 2,000 calls and checked shared columns."
+      },
+      "timing": {
+        "wall_s": [
+          17630.415,
+          15494.313
+        ],
+        "speedup": 1.1378636148630792,
+        "reduction_pct": 12.116005210314107
+      },
+      "limitations": [
+        "Older full arrays had been removed before this comparison. Full-volume numerical equality remains open. No timing of the later radius variant on 951 layers."
+      ],
+      "evidence_ids": [
+        "measurements",
+        "layers-table",
+        "published-measurements"
+      ]
+    }
+  ],
+  "artifacts": {
+    "other_evidence": [
+      {
+        "id": "published-measurements",
+        "kind": "measurements",
+        "path": "algorithms/SpatialZ/evidence/abca1-sliced-ot/measurements.json",
+        "sha256": "4d95f2ee68ee2c8c36ae5e33c72ee3d596f6cf880976693fade6150d46027ea0"
+      },
+      {
+        "id": "published-quantile_cache",
+        "kind": "source",
+        "path": "algorithms/SpatialZ/evidence/abca1-sliced-ot/quantile_cache.py",
+        "sha256": "593b9a921a62993178efef9246548f6c4158539bc96489413db114f7e82e1547"
+      },
+      {
+        "id": "check",
+        "kind": "source",
+        "path": "trajectories/gold/spatialz/ljzylinpr/abca1-four-v100-sliced-ot/check.py",
+        "sha256": "08f602d069a65eb0ee9bbcf47afead4d090a8f094faf12c53206504873c1c1a0"
+      },
+      {
+        "id": "layers-table",
+        "kind": "measurements",
+        "path": "trajectories/gold/spatialz/ljzylinpr/abca1-four-v100-sliced-ot/layers.csv",
+        "sha256": "ea8bedb15d31f1a62f31ac15a15b2b6128bb12dc9291e145b908c307bf6f67e4"
+      },
+      {
+        "id": "measurements",
+        "kind": "measurements",
+        "path": "trajectories/gold/spatialz/ljzylinpr/abca1-four-v100-sliced-ot/measurements.json",
+        "sha256": "63988f05131354395d9b9c471b16b3590ee8777a2b991b38531725ba19deab82"
+      },
+      {
+        "id": "pilots",
+        "kind": "measurements",
+        "path": "trajectories/gold/spatialz/ljzylinpr/abca1-four-v100-sliced-ot/pilots.json",
+        "sha256": "9d495c73be25068f92f9b6cb0bbdb06dbe5b55dfba9729bcff464c610a47b001"
+      },
+      {
+        "id": "src-baseline_trial-py",
+        "kind": "source",
+        "path": "trajectories/gold/spatialz/ljzylinpr/abca1-four-v100-sliced-ot/src/baseline_trial.py",
+        "sha256": "39ba4f484a5b99c90ccc0a892ee9bf4f3ef602f5433b903d9b21fd1b3c25b76d"
+      },
+      {
+        "id": "src-shared_trial-py",
+        "kind": "source",
+        "path": "trajectories/gold/spatialz/ljzylinpr/abca1-four-v100-sliced-ot/src/shared_trial.py",
+        "sha256": "d74306fd7182bcc03a6d46d6c7b4a21334925df1183b5978b391851d2ee4a2ac"
+      }
+    ]
+  }
+}

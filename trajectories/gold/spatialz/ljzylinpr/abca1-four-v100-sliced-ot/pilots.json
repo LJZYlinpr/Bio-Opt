@@ -1,0 +1,472 @@
+{
+  "five_section_window": {
+    "measurements": {
+      "original": {
+        "wall_seconds": 21374.0,
+        "jobs": 1
+      },
+      "optimized": {
+        "wall_seconds": 1123.58,
+        "jobs": 2
+      }
+    },
+    "status": "failed_verification_exit_1",
+    "checks": {
+      "57-58-01.h5ad": true,
+      "57-58-02.h5ad": true,
+      "57-58-03.h5ad": false,
+      "57-58-04.h5ad": true,
+      "57-58-05.h5ad": false,
+      "57-58-06.h5ad": true,
+      "57-58-07.h5ad": true,
+      "57_raw.h5ad": true,
+      "58-59-01.h5ad": true,
+      "58-59-02.h5ad": false,
+      "58-59-03.h5ad": false,
+      "58-59-04.h5ad": false,
+      "58-59-05.h5ad": false,
+      "58-59-06.h5ad": false,
+      "58-59-07.h5ad": false,
+      "58_raw.h5ad": true,
+      "59-60-01.h5ad": false,
+      "59-60-02.h5ad": false,
+      "59-60-03.h5ad": false,
+      "59-60-04.h5ad": false,
+      "59-60-05.h5ad": false,
+      "59-60-06.h5ad": false,
+      "59-60-07.h5ad": true,
+      "59_raw.h5ad": true,
+      "60-61-01.h5ad": false,
+      "60-61-02.h5ad": true,
+      "60-61-03.h5ad": true,
+      "60-61-04.h5ad": false,
+      "60-61-05.h5ad": false,
+      "60_raw.h5ad": true,
+      "61_raw.h5ad": true,
+      "merged.h5ad": false
+    }
+  },
+  "two_gpu_pilots": {
+    "baseline-rep1": {
+      "wall_s": 1070.29,
+      "layers": 23,
+      "exact": true
+    },
+    "baseline-rep2": {
+      "wall_s": 1065.268,
+      "layers": 23,
+      "exact": true
+    },
+    "baseline-rep3": {
+      "wall_s": 1060.431,
+      "layers": 23,
+      "exact": true
+    },
+    "baseline-rep4": {
+      "wall_s": 1051.616,
+      "layers": 23,
+      "exact": true
+    },
+    "b2-rep1": {
+      "wall_s": 929.052,
+      "layers": 23,
+      "exact": true
+    },
+    "a1-rep1": {
+      "wall_s": 905.272,
+      "layers": 23,
+      "exact": true
+    },
+    "a1-rep2": {
+      "wall_s": 904.405,
+      "layers": 23,
+      "exact": true
+    },
+    "final-rep1": {
+      "wall_s": 744.722,
+      "layers": 23,
+      "exact": true
+    },
+    "final-rep2": {
+      "wall_s": 656.522,
+      "layers": 23,
+      "exact": true
+    },
+    "final-rep3": {
+      "wall_s": 657.555,
+      "layers": 23,
+      "exact": true
+    },
+    "final-rep4": {
+      "wall_s": 653.993,
+      "layers": 23,
+      "exact": true
+    },
+    "probe-extra": {
+      "wall_s": 717.843,
+      "layers": 29,
+      "exact": true
+    }
+  },
+  "later_dual_watch": [
+    {
+      "group": "sc010",
+      "workload": "010-011-003",
+      "arm": "A",
+      "seconds": 71.30531811714172,
+      "supplemental": false
+    },
+    {
+      "group": "sc010",
+      "workload": "010-011-003",
+      "arm": "C",
+      "seconds": 21.205074548721313,
+      "supplemental": false
+    },
+    {
+      "group": "sc010r",
+      "workload": "010-011-003",
+      "arm": "C",
+      "seconds": 19.29007601737976,
+      "supplemental": false
+    },
+    {
+      "group": "sc010r",
+      "workload": "010-011-003",
+      "arm": "A",
+      "seconds": 70.62992930412292,
+      "supplemental": false
+    },
+    {
+      "group": "sc041",
+      "workload": "041-042-003",
+      "arm": "C",
+      "seconds": 24.154778003692627,
+      "supplemental": false
+    },
+    {
+      "group": "sc041",
+      "workload": "041-042-003",
+      "arm": "A",
+      "seconds": 108.59382748603821,
+      "supplemental": false
+    },
+    {
+      "group": "sc041r",
+      "workload": "041-042-003",
+      "arm": "A",
+      "seconds": 108.83837342262268,
+      "supplemental": false
+    },
+    {
+      "group": "sc041r",
+      "workload": "041-042-003",
+      "arm": "C",
+      "seconds": 25.30996084213257,
+      "supplemental": false
+    }
+  ],
+  "strict_repeat": {
+    "summary": {
+      "state": "complete",
+      "exact": true,
+      "merged": {
+        "datasets": 11,
+        "attributes": 53,
+        "values": 298238940
+      },
+      "verified_layers": 26,
+      "same_gpu_pairs": 25,
+      "median_measured_layer_speedup": 10.043497294890596,
+      "schedule_seconds_after_pilot": 9761.556123337243
+    },
+    "pairs": [
+      {
+        "layer": "57-58-01",
+        "original_seconds": 860.9244955717586,
+        "optimized_seconds": 81.75313595216721,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10768565,
+        "wall_speedup": 10.530782526501188
+      },
+      {
+        "layer": "57-58-02",
+        "original_seconds": 850.0062925741076,
+        "optimized_seconds": 82.81401447113603,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10721024,
+        "wall_speedup": 10.264039220926412
+      },
+      {
+        "layer": "57-58-03",
+        "original_seconds": 842.0067448811606,
+        "optimized_seconds": 87.52939071273431,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10674702,
+        "wall_speedup": 9.619703028032848
+      },
+      {
+        "layer": "57-58-04",
+        "original_seconds": 835.7093689474277,
+        "optimized_seconds": 83.56576695479453,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10627160,
+        "wall_speedup": 10.000618667205082
+      },
+      {
+        "layer": "57-58-05",
+        "original_seconds": 828.0927205318585,
+        "optimized_seconds": 80.11918347189203,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10579620,
+        "wall_speedup": 10.335760858351431
+      },
+      {
+        "layer": "57-58-06",
+        "original_seconds": 824.7481403131969,
+        "optimized_seconds": 82.37260501319543,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10533298,
+        "wall_speedup": 10.012408132304168
+      },
+      {
+        "layer": "57-58-07",
+        "original_seconds": 841.2228062460199,
+        "optimized_seconds": 83.2051298362203,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10485757,
+        "wall_speedup": 10.110227673484436
+      },
+      {
+        "layer": "58-59-01",
+        "original_seconds": 812.8456641267985,
+        "optimized_seconds": 80.53271050844342,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10306564,
+        "wall_speedup": 10.093360312783414
+      },
+      {
+        "layer": "58-59-02",
+        "original_seconds": 813.3082309979945,
+        "optimized_seconds": 79.9991813939996,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10173693,
+        "wall_speedup": 10.166456916507864
+      },
+      {
+        "layer": "58-59-03",
+        "original_seconds": 789.9094218560494,
+        "optimized_seconds": 80.15168070001528,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10042041,
+        "wall_speedup": 9.85518226139828
+      },
+      {
+        "layer": "58-59-04",
+        "original_seconds": 781.3014949662611,
+        "optimized_seconds": 79.67495353519917,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 9909171,
+        "wall_speedup": 9.806111711393646
+      },
+      {
+        "layer": "58-59-05",
+        "original_seconds": 774.5846663974226,
+        "optimized_seconds": 81.1735242283903,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 9776299,
+        "wall_speedup": 9.542331366789577
+      },
+      {
+        "layer": "58-59-06",
+        "original_seconds": 766.8928287709132,
+        "optimized_seconds": 77.9917431268841,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 9644647,
+        "wall_speedup": 9.833000238541429
+      },
+      {
+        "layer": "58-59-07",
+        "original_seconds": 755.4893703060225,
+        "optimized_seconds": 76.18750166613609,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 9511776,
+        "wall_speedup": 9.916185119400277
+      },
+      {
+        "layer": "59-60-01",
+        "original_seconds": 764.5839400719851,
+        "optimized_seconds": 79.83287330158055,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 9583838,
+        "wall_speedup": 9.577307047231729
+      },
+      {
+        "layer": "59-60-02",
+        "original_seconds": 796.3600801173598,
+        "optimized_seconds": 92.44361295504496,
+        "same_gpu": false,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 9834929,
+        "wall_speedup": 8.614549503864882
+      },
+      {
+        "layer": "59-60-03",
+        "original_seconds": 806.393308352679,
+        "optimized_seconds": 79.41910908604041,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10084807,
+        "wall_speedup": 10.15364334393446
+      },
+      {
+        "layer": "59-60-04",
+        "original_seconds": 815.5895823640749,
+        "optimized_seconds": 83.58378047775477,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10335898,
+        "wall_speedup": 9.757749382742244
+      },
+      {
+        "layer": "59-60-05",
+        "original_seconds": 855.8739847610705,
+        "optimized_seconds": 85.21672875806689,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10585775,
+        "wall_speedup": 10.043497294890596
+      },
+      {
+        "layer": "59-60-06",
+        "original_seconds": 858.9109778436832,
+        "optimized_seconds": 83.48307598894462,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10836867,
+        "wall_speedup": 10.288444306453513
+      },
+      {
+        "layer": "59-60-07",
+        "original_seconds": 879.16611491004,
+        "optimized_seconds": 85.05944778211415,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 11086744,
+        "wall_speedup": 10.335901981894908
+      },
+      {
+        "layer": "60-61-01",
+        "original_seconds": 890.5091184163466,
+        "optimized_seconds": 84.36194579303265,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 11164740,
+        "wall_speedup": 10.555815303277331
+      },
+      {
+        "layer": "60-61-02",
+        "original_seconds": 875.332459568046,
+        "optimized_seconds": 83.2147280559875,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10935567,
+        "wall_speedup": 10.518960765924941
+      },
+      {
+        "layer": "60-61-03",
+        "original_seconds": 846.049281256739,
+        "optimized_seconds": 82.22372142598033,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10707615,
+        "wall_speedup": 10.289600939777117
+      },
+      {
+        "layer": "60-61-04",
+        "original_seconds": 831.7871509660035,
+        "optimized_seconds": 84.81741129281,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10478444,
+        "wall_speedup": 9.806797192789524
+      },
+      {
+        "layer": "60-61-05",
+        "original_seconds": 804.8857208392583,
+        "optimized_seconds": 81.72592287976295,
+        "same_gpu": true,
+        "exact": true,
+        "datasets": 12,
+        "attributes": 55,
+        "values": 10249272,
+        "wall_speedup": 9.848597513220188
+      }
+    ]
+  }
+}
