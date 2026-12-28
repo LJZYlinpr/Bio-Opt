@@ -1,0 +1,16 @@
+{
+  "id": "I01",
+  "sha256": "cbf192221c9c8c763fb20976e64b52213f12595060c5e281de6f41f76bd4f420",
+  "variant": "fixed",
+  "holdout_description": "138013 x 227009, 7 chromosomes, 11900000 span, max width 6200, strand, Int64 and points.",
+  "development": [
+    "dev/first",
+    "AU.md",
+    "reproducer.log",
+    "preflight-c.log",
+    "public-a.log"
+  ],
+  "limitations": "Bioframe 0.8.0 / pandas 2.2.3 / numpy 1.26.4, default output, only plain frames, canonical ASCII labels, complete int64 or Int64, abs(endpoints)<2^31. Count or coverage only. No general serialization contract outside tested fixtures.",
+  "fallback": "Delegate return_input=False, metadata, missing, noncanonical labels, NUL, extreme coordinates, invalid shapes and unsupported requests to native without preprocessing.",
+  "dependencies": {}
+}

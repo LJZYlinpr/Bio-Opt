@@ -1,0 +1,391 @@
+{
+  "schema_version": "1.2",
+  "trajectory_id": "scikit-bio/ljzylinpr/threshold-overlap-bray-curtis",
+  "category": "silver",
+  "title": "低计数稀疏整数表的 Bray–Curtis 距离及 PERMANOVA 消费",
+  "algorithm": "skbio.diversity.beta_diversity",
+  "submitter": "ljzylinpr",
+  "contributors": [
+    "ljzylinpr（归档主体）",
+    "BioOpt 执行代理 nd（开发）、iw（边界）、engine（独立复测）、archive（归档复查）"
+  ],
+  "case_id": "omics-depth-20261228-D03",
+  "origin": "agent_autonomous",
+  "bottlenecks": [
+    "原生公开入口对每对样本逐列计算 Bray–Curtis。"
+  ],
+  "optimization_mechanisms": [
+    "整数矩阵的每个高度 h 构造 X>h 的 CSR。各层稀疏积之和为两行各列最小值之和。以行和及交集还原距离，复用原生校验、ID 和 DistanceMatrix。"
+  ],
+  "baseline_revision": "scikit-bio 0.7.0 _driver.py SHA-256 fd35dbe9f90773ef7f8eca874a8da2a1789c1f358a115bbb3a59cff2aae6d921 | e60d01e3b649a38ccfc9bc7ab886ef07fdc1ed37ccd3f6739e0e74ddae02c9c8 baseline",
+  "candidate_revision": "e60d01e3b649a38ccfc9bc7ab886ef07fdc1ed37ccd3f6739e0e74ddae02c9c8 v2 | caller 97b2568083e4e4fe06755d7720fa3bd239cf75e90ba7686d126fca966e8a34a4",
+  "agent": {
+    "model": "GPT-6.3 Astra",
+    "effort": "medium",
+    "harness": "Codex",
+    "config_revision": "执行模型按用户指定登记，入口见 D03 和 D03_caller 冻结清单。",
+    "budget": "开发 4 次共 16 对。两组合成各 6 对新进程、8 对热态、8 组换核和 1 对监控。Paul15 另有 6 对、8 对和 1 对监控。补查 47 例边界和 36 个三联组。",
+    "human_intervention": "用户指定目标与执行配置。独立 Silver 技术评审由 Codex GPT-6 Luna xhigh 于 2026-12-28 完成；该评审不是人工专家审核或用户发布授权。"
+  },
+  "decision": "accepted",
+  "review": {
+    "status": "approved",
+    "record": {
+      "reviewer": "Codex GPT-6 Luna xhigh independent evaluator",
+      "date": "2026-12-28",
+      "method": "Independent recalculation of frozen paired raw rows against the preregistered new-process, warm and core-swap gates; fresh-seed caller strict-equality check; verification of source, operator, caller and freeze hashes.",
+      "scope": "scikit-bio 0.7.0; only the two registered high-dimensional sparse, nonnegative integer synthetic matrices (1277 x 2641 and 1129 x 3017 caller), density <=20%, at most one empty row. Full DistanceMatrix and downstream PERMANOVA result/state.",
+      "report": "trajectories/campaigns/omics-depth-20261228/silver/review/D03.md",
+      "independent_of_candidate_generation": true
+    }
+  },
+  "claim_scope": "仅两组预先登记的高维稀疏合成整数矩阵相对 scikit-bio 0.7.0 原生实现。整程配对中位数 1.718×、1.653×，各胜 6/6。Paul15、PBMC 和小表均回退。",
+  "steps": [
+    {
+      "id": "threshold",
+      "hypothesis": "极稀疏低计数时，分层求交可减少逐对遍历特征的开销。",
+      "change": "在原生 pairwise_func 回调中对逐阈值二值矩阵进行稀疏乘积。",
+      "invariants": [
+        "非负整数距离精确，保留输入和字符串 ID 顺序、矩阵类型、float64 和对称性。",
+        "调用者在同一生成器状态下执行原生 PERMANOVA，保留检验返回序列与消耗后的随机状态。"
+      ],
+      "result": "首次 v2 四对 1.508×，原判 review。同摘要三次初扫有 30 个待审单元，另册 10 个同源单元均有复核。",
+      "decision": "review",
+      "evidence_ids": [
+        "ao",
+        "ao-pairs",
+        "receipt",
+        "operator",
+        "au",
+        "au-reviews"
+      ]
+    },
+    {
+      "id": "alternative",
+      "hypothesis": "一次展开成所有阈值的坐标能进一步提速。",
+      "change": "v3 共用一张扩展稀疏矩阵。",
+      "invariants": [
+        "非负整数距离精确，保留输入和字符串 ID 顺序、矩阵类型、float64 和对称性。",
+        "调用者在同一生成器状态下执行原生 PERMANOVA，保留检验返回序列与消耗后的随机状态。"
+      ],
+      "result": "相对 v2 配对 0.943×，未保留。",
+      "decision": "rejected",
+      "evidence_ids": [
+        "operator",
+        "ao",
+        "ao-pairs"
+      ]
+    },
+    {
+      "id": "confirm",
+      "hypothesis": "在两组新合成输入和置换检验中保留速度收益。",
+      "change": "单算子和实际下游分开，以 cityblock、公开输入和集中计数作独立对照。",
+      "invariants": [
+        "非负整数距离精确，保留输入和字符串 ID 顺序、矩阵类型、float64 和对称性。",
+        "调用者在同一生成器状态下执行原生 PERMANOVA，保留检验返回序列与消耗后的随机状态。"
+      ],
+      "result": "仅两组预先登记的高维稀疏合成整数矩阵相对 scikit-bio 0.7.0 原生实现。整程配对中位数 1.718×、1.653×，各胜 6/6。Paul15、PBMC 和小表均回退。",
+      "decision": "accepted_within_scope",
+      "evidence_ids": [
+        "caller",
+        "chain",
+        "independent",
+        "pairs",
+        "review",
+        "summary",
+        "memory"
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "holdout",
+      "scope": "含导入、构造、调用与校验到完整输出。按对计算原生时间除以候选时间。",
+      "workload": "1277 × 2641，非均匀泊松计数与打乱顺序的字符串 ID。",
+      "comparison_type": "paired",
+      "conditions": {
+        "cpu": "355",
+        "orders": "3 AB + 3 BA",
+        "warm": 8,
+        "stability": 8,
+        "local": 0,
+        "monitor": "1 AB"
+      },
+      "verification": {
+        "exact": "6/6",
+        "strict_distinct": 26,
+        "strict_old_refs": 92,
+        "check": "BOPT-ARR-2、逐字节比较、输入及历史输出复查。"
+      },
+      "timing": {
+        "ratios": {
+          "median": 1.7175463769840214,
+          "minimum": 1.5649933811471264,
+          "maximum": 1.7665518683919679,
+          "ab": 1.7657201335030113,
+          "ba": 1.5768907690009704,
+          "warm_median": 17.879086062597366,
+          "stability_median": 1.7176964442085483,
+          "abba_median": 1.7464599471956856,
+          "baab_median": 1.6908401233500039
+        },
+        "wins": "6/6",
+        "peak_rss_kib": [
+          246752,
+          246496
+        ]
+      },
+      "limitations": [
+        "首次输入为 1277×2641，调用者为 1129×3017。",
+        "2048×8 单列集中命中快路仍退化。不得将守卫全集视为获益域。",
+        "最大值从 2 变成单个 32，整程相对原版从 1.122× 缩到 1.022×。精确 cityblock 强对照分别为 1.058× 和 1.036×。",
+        "Paul15 及 PBMC 只作计算输入。真实群落小表不支持快速路径。"
+      ],
+      "evidence_ids": [
+        "independent",
+        "pairs",
+        "operator"
+      ]
+    },
+    {
+      "id": "caller",
+      "scope": "含导入、构造、调用与校验到完整输出。按对计算原生时间除以候选时间。",
+      "workload": "1129 × 3017，五组和 29 次置换的 PERMANOVA。",
+      "comparison_type": "paired",
+      "conditions": {
+        "cpu": "356",
+        "orders": "3 AB + 3 BA",
+        "warm": 8,
+        "stability": 8,
+        "local": 0,
+        "monitor": "1 AB"
+      },
+      "verification": {
+        "exact": "6/6",
+        "strict_distinct": 24,
+        "strict_old_refs": 84,
+        "check": "BOPT-ARR-2、逐字节比较、输入及历史输出复查。"
+      },
+      "timing": {
+        "ratios": {
+          "median": 1.6525014931594493,
+          "minimum": 1.5585127715612919,
+          "maximum": 1.6840141499500971,
+          "ab": 1.675619287154685,
+          "ba": 1.5738189247651693,
+          "warm_median": 10.36190822577603,
+          "stability_median": 1.6419838711899286,
+          "abba_median": 1.666563682859262,
+          "baab_median": 1.596436394926529
+        },
+        "wins": "6/6",
+        "peak_rss_kib": [
+          230516,
+          234228
+        ]
+      },
+      "limitations": [
+        "首次输入为 1277×2641，调用者为 1129×3017。",
+        "2048×8 单列集中命中快路仍退化。不得将守卫全集视为获益域。",
+        "最大值从 2 变成单个 32，整程相对原版从 1.122× 缩到 1.022×。精确 cityblock 强对照分别为 1.058× 和 1.036×。",
+        "Paul15 及 PBMC 只作计算输入。真实群落小表不支持快速路径。"
+      ],
+      "evidence_ids": [
+        "independent",
+        "pairs",
+        "operator",
+        "caller"
+      ]
+    },
+    {
+      "id": "paul",
+      "scope": "含导入、构造、调用与校验到完整输出。按对计算原生时间除以候选时间。",
+      "workload": "Paul15 非负整数值，核验原值后转成 int32，仅作数值对照。",
+      "comparison_type": "paired",
+      "conditions": {
+        "cpu": "356",
+        "orders": "3 AB + 3 BA",
+        "warm": 8,
+        "stability": 0,
+        "local": 0,
+        "monitor": "1 AB"
+      },
+      "verification": {
+        "exact": "6/6",
+        "strict_distinct": 16,
+        "strict_old_refs": 36,
+        "check": "BOPT-ARR-2、逐字节比较、输入及历史输出复查。"
+      },
+      "timing": {
+        "ratios": {
+          "median": 1.019371445240707,
+          "minimum": 0.9110214320375467,
+          "maximum": 1.175887531907043,
+          "ab": 0.9996908732586488,
+          "ba": 1.0545485322546655,
+          "warm_median": 0.9884331765807306
+        },
+        "wins": "3/6",
+        "peak_rss_kib": [
+          1003264,
+          1005236
+        ]
+      },
+      "limitations": [
+        "首次输入为 1277×2641，调用者为 1129×3017。",
+        "2048×8 单列集中命中快路仍退化。不得将守卫全集视为获益域。",
+        "最大值从 2 变成单个 32，整程相对原版从 1.122× 缩到 1.022×。精确 cityblock 强对照分别为 1.058× 和 1.036×。",
+        "Paul15 及 PBMC 只作计算输入。真实群落小表不支持快速路径。"
+      ],
+      "evidence_ids": [
+        "independent",
+        "pairs",
+        "operator",
+        "paul-D03_caller.py",
+        "paul-observations.py"
+      ]
+    }
+  ],
+  "artifacts": {
+    "task_manifest": "artifact:bioopt-omics-depth-20261228/nd/dev/D03-v2-baseline-all/task.json",
+    "candidate_manifest": "artifact:bioopt-omics-depth-20261228/nd/dev/D03-v2-baseline-all/candidate.json",
+    "patch": null,
+    "receipts": [
+      "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/receipt-projection.json"
+    ],
+    "other_evidence": [
+      {
+        "id": "operator",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/D03.py",
+        "kind": "source",
+        "sha256": "e60d01e3b649a38ccfc9bc7ab886ef07fdc1ed37ccd3f6739e0e74ddae02c9c8"
+      },
+      {
+        "id": "caller",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/D03_caller.py",
+        "kind": "source",
+        "sha256": "97b2568083e4e4fe06755d7720fa3bd239cf75e90ba7686d126fca966e8a34a4"
+      },
+      {
+        "id": "frozen",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/D03.freeze.json",
+        "kind": "redacted_record",
+        "sha256": "d862af98d4cb6b55d0d416183d6e349d6022253b36444b319aef24a93b82f0db"
+      },
+      {
+        "id": "chain",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/D03_caller.freeze.json",
+        "kind": "redacted_record",
+        "sha256": "0921c579017231dbba639be597d158b7335ee28c6d376369f163134f194ae2ea"
+      },
+      {
+        "id": "independent",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/independent.tsv",
+        "kind": "tsv",
+        "sha256": "a11076861c3fa1dafb671d838c804c04a1ec285a732b53827660593b5d9b1e93"
+      },
+      {
+        "id": "pairs",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/pairs.tsv",
+        "kind": "tsv",
+        "sha256": "b3c295f9df86d1190fed937133897d75ebd358101c0e60c7c72125e99d43a9f1"
+      },
+      {
+        "id": "ao",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/ao.tsv",
+        "kind": "tsv",
+        "sha256": "1fbe17a27d90805b72bc0463fb6863b80cd3917338a8ab150b947529a448f123"
+      },
+      {
+        "id": "ao-pairs",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/ao-pairs.tsv",
+        "kind": "tsv",
+        "sha256": "c9f11ede804f79b6dd3e4ade2772797fea7a680a3ea44ce360fbda3b35c006dc"
+      },
+      {
+        "id": "au",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/audit.tsv",
+        "kind": "tsv",
+        "sha256": "d75bfa702d0e8bbed31af45e0455e58084e4772f3e4fc4700a0eb1ec8373177c"
+      },
+      {
+        "id": "au-inventory",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/inventory.json",
+        "kind": "source_audit",
+        "sha256": "654a71d4d572d61f6b8e54ac0cd58cd156d39469543f8c1b6b20400bbdd6af5b"
+      },
+      {
+        "id": "au-reviews",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/reviews.json",
+        "kind": "source_audit",
+        "sha256": "993305856a00af272be484a4acd249739b1b61c2417a0acf46e7feba24e3185a"
+      },
+      {
+        "id": "au-check",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/check.json",
+        "kind": "source_audit",
+        "sha256": "4d3ce115624ca5f3d82728fc046fb66ace4343cadea3220617f76684a8970dd4"
+      },
+      {
+        "id": "paul-D03_caller.py",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/paul/D03_caller.py",
+        "kind": "source",
+        "sha256": "f2c47954c72a86e91f038cbc93938f45803e4a612b7cc4db7777ff4c05d6c76b"
+      },
+      {
+        "id": "paul-observations.py",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/paul/observations.py",
+        "kind": "source",
+        "sha256": "a79c38b8062a3b370d754504cac1978c03cc2b6b5d5eb5d9f667ca03109ea06a"
+      },
+      {
+        "id": "paul-input_source.py",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/paul/input_source.py",
+        "kind": "source",
+        "sha256": "9af383a230365d47428414ca3fbb226525cc6b63382cb68bb314f63085797c41"
+      },
+      {
+        "id": "receipt",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/receipt-projection.json",
+        "kind": "redacted_ao_receipt",
+        "sha256": "7828b3490533c5e41a86347b762ab3d94299528807973d55ee5c9d8ad533ac98"
+      },
+      {
+        "id": "review",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/review/REPORT.md",
+        "kind": "application_review",
+        "sha256": "0e77f0d9c681cac980c6138402721ab5180d623d1bbf0187f50462bc1c0f1a50"
+      },
+      {
+        "id": "summary",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/review/summary.tsv",
+        "kind": "application_review",
+        "sha256": "3ad0b8a3ecbab10a4dbe6741c62a3fe8187cc4c01ebd253783fef289bc32e1ce"
+      },
+      {
+        "id": "memory",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/review/hwm.tsv",
+        "kind": "application_review",
+        "sha256": "e46b17be85ec15812aedd0b5c288ee1e2bcfe97cf8e9e42a029dd0775cd59986"
+      },
+      {
+        "id": "snapshot",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/snapshot.json",
+        "kind": "measurement_fingerprint",
+        "sha256": "9c58a920dd9881d2d09367a2e67da8f42cede8ea574d4311a1e7377642750d1e"
+      },
+      {
+        "id": "anchors",
+        "path": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/evidence/original-hashes.json",
+        "kind": "sha256_map",
+        "sha256": "0e63ebd88cd7fb13e6c4685799382dfcd1dc2bde9dc89a0ac10dfdbb84e9dd57"
+      },
+      {
+        "id": "portable-replay",
+        "path": "trajectories/campaigns/omics-depth-20261228/silver/five-v1.zip",
+        "kind": "portable_function_replay_bundle",
+        "sha256": "dde2cb9db6c10a91afb9625704c713e5976035c17e745723dca969002af4047f"
+      }
+    ]
+  }
+}

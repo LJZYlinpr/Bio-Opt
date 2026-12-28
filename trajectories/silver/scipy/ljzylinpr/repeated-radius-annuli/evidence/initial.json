@@ -1,0 +1,117 @@
+{
+  "case_id": "N02",
+  "claim_scope": "fresh process imports, prepare, compute, semantic checks and full typed output",
+  "contract": "exact ordered typed bytes cmp and sha256",
+  "baseline_revision": "72ee36cdc9231791e92c98e44f46a25851a8431183d8d9e82417b5ff52dbe4ec",
+  "candidate_id": "v3",
+  "candidate_revision": "72ee36cdc9231791e92c98e44f46a25851a8431183d8d9e82417b5ff52dbe4ec",
+  "warmups": 0,
+  "repeats": 4,
+  "status": "pass",
+  "raw": "artifact:bioopt-omics-depth-20261228/nd/dev/N02-v3-baseline-all/campaign/attempt-00001/measure/receipt.json",
+  "sha256": "0b3178c93bbc12491e62be0a4b7e8d88033fb743b5d8bfb42e03835de9f3e1c5",
+  "decision": {
+    "decision": "defer",
+    "reason": "check_unobserved_contention",
+    "auto_accept": false,
+    "formal_tier": null
+  },
+  "pairs": [
+    {
+      "warmup": false,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "runs": {
+        "baseline": {
+          "status": 0,
+          "elapsed_seconds": 0.4690344359842129,
+          "peak_rss_kib": 61440
+        },
+        "candidate": {
+          "status": 0,
+          "elapsed_seconds": 0.38722349097952247,
+          "peak_rss_kib": 61440
+        },
+        "validate": {
+          "status": 0,
+          "elapsed_seconds": 0.05522029398707673,
+          "peak_rss_kib": 18432
+        }
+      }
+    },
+    {
+      "warmup": false,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "runs": {
+        "candidate": {
+          "status": 0,
+          "elapsed_seconds": 0.5204637150163762,
+          "peak_rss_kib": 61440
+        },
+        "baseline": {
+          "status": 0,
+          "elapsed_seconds": 0.7747283049975522,
+          "peak_rss_kib": 61440
+        },
+        "validate": {
+          "status": 0,
+          "elapsed_seconds": 0.31745682295877486,
+          "peak_rss_kib": 18432
+        }
+      }
+    },
+    {
+      "warmup": false,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "runs": {
+        "baseline": {
+          "status": 0,
+          "elapsed_seconds": 1.0945116379880346,
+          "peak_rss_kib": 61440
+        },
+        "candidate": {
+          "status": 0,
+          "elapsed_seconds": 0.407360051991418,
+          "peak_rss_kib": 61440
+        },
+        "validate": {
+          "status": 0,
+          "elapsed_seconds": 0.037856412993278354,
+          "peak_rss_kib": 18432
+        }
+      }
+    },
+    {
+      "warmup": false,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "runs": {
+        "candidate": {
+          "status": 0,
+          "elapsed_seconds": 0.6715307619888335,
+          "peak_rss_kib": 61440
+        },
+        "baseline": {
+          "status": 0,
+          "elapsed_seconds": 0.5387135380296968,
+          "peak_rss_kib": 61440
+        },
+        "validate": {
+          "status": 0,
+          "elapsed_seconds": 0.03514993196586147,
+          "peak_rss_kib": 18432
+        }
+      }
+    }
+  ]
+}

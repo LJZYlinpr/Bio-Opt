@@ -1,0 +1,23 @@
+{
+  "artifact:bioopt-omics-depth-20261228/iw/repair/I01/I01.py": "cbf192221c9c8c763fb20976e64b52213f12595060c5e281de6f41f76bd4f420",
+  "artifact:bioopt-omics-depth-20261228/iw/repair/I01/I01_caller.py": "b2b389742feb22a37b0d42b9ab948547dc692c9a7a61355584070da19f6cc8a1",
+  "artifact:bioopt-omics-depth-20261228/iw/repair/I01/I01.freeze.json": "4d7b327159d761842e2b4c5c0b3a847e9b7adfae726c4f65f9c2ec4645331e9c",
+  "artifact:bioopt-omics-depth-20261228/iw/repair/I01/I01_caller.freeze.json": "5400deec88803e4c8509c71d3e728438caf7ee6195c915f0b7fa3d4f1926ed8b",
+  "artifact:bioopt-omics-depth-20261228/iw/repair/I01/I01.repair.json": "4efa8b481936f7b4f2839aba3bfc0a21698df805f1c16966e602ed8f1411a550",
+  "artifact:bioopt-omics-depth-20261228/iw/repair/I01/reproducer.log": "17bf7a40b94b28075de2fa93035d05b694b740597cc0547ac5860a7f99c2e27a",
+  "artifact:bioopt-omics-depth-20261228/iw/repair/I01/AU.md": "4c15da6f69aa7902e8d9d8536b91642377092ffcda8759058bd47ae05d109057",
+  "artifact:bioopt-omics-depth-20261228/engine/R1/independent.tsv": "1ed74b507051f5e029c83ddc48d1d9babc4886b7d61183abd0dcc33e7654415d",
+  "artifact:bioopt-omics-depth-20261228/engine/R1/pair-public.tsv": "b1b8dd722c9792146842add455b19088f64b4d804b01b3f61a70520fa76ef72f",
+  "artifact:bioopt-omics-depth-20261228/engine/R1/trial-ledger.tsv": "654ab0c8d0ca96dc480e344e17013c54dc6285dd3ad44c9620034910dab009af",
+  "artifact:bioopt-omics-depth-20261228/engine/R1/au.tsv": "a42d05d082be719dfe5e3f1c8e165fb8497981485e4539d8aaf6e4755f9281b2",
+  "artifact:bioopt-omics-depth-20261228/gs/independent-audit/r1-strict-interval.jsonl": "1faf495c7db02218046558fca897293a881f97d87a9ec8ff5f802330ecc84fe5",
+  "artifact:bioopt-omics-depth-20261228/gs/independent-audit/REPORT.md": "d9a2ac74b19e5f93bfaf2b525322739af99cd097a29e5372074c0701b1798be1",
+  "artifact:bioopt-omics-depth-20261228/gs/independent-audit/r1-strict-pins.txt": "ec2ae6b4a401b053aa8d24dce5529e011a222fa21f32cbcb315052b6f8ae55fd",
+  "artifact:bioopt-omics-depth-20261228/iw/repair/public/REPORT.md": "c392fcb6ba3b1a115f8b3876b331b6c3314c3cc8881db6ca0371f66a0dfc8d5c",
+  "artifact:bioopt-omics-depth-20261228/iw/repair/public/summary.tsv": "2dcc7fcb9ff5c4949e4c3f0022f615a9904635dae5fa79ea237b7423f358256c",
+  "artifact:bioopt-omics-depth-20261228/iw/repair/public/pairs.tsv": "9c9f4909ab79311b0b06d38dad9bc83247f57f75e5882f6cbf727c5b41a2908a",
+  "artifact:bioopt-omics-depth-20261228/iw/repair/I01/dev/first/campaign/attempt-00001/measure/receipt.json": "d8711fb0862223e5965e06f68ed1358e193417fe07e29510bcee7a531cd7cad6",
+  "artifact:bioopt-omics-depth-20261228/iw/repair/I01/dev/first/campaign/attempt-00001/decision.json": "a5b5fa31093598a2aa19f86454a2864e4ac6d029e0e48174df5fff2d6ac774cf",
+  "artifact:bioopt-omics-depth-20261228/iw/repair/I01/dev/first/task.json": "baa4099a52e031ededac421b726c28e16b0d3248acdb2328170ec6d5233da9b0",
+  "artifact:bioopt-omics-depth-20261228/iw/repair/I01/dev/first/candidate.json": "97774afc874072ef2afb5fbe6bbd13bd58880fc6580bc1f540a29a3416a6d4ba"
+}

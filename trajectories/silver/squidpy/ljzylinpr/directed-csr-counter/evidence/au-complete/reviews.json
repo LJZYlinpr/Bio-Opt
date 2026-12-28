@@ -1,0 +1,112 @@
+{
+  "nhood_R2.py:1:0:<module>": {
+    "logic": "声明两个分支、种子场景及源文件摘要，保存官方函数引用。",
+    "flow": "模块装载，版本和入口身份在每次分派复查。",
+    "reason": "保留真实包路径和依赖。全局不写入 Squidpy 方法。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:22:0:_directed_counts": {
+    "logic": "按 CSR 方向逐行逐列索引计数，每处存储的边贡献一个 uint32 增量。",
+    "flow": "观察值一次、每次置换一次，送进与原版相同的标准化。",
+    "reason": "旧模板生成依赖类数的代码，并先分配所有行的 k 类计数。通用路径把累计留在 k×k 表。",
+    "decision": "candidate",
+    "change": "仅局部替换有向计数工厂，原函数保留除法和写入。",
+    "invariants": "有向边、分类顺序、置换 RNG、布局、模块行号、异常和写入。",
+    "test": "四点全连反例必须同样抛错且无部分写入，普通对照全字节和每组顺序一致。",
+    "stage": "compute"
+  },
+  "nhood_R2.py:30:0:_compiled": {
+    "logic": "按需编译单线程整型核，关闭 fastmath 和磁盘缓存。",
+    "flow": "首次请求编译，之后在当前进程内取同一调度器。",
+    "reason": "缓存代码对象，不保存边、标签或结果。冷态计入 JIT。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:35:0:_factory": {
+    "logic": "用闭包保存本次请求类别数，防御性检查并行与 k。",
+    "flow": "局部原生入口只在一次调用中解析到此函数，输出计数回调。",
+    "reason": "原并行逻辑不触及，超过 64 类按原版。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:39:4:_factory.count": {
+    "logic": "把官方回调的三数组和当前 k 原样传入整数核。",
+    "flow": "同一个短生命周期回调被原生观察值和置换复用。",
+    "reason": "不可按数组身份缓存置换计数，原助手会反复改写同一数组。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:43:0:_warning_route": {
+    "logic": "核对标准 Python 记录器或 catch_warnings 的列表接收器和 NumPy 钩子。",
+    "flow": "路由前检查，外接 Python 或浮点回调交给原生。",
+    "reason": "自定义回调可能重入，不能经克隆路径推断其时序。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:55:0:_eligible": {
+    "logic": "验证包版本、函数对象、文件哈希、调用线程、AnnData、图和分类的合法范围。",
+    "flow": "在任何克隆和计数操作前，超界、缺失、并行、library、视图等原生执行。",
+    "reason": "避免为动态接口推断语义。边计数使用 uint32，超范围排除。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:91:0:nhood_enrichment": {
+    "logic": "在私有命名空间以原函数字节码和常量重建 callable，仅修改计数工厂绑定。",
+    "flow": "沿用 _nhood.py:122–214 全流程。现有 registry 共享，首次产生后在 finally 同步，恢复线程局部标志。",
+    "reason": "旧版在本组文件做除法，警告模块筛选失效。必须比较模块、行号、异常与 uns 状态。",
+    "decision": "candidate",
+    "change": "仅局部替换有向计数工厂，原函数保留除法和写入。",
+    "invariants": "有向边、分类顺序、置换 RNG、布局、模块行号、异常和写入。",
+    "test": "四点全连反例必须同样抛错且无部分写入，普通对照全字节和每组顺序一致。",
+    "stage": "compute"
+  },
+  "nhood_R2.py:120:0:solve": {
+    "logic": "历史三元组以固定参数调用 copy=True 子集。",
+    "flow": "归档兼容层连接公开数据四臂。",
+    "reason": "旧版没有 copy=False 转接，不在此伪造写入。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:125:0:prepare": {
+    "logic": "构建有限坐标的 kNN 有向图与乱序分类标签，用独立 RNG。",
+    "flow": "每进程或调用重建，四点边界图含零标准差。",
+    "reason": "生成阶段不进行计数、编码优化或预计算答案。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:147:0:_path": {
+    "logic": "打印实际分支。",
+    "flow": "只写运行日志，结果字节不含命中信息。",
+    "reason": "不能用形状推测是否命中。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:150:0:_snapshot": {
+    "logic": "记录行标识、分类、CSR、注释键。",
+    "flow": "调用前和调用后复制数组，捕捉原地变化。",
+    "reason": "内含 copy=False 写入内容另由 cases 和 caller 完整返回。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:156:0:_storage": {
+    "logic": "捕捉 shape、dtype、strides、own、写权限和连续性。",
+    "flow": "计数和标准分各一次，随结果一起编码。",
+    "reason": "数值位相同仍可能存在视图或遍历顺序差异。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:159:0:_warnings": {
+    "logic": "保留每条警告类别模块与名称、内容、完整来源与行号。",
+    "flow": "按实际先后捕捉，不去重和排序。",
+    "reason": "仅比警告文本不足以发现旧版来源问题。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:162:0:_warning_cases": {
+    "logic": "对独立输入副本运行五种写入或升错策略。",
+    "flow": "仅四点边界分支，保留 uns、异常、警告和图。",
+    "reason": "每一策略需要独立输入以防已有写入掩盖错误。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:182:0:run": {
+    "logic": "获取 RNG 和输入状态，实际求解并打包数组、布局、警告和边界结果。",
+    "flow": "真实计时边界含状态复制和结果物化。",
+    "reason": "比较值与副作用同时成立才有诊断意义。",
+    "decision": "keep"
+  },
+  "nhood_R2.py:193:0:validate": {
+    "logic": "以独立 NumPy 分箱交叉检查有向边计数，逐项检查 RNG 与警告策略。",
+    "flow": "比较器另将两个分支的完整输出按插入顺序逐字节核对。",
+    "reason": "小例标准分必全为 NaN，保留符号和载荷；置换数值不容忍四舍五入。",
+    "decision": "keep"
+  }
+}

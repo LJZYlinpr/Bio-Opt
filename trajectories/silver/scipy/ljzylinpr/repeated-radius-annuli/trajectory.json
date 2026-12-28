@@ -1,0 +1,465 @@
+{
+  "schema_version": "1.2",
+  "trajectory_id": "scipy/ljzylinpr/repeated-radius-annuli",
+  "category": "silver",
+  "title": "SciPy 重复二维查询的四半径计数和环带排名",
+  "algorithm": "scipy.spatial.cKDTree.query_ball_point",
+  "submitter": "ljzylinpr",
+  "contributors": [
+    "ljzylinpr（归档主体）",
+    "BioOpt 执行代理 nd（开发）、rp（强对照）、engine（独立复测）、archive（归档复查）"
+  ],
+  "case_id": "omics-depth-20261228-N02",
+  "origin": "agent_autonomous",
+  "bottlenecks": [
+    "同一请求内多次对完全相同的坐标按四个半径查树。"
+  ],
+  "optimization_mechanisms": [
+    "前缀估计是否有重复。对所有查询排序并精确比较相邻坐标，仅计算不同位置，再逆向还原。"
+  ],
+  "baseline_revision": "SciPy 1.14.1 _ckdtree extension SHA-256 fbd215bb29961f0cf0e9f4b899ba718689091a38119e3ba799f351fd6e04c130 | 72ee36cdc9231791e92c98e44f46a25851a8431183d8d9e82417b5ff52dbe4ec baseline",
+  "candidate_revision": "72ee36cdc9231791e92c98e44f46a25851a8431183d8d9e82417b5ff52dbe4ec v3 | caller eb108a1ccb9fe432c02a074d47fb62b568056df339ede5183c51c7f83507b6d5",
+  "agent": {
+    "model": "GPT-6.3 Astra",
+    "effort": "medium",
+    "harness": "Codex",
+    "config_revision": "执行模型按用户指定登记。冻结摘要见 N02 与 N02_caller 清单。",
+    "budget": "开发 20 对，合成两组各 6 对独立新进程、8 对热态、8 组换核、6 对本地盘、1 对监控。另有 PBMC 6 对全程、8 对热态、1 对监控及固定去重对照 336 计时臂和 24 热身臂。",
+    "human_intervention": "用户指定目标与执行配置。独立 Silver 技术评审由 Codex GPT-6 Luna xhigh 于 2026-12-28 完成；该评审不是人工专家审核或用户发布授权。"
+  },
+  "decision": "accepted",
+  "review": {
+    "status": "approved",
+    "record": {
+      "reviewer": "Codex GPT-6 Luna xhigh independent evaluator",
+      "date": "2026-12-28",
+      "method": "Independent recalculation of frozen paired raw rows against the preregistered new-process, warm and core-swap gates; fresh-seed caller strict-equality check; verification of source, operator, caller and freeze hashes.",
+      "scope": "SciPy 1.14.1; exact Euclidean cKDTree radius queries, four fixed radii, repeated query centers exposed only as coordinates, no reusable center-ID map, and repeats detectable within the first min(4096,n) queries. Caller computes annuli and average tie ranks.",
+      "report": "trajectories/campaigns/omics-depth-20261228/silver/review/N02.md",
+      "independent_of_candidate_generation": true
+    }
+  },
+  "claim_scope": "仅比较两组预设合成请求与 SciPy 原生批量调用。入口只有坐标、没有可复用的中心 ID 映射，前 4096 行能提示重复。整程中位数 1.398× 和 1.551×，各胜 5/6。与固定 np.unique 比较的 8 种情形均未证明稳定的新进程增益。PBMC 的二维嵌入全回退，整程仅 0.682×。",
+  "steps": [
+    {
+      "id": "development",
+      "hypothesis": "仅坐标的重复请求中，每个中心只计算一次可以缩短查询时间。",
+      "change": "v1 用 np.unique 逐行去重，v2 仅排序，v3 先查样本再按坐标排序并合并相等行。",
+      "invariants": [
+        "保留半径和查询顺序、重复位置、精确欧氏距离、整数计数及返回类型。",
+        "保持输入、历史输出、随机数状态。以四个环带的平均并列秩验证下游。"
+      ],
+      "result": "v3 对原生 1.350×，观察窗口不足，defer。对 v1 为 0.951×，reject。",
+      "decision": "defer",
+      "evidence_ids": [
+        "initial",
+        "ao",
+        "ao-pairs",
+        "operator",
+        "frozen"
+      ]
+    },
+    {
+      "id": "same-source",
+      "hypothesis": "同一版本在 CPU 观察下能否维持收益。",
+      "change": "保持 v3 和算子源码，单列 CPU 观察补测。",
+      "invariants": [
+        "保留半径和查询顺序、重复位置、精确欧氏距离、整数计数及返回类型。",
+        "保持输入、历史输出、随机数状态。以四个环带的平均并列秩验证下游。"
+      ],
+      "result": "4/4 对输出相同，整程 1.315×，四对均有 short_window、partial_exited、no_tracked_gpu_samples 和 tcp_visibility_unknown，转为 review。原来两次同 SHA 初扫合计 12 个待查项，冻结另册 6 个审计单元均有记录。",
+      "decision": "review",
+      "evidence_ids": [
+        "repeat",
+        "au",
+        "ao",
+        "au-reviews",
+        "au-check"
+      ]
+    },
+    {
+      "id": "confirm",
+      "hypothesis": "四个半径及环带排名是否保留收益，哪些输入会退化。",
+      "change": "分别比较独立调用者、换核、附加本地盘和 PBMC。对不同顺序、已有 ID 和预建映射另设对照。",
+      "invariants": [
+        "保留半径和查询顺序、重复位置、精确欧氏距离、整数计数及返回类型。",
+        "保持输入、历史输出、随机数状态。以四个环带的平均并列秩验证下游。"
+      ],
+      "result": "仅比较两组预设合成请求与 SciPy 原生批量调用。入口只有坐标、没有可复用的中心 ID 映射，前 4096 行能提示重复。整程中位数 1.398× 和 1.551×，各胜 5/6。与固定 np.unique 比较的 8 种情形均未证明稳定的新进程增益。PBMC 的二维嵌入全回退，整程仅 0.682×。",
+      "decision": "accepted_within_scope",
+      "evidence_ids": [
+        "caller",
+        "chain",
+        "independent",
+        "pairs",
+        "context",
+        "contrasts",
+        "stats"
+      ]
+    },
+    {
+      "id": "strong-control",
+      "hypothesis": "相对固定 np.unique 是否仍有稳定的额外收益。",
+      "change": "八种重复程度或次序，各 6 个新进程与 8 个热态区组，三臂按相同输入对照。",
+      "invariants": [
+        "保留半径和查询顺序、重复位置、精确欧氏距离、整数计数及返回类型。",
+        "保持输入、历史输出、随机数状态。以四个环带的平均并列秩验证下游。"
+      ],
+      "result": "新进程 V3 对 V1 八种均未过预登记门槛。高重复后置时冷、热全部败给 V1。",
+      "decision": "rejected",
+      "evidence_ids": [
+        "ablation",
+        "ablation-pairs"
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "unique",
+      "scope": "按相同输入的完整进程与热态分别配对。",
+      "workload": "八个合成设置。固定 np.unique 的 v1 与候选 v3 都接收坐标。",
+      "comparison_type": "paired",
+      "verification": {
+        "variants": [
+          "baseline",
+          "v1",
+          "v3"
+        ],
+        "cases": 8,
+        "paired_arms": 336,
+        "warmups": 24,
+        "reported_equal": 360
+      },
+      "timing": {
+        "meets_fresh": 0,
+        "scenarios": 8
+      },
+      "limitations": [
+        "合成生成器曾以索引抽样，进入函数时仅传坐标。若上游保有 ID，应先比较 ID 去重或已有映射。",
+        "75% 重复但仅在尾部时未触发去重，v3 耗时 83.21 ms，v1 耗时 31.42 ms。低重复时仅排序也可能更快。",
+        "PBMC3k 仅检验二维嵌入，不证明空间组织数据收益。",
+        "不覆盖近似搜索、其他度量、并行查询、列表结果或并发写入。"
+      ],
+      "evidence_ids": [
+        "ablation",
+        "ablation-pairs"
+      ]
+    },
+    {
+      "id": "holdout",
+      "scope": "含导入、构造、调用与校验到完整输出。按对计算原生时间除以候选时间。",
+      "workload": "71017 个参考点，123113 次重复采样，4 个半径。",
+      "comparison_type": "paired",
+      "conditions": {
+        "cpu": "355",
+        "orders": "3 AB + 3 BA",
+        "warm": 8,
+        "stability": 8,
+        "local": 6,
+        "monitor": "1 AB"
+      },
+      "verification": {
+        "exact": "6/6",
+        "strict_distinct": 32,
+        "strict_old_refs": 104,
+        "check": "BOPT-ARR-2、逐字节比较、输入及历史输出复查。"
+      },
+      "timing": {
+        "ratios": {
+          "median": 1.397557658816674,
+          "minimum": 0.9266764768833301,
+          "maximum": 2.550494269072355,
+          "ab": 1.6137367354425738,
+          "ba": 1.1949491052038104,
+          "warm_median": 2.2404288468905267,
+          "stability_median": 1.7908758753928202,
+          "abba_median": 1.7908758753928202,
+          "baab_median": 1.9358290141654235,
+          "local_median": 1.8521915665634605
+        },
+        "wins": "5/6",
+        "peak_rss_kib": [
+          72612,
+          73728
+        ]
+      },
+      "limitations": [
+        "合成生成器曾以索引抽样，进入函数时仅传坐标。若上游保有 ID，应先比较 ID 去重或已有映射。",
+        "75% 重复但仅在尾部时未触发去重，v3 耗时 83.21 ms，v1 耗时 31.42 ms。低重复时仅排序也可能更快。",
+        "PBMC3k 仅检验二维嵌入，不证明空间组织数据收益。",
+        "不覆盖近似搜索、其他度量、并行查询、列表结果或并发写入。"
+      ],
+      "evidence_ids": [
+        "independent",
+        "pairs",
+        "operator"
+      ]
+    },
+    {
+      "id": "caller",
+      "scope": "含导入、构造、调用与校验到完整输出。按对计算原生时间除以候选时间。",
+      "workload": "47639 个参考点，111587 次重复采样，4 个半径、形成环带、并列平均秩。",
+      "comparison_type": "paired",
+      "conditions": {
+        "cpu": "356",
+        "orders": "3 AB + 3 BA",
+        "warm": 8,
+        "stability": 8,
+        "local": 6,
+        "monitor": "1 AB"
+      },
+      "verification": {
+        "exact": "6/6",
+        "strict_distinct": 30,
+        "strict_old_refs": 96,
+        "check": "BOPT-ARR-2、逐字节比较、输入及历史输出复查。"
+      },
+      "timing": {
+        "ratios": {
+          "median": 1.5512472585185932,
+          "minimum": 0.9220968471428139,
+          "maximum": 1.7565313495363235,
+          "ab": 1.5642471434831664,
+          "ba": 1.5382473735540203,
+          "warm_median": 2.48692138838421,
+          "stability_median": 1.3420411559466294,
+          "abba_median": 1.657464214996366,
+          "baab_median": 1.320359994121112,
+          "local_median": 1.6563730119966855
+        },
+        "wins": "5/6",
+        "peak_rss_kib": [
+          108780,
+          104448
+        ]
+      },
+      "limitations": [
+        "合成生成器曾以索引抽样，进入函数时仅传坐标。若上游保有 ID，应先比较 ID 去重或已有映射。",
+        "75% 重复但仅在尾部时未触发去重，v3 耗时 83.21 ms，v1 耗时 31.42 ms。低重复时仅排序也可能更快。",
+        "PBMC3k 仅检验二维嵌入，不证明空间组织数据收益。",
+        "不覆盖近似搜索、其他度量、并行查询、列表结果或并发写入。"
+      ],
+      "evidence_ids": [
+        "independent",
+        "pairs",
+        "operator",
+        "caller"
+      ]
+    },
+    {
+      "id": "pbmc",
+      "scope": "含导入、构造、调用与校验到完整输出。按对计算原生时间除以候选时间。",
+      "workload": "PBMC3k 处理版 2638 个唯一 UMAP 坐标，3 个半径，仅数值空间。",
+      "comparison_type": "paired",
+      "conditions": {
+        "cpu": "356",
+        "orders": "3 AB + 3 BA",
+        "warm": 8,
+        "stability": 0,
+        "local": 0,
+        "monitor": "1 AB"
+      },
+      "verification": {
+        "exact": "6/6",
+        "strict_distinct": 16,
+        "strict_old_refs": 36,
+        "check": "BOPT-ARR-2、逐字节比较、输入及历史输出复查。"
+      },
+      "timing": {
+        "ratios": {
+          "median": 0.6821961294745185,
+          "minimum": 0.3881862347647028,
+          "maximum": 3.6719059882733545,
+          "ab": 0.4057418431730714,
+          "ba": 0.9586504157759657,
+          "warm_median": 1.0182262598365877
+        },
+        "wins": "2/6",
+        "peak_rss_kib": [
+          679840,
+          679876
+        ]
+      },
+      "limitations": [
+        "合成生成器曾以索引抽样，进入函数时仅传坐标。若上游保有 ID，应先比较 ID 去重或已有映射。",
+        "75% 重复但仅在尾部时未触发去重，v3 耗时 83.21 ms，v1 耗时 31.42 ms。低重复时仅排序也可能更快。",
+        "PBMC3k 仅检验二维嵌入，不证明空间组织数据收益。",
+        "不覆盖近似搜索、其他度量、并行查询、列表结果或并发写入。"
+      ],
+      "evidence_ids": [
+        "independent",
+        "pairs",
+        "operator",
+        "pbmc-N02_caller.py",
+        "pbmc-embedding.py"
+      ]
+    }
+  ],
+  "artifacts": {
+    "task_manifest": "artifact:bioopt-omics-depth-20261228/nd/dev/N02-v3-baseline-trial-cpu/task.json",
+    "candidate_manifest": "artifact:bioopt-omics-depth-20261228/nd/dev/N02-v3-baseline-trial-cpu/candidate.json",
+    "patch": null,
+    "receipts": [
+      "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/initial.json",
+      "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/repeat.json"
+    ],
+    "other_evidence": [
+      {
+        "id": "operator",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/N02.py",
+        "kind": "source",
+        "sha256": "72ee36cdc9231791e92c98e44f46a25851a8431183d8d9e82417b5ff52dbe4ec"
+      },
+      {
+        "id": "caller",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/N02_caller.py",
+        "kind": "source",
+        "sha256": "eb108a1ccb9fe432c02a074d47fb62b568056df339ede5183c51c7f83507b6d5"
+      },
+      {
+        "id": "frozen",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/N02.freeze.json",
+        "kind": "redacted_record",
+        "sha256": "4e2e9a6f6ea87b6896ad8fda5c8a669910cc281f76bfea71dab8c1731c5a8450"
+      },
+      {
+        "id": "chain",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/N02_caller.freeze.json",
+        "kind": "redacted_record",
+        "sha256": "fb46394add76e50c6f4beb1cfec5e1bfe5fc3646b3b01cf39ba7dd74b2ffdef6"
+      },
+      {
+        "id": "independent",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/independent.tsv",
+        "kind": "tsv",
+        "sha256": "fa553f93748f3a9bf9293857fc6cf802f10649a7e0ff3add842aaf5a827e54a8"
+      },
+      {
+        "id": "pairs",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/pairs.tsv",
+        "kind": "tsv",
+        "sha256": "24fb6c567aa54c77aa0a3b2d7c0dce58d84bc9e27c8eb2eff84d370855a186e5"
+      },
+      {
+        "id": "ao",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/ao.tsv",
+        "kind": "tsv",
+        "sha256": "b9f11815ddc607016edeb6e74da7b71b5513d3401e768bd65af20e28078bd43f"
+      },
+      {
+        "id": "ao-pairs",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/ao-pairs.tsv",
+        "kind": "tsv",
+        "sha256": "1cea26a812fbe1c8e6ea80d2095b78de16d9c81b463301b6a479d32af0a1d80a"
+      },
+      {
+        "id": "au",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/audit.tsv",
+        "kind": "tsv",
+        "sha256": "85c2795c5bb50c70aac3c7bd71ab239e56c6bfcc2b91c6dd9f86606e29c65334"
+      },
+      {
+        "id": "context",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/context.md",
+        "kind": "application_report",
+        "sha256": "ece43e8ac9d939726728c05c36418380dbb8b036c994b1c1085c67a6f4755822"
+      },
+      {
+        "id": "stats",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/context-stats.tsv",
+        "kind": "application_report",
+        "sha256": "e993fc4e18fbb4ae45ad5e85af9d4a0bae1a6cd64223c88d4f70476422ec85bf"
+      },
+      {
+        "id": "contrasts",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/context-pairs.tsv",
+        "kind": "application_report",
+        "sha256": "bf7207054f48f82e229b900f4e469a21a79e16dcfed720e5372d02a63c9c3b3a"
+      },
+      {
+        "id": "au-inventory",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/inventory.json",
+        "kind": "source_audit",
+        "sha256": "c0f1e4ac682628f430824e883f83b4e9bbf5aa4c6d295e92f80c0883f8d84431"
+      },
+      {
+        "id": "au-reviews",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/reviews.json",
+        "kind": "source_audit",
+        "sha256": "e31e6f48e4955fbc9878476c69bdf6015416751d93fabb3e0f031acef453f8a6"
+      },
+      {
+        "id": "au-check",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/check.json",
+        "kind": "source_audit",
+        "sha256": "29bd9f677ea273c5054438c59c1cee6104936e8150556e72dc10a3340d33f35b"
+      },
+      {
+        "id": "pbmc-N02_caller.py",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/pbmc/N02_caller.py",
+        "kind": "source",
+        "sha256": "4fbfff6d2deace4f6c10d71e368a6a81741bc90e3eb79d6f1fae6537f7ea17dc"
+      },
+      {
+        "id": "pbmc-embedding.py",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/pbmc/embedding.py",
+        "kind": "source",
+        "sha256": "23040b411c90bd15523cdcbb20a5b136a8fa537b5424c91491c2d3ef98a06eee"
+      },
+      {
+        "id": "pbmc-input_source.py",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/pbmc/input_source.py",
+        "kind": "source",
+        "sha256": "489a26068bf525b25228b3849d5d2b926eb028beae2782ff0dfccb838abb9787"
+      },
+      {
+        "id": "initial",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/initial.json",
+        "kind": "redacted_ao_receipt",
+        "sha256": "b1c2a19f3830f29893854efca09c98612901fc036a8f44de64fd8066ca573f4e"
+      },
+      {
+        "id": "repeat",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/repeat.json",
+        "kind": "redacted_ao_receipt",
+        "sha256": "1b17bf4886eea563c999f671ad6b965435e3bda5e1be67b2f4f558a2fe62a624"
+      },
+      {
+        "id": "rounds",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/context-raw.tsv",
+        "kind": "tsv",
+        "sha256": "0e8f6a385d0021d9dd63d101ec24b3f2c4589fe074dbdd15b8e6c4aa5a36e9f6"
+      },
+      {
+        "id": "snapshot",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/snapshot.json",
+        "kind": "measurement_fingerprint",
+        "sha256": "e20387a8b19c9815e55efe68b28d23b82a70d95244b9f203393c849ba4b34caa"
+      },
+      {
+        "id": "ablation",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/strong/comparisons.tsv",
+        "kind": "tsv",
+        "sha256": "597522f2bd929944c201987fdaac161a9ba61ebf201d17f71012b6ce3959be59"
+      },
+      {
+        "id": "ablation-pairs",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/strong/pairs.tsv",
+        "kind": "tsv",
+        "sha256": "8075ff6051f1bfe699b9735e9512cc05d781331f201b642aee0cbd656c52750a"
+      },
+      {
+        "id": "anchors",
+        "path": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/evidence/original-hashes.json",
+        "kind": "sha256_map",
+        "sha256": "f59ea4a58130a17dde215828cc6dd7cadb38c824a22cf0b5f2224cf68133f9d6"
+      },
+      {
+        "id": "portable-replay",
+        "path": "trajectories/campaigns/omics-depth-20261228/silver/five-v1.zip",
+        "kind": "portable_function_replay_bundle",
+        "sha256": "dde2cb9db6c10a91afb9625704c713e5976035c17e745723dca969002af4047f"
+      }
+    ]
+  }
+}

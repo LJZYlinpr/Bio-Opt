@@ -1,69 +1,69 @@
-# BioOpt 0.1
+# BioOpt v0.2.0
 
-BioOpt measures and improves the performance of existing bioinformatics workflows under predefined scientific acceptance criteria. Its research goals are to transfer verified optimization experience across algorithms, coordinate heterogeneous compute resources, and determine whether an optimizer can improve its own ability to solve unfamiliar tasks under a fixed budget.
+Evidence-driven optimization for bioinformatics workflows. BioOpt combines baseline reproduction, resource observation, source review, feature coverage, scoped knowledge retrieval, and paired candidate evaluation.
 
-The repository provides an Agent Skill, a standalone paired benchmark engine, and measured optimization trajectories from spatial omics. A headless quest controller and Codex runner support scripted evaluation. See the [architecture and rollout](docs/architecture.md).
+## English quick start
 
-## Use the Skill
-
-The Skill guides an Agent through verifying a reproduced baseline, profiling, proposing changes, comparing independently reviewed pilots and compatible combinations, and validating the accepted candidate at the target scale. Its benchmark wrapper uses the same Engine.
-
-In Codex, the [Skill directory](skills/bioopt-auto-optimization/) can be placed or linked under the repository's `.agents/skills/` directory and invoked as `$bioopt-auto-optimization`. In Mira, upload the [packaged Skill](skills/bioopt-auto-optimization.skill) or import the source directory from GitHub. See the [Skill entry point](skills/bioopt-auto-optimization/SKILL.md) and [trajectory guide](skills/bioopt-auto-optimization/references/trajectory-format.md).
-
-The [SpatialZ manual optimization](trajectories/gold/spatialz/ljzylinpr/expression-synthesis/README.md) is the first Gold trajectory and the format reference for new records. Browse the [Gold and Silver catalog](skills/bioopt-auto-optimization/references/trajectory-catalog.md). Collaborators can submit multiple trajectories for a method by following the [contribution guide](trajectories/README.md).
-
-The [expert decision index](skills/bioopt-auto-optimization/references/expert-trajectories/index.md) lets the Skill retrieve individual experiments by bottleneck and applicability. The [ABCA-1 sliced OT follow-up](skills/bioopt-auto-optimization/references/expert-trajectories/spatialz-sliced-ot.md) documents the later four-V100 reconstruction, with paired timings and the scope of the fidelity checks.
-
-BioOpt 面向已复现的生物信息学工作流，在预先确定科学验收标准后优化计算性能。Skill 可按瓶颈和数据依赖检索专家决策。SpatialZ 的 ABCA-1 案例记录了四卡调度对照、OT 逐项优化和全量验收范围。 [专家决策索引](skills/bioopt-auto-optimization/references/expert-trajectories/index.md) · [ABCA-1 轨迹](skills/bioopt-auto-optimization/references/expert-trajectories/spatialz-sliced-ot.md)
-
-合作者可以按算法、GitHub 用户名和轨迹主题提交多条记录。人工专家主导的案例申请 Gold，Agent 主导并通过独立验收的案例申请 Silver。 [中文投稿说明](trajectories/README.md#中文投稿说明)
-
-## Run the Engine
-
-From the repository root, install BioOpt with Python 3.10 or newer. Benchmark execution requires Linux. The core engine has no third-party runtime dependencies.
+From a Linux checkout with Python 3.10 or newer:
 
 ```sh
-git clone --branch v0.1.0 --depth 1 https://github.com/LJZYlinpr/Bio-Opt.git
-cd Bio-Opt
 python3 -m pip install -e .
-printf '%s\n' 1 2 3 4 5 > examples/paired/input.txt
-bioopt check examples/paired/task.json --candidate examples/paired/candidate.json
-bioopt benchmark examples/paired/task.json --candidate examples/paired/candidate.json --out runs/sum-values-demo
+python3 -m bioopt --help
+python3 skills/ao/scripts/ao.py retrieve "sparse pairwise distance"
 ```
 
-You can also use `PYTHONPATH=src python3 -m bioopt` in place of `bioopt` from a source checkout. The example compares two ways to sum an integer file and checks their output bytes. It demonstrates the interface. Process startup dominates the example timing.
+Use the [combined BioOpt Skill](skills/bioopt/SKILL.md), or install its [offline package](skills/bioopt.skill) in a compatible Skill host. The [worked tutorial](docs/new-repository.md) walks through reproduction, coverage, one paired trial, rollback, and independent confirmation.
 
-A task manifest fixes the baseline revision, input hashes, verification command, timing scope, and run settings. A candidate manifest supplies an implementation command and its revision. The runner alternates execution order, saves separate logs and output directories, and verifies each pair. The receipt records measured wall time, observed peak RSS, and paired speedup. See the [manifest and receipt reference](docs/benchmark-engine.md).
+## 中文简明教程
 
-## Monitor a workload
-
-BioOpt monitors the launched process tree automatically and writes resource samples to JSONL. Try a single command or attach to an already-running task owned by your account.
+在 Linux、Python 3.10 及以上的仓库检出目录安装并查看命令：
 
 ```sh
-bioopt run --out runs/watch-demo -- sleep 3
-python3 -m bioopt.monitor --pid PID --until-exit --log runs/attached.resources.jsonl
+python3 -m pip install -e .
+python3 -m bioopt --help
+python3 skills/ao/scripts/ao.py retrieve "稀疏成对距离"
 ```
 
-Replace `PID` with the task's controller PID. The source checkout also provides `python3 tools/watch_user.py`. A single run writes `run.json`, `task.log`, and `task.resources.jsonl` when samples are available. Paired benchmarks save a trace for each arm. The default interval is 0.5 seconds. See the [watch guide](docs/task-monitoring.md) for metrics, attachment, and log interpretation.
+在兼容 Skill 的宿主中使用[整合入口](skills/bioopt/SKILL.md)，或安装[离线 Skill 包](skills/bioopt.skill)。[新仓库教程](docs/new-repository.md)演示原版复现、功能覆盖、单个配对试验、回退和独立复测。
 
-## Existing evidence
+## Workflow and iteration
 
-| Case | Reported result | Verification scope |
+**Baseline → Watcher → AU → FC → Gold/Silver retrieval → AO → independent retest**
+
+**Baseline → Watcher → AU → FC → 金银标准检索 → AO → 独立复测**
+
+先固定原版、输出契约、资源预算和留出输入。Watcher 对齐阶段和资源；AU 审查函数、调用者和数据依赖；FC 把接口、教程、边界和回退变成可执行用例；检索仅提供带证据范围的 Gold/Silver 经验；AO 每次评估一个候选。完整步骤见 [BioOpt Skill](skills/bioopt/SKILL.md)。
+
+AO 迭代使用开发集：决策后复测当前最优，再走 Watcher → AU → FC → 检索 → AO。新候选分别对比固定原版和当前最优，以区分累计收益与边际收益。互补改动按 **O, A, B, A+B** 在相同输入和独立副本上比较，逐项核对中间结果、完整输出、顺序和副作用。冻结后用未参与选型的完整链路独立复测；若复测推动了改动，原留出集转为开发证据，需另取新留出集。
+
+| Component | Role | Guide |
 | --- | --- | --- |
-| SpatialZ manual optimization | Three MERFISH core generation cases on an A100 took 157.229 s before and 39.943 s after optimization, a 3.94× speedup. | Coordinates, labels, MENDER descriptors, and expression matched. See the [Gold trajectory](trajectories/gold/spatialz/ljzylinpr/expression-synthesis/README.md). |
-| SpatialZ Agent optimization | Two paired V100 runs of 12 MERFISH layers recorded 8.40× and 8.70× generation speedups. | Coordinates, labels, and expression matched with a fixed seed per layer. Final merge, writing, and plotting were outside the timed scope. See the [batching trajectory](skills/bioopt-auto-optimization/references/agent-trajectories/spatialz-batched-mender.md). |
-| SpaGRN | A multiprocessing transport change completed the high-resolution tutorial. | A small pairwise comparison matched exactly. The original full-run time is an extrapolation. See the [transport trajectory](skills/bioopt-auto-optimization/references/agent-trajectories/spagrn-transport.md). |
-| UniST | Repeated interpolation timings averaged 6.287 s with two threads and 5.296 s with eight. | The reconstructed TIFF hash matched across all six runs. See the [thread benchmark](algorithms/UniST/README.md). |
+| Watcher | Observe resource and process-tree evidence; missing axes remain unknown. | [Monitoring](docs/task-monitoring.md), [R5 coverage rules](docs/watch-coverage.md) |
+| AU | Map source definitions, dependencies, callers, and unresolved boundaries. | [AU Skill](skills/au/SKILL.md) |
+| FC | Turn interfaces, tutorials, boundaries, and fallback paths into exercised coverage. | [FC Skill](skills/fc/SKILL.md) |
+| AO | Coordinate bounded one-candidate trials, evidence review, rollback, and scoped retrieval. | [AO Skill](skills/ao/SKILL.md), [iteration rules](skills/ao/references/iteration.md) |
+| Benchmark engine | Run paired commands and retain manifests, outputs, and receipts. | [Engine reference](docs/benchmark-engine.md) |
 
-## Repository layout
+The optional Studio quest runner uses a Linux `bwrap` sandbox. It requires a working bubblewrap installation and permission to create the isolation environment. Five existing Studio sandbox tests could not create that environment on the main host, so Studio sandbox compatibility is not established here.
 
-| Path | Responsibility |
-| --- | --- |
-| [`src/bioopt/`](src/bioopt/) | Shared manifest parser, local executor, paired benchmark, and CLI. |
-| [`src/bioopt/studio/`](src/bioopt/studio/) | Headless quest controller, Codex runner, and optional task presets for scripted pilots. |
-| [`algorithms/`](algorithms/) | Algorithm source provenance, adapters, historical evidence, and reproduction notes. |
-| [`skills/`](skills/) | Host integration, verification helpers, curated and contributed trajectories. |
-| [`trajectories/`](trajectories/) | Gold, Silver, and Failure archives with instructions for preparing new records. |
-| [`optimization-mining/`](optimization-mining/) | Literature-derived strategies and caveats for knowledge retrieval. |
-| [`examples/paired/`](examples/paired/) | Minimal task and candidate example with a locally generated input. |
-| [`docs/`](docs/) | Architecture and Engine reference. |
+## Published evidence: one Gold and five Silver
+
+The five Silver rows below report original/candidate wall-time ratios from six preregistered fresh-process pairs on synthetic holdouts. “Operator” is the operator holdout; “caller” is the end-to-end calling chain. The independent review recalculated these medians from paired raw rows.
+
+| Case | Operator median (wins) | Caller median (wins) | Scope and recorded negative |
+| --- | ---: | ---: | --- |
+| [Bioframe I01](trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/README.md) | 1.316× (6/6) | 1.265× (6/6) | Bioframe 0.8.0, pandas 2.2.3, NumPy 1.26.4, one CPU, default return and two tested high-volume shapes. Small GENCODE cases missed the new-process gate; extended metadata falls back. |
+| [SciPy N02](trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/README.md) | 1.398× (5/6) | 1.551× (5/6) | SciPy 1.14.1, exact four-radius queries, no reusable center IDs, repeated centers visible in the first 4096 rows. The review did not establish that v3 improves on fixed de-duplication; that comparison missed its preregistered new-process gate. PBMC reverted and was slower. |
+| [scikit-bio D03](trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/README.md) | 1.718× (6/6) | 1.653× (6/6) | scikit-bio 0.7.0 and two registered sparse nonnegative integer matrices. Paul15, PBMC, and small tables fell back; no general expression or community-data gain is established. |
+| [Scanpy R02](trajectories/silver/scanpy/ljzylinpr/doubled-rank-histogram/README.md) | 3.322× (6/6) | 2.052× (6/6) | Scanpy 1.10.2, CPython 3.10.16 and main-thread Wilcoxon with listed options. Unsupported warning hooks and call forms use native behavior; an earlier draft had a warning-behavior counterexample. |
+| [Squidpy nhood_R2](trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/README.md) | 1.334× (6/6) | 1.287× (6/6) | Squidpy 1.6.5, one main thread, in-memory AnnData/CSR and two synthetic workloads. Custom warning hooks and unsupported contexts fall back; an incremental comparison did not pass every cold or core-swap gate. |
+
+The [SpatialZ Gold case](trajectories/gold/spatialz/ljzylinpr/expression-synthesis/README.md) records three MERFISH generation pairs on an A100: 157.229 s before and 39.943 s after (3.94×). Coordinates, labels, descriptor blocks, and expression values matched in the listed cases. Its per-type-tree proposal is rejected because it can change the eligible donor set and random draws.
+
+The [shared Silver review and replay](trajectories/campaigns/omics-depth-20261228/silver/README.md) contains five independent decisions, recalculated pair rows, source mappings, and a portable strict-function replay. The replay checks the listed contracts; it does not reproduce historical performance. Rejected and inconclusive steps are indexed as counterexamples, never as accepted optimizations.
+
+These six records are scope-limited technical evidence. They do not guarantee correctness or compatibility for arbitrary inputs, versions, hardware, callers, or concurrent use. Follow each case's conditions and fallback rules before transferring a change.
+
+## Build and supporting documents
+
+Run `python3 tools/trajectory_archive.py` to strictly validate the Gold/Silver records and generated catalog. Run `python3 tools/package_skill.py` to rebuild the six offline Skill packages and the knowledge index from approved records. See the [changelog](CHANGELOG.md), [release notes](RELEASE_NOTES.md), [architecture](docs/architecture.md), and [trajectory contribution guide](trajectories/README.md).

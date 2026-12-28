@@ -1,0 +1,649 @@
+[
+  {
+    "change": [
+      "Candidate-only cosine evaluation after global XY neighbor selection and type filtering",
+      "C++/OpenMP gene sampling with draws prepared in original NumPy order"
+    ],
+    "id": "spatialz/ljzylinpr/expression-synthesis",
+    "review": {
+      "record": {
+        "date": "2026-12-02",
+        "independent_of_candidate_generation": null,
+        "method": "Maintainer approval for the BioOpt 0.1.0 Gold archive",
+        "report": "trajectories/gold/spatialz/ljzylinpr/expression-synthesis/README.md#decision-and-applicability",
+        "reviewer": "BioOpt project maintainer",
+        "scope": "The expert-led SpatialZ optimization and its historical MERFISH in-memory generation comparison"
+      },
+      "status": "approved"
+    },
+    "scope": "Accepted in the study release. The paired speedup and exact output checks cover three MERFISH in-memory generation cases in default mode on an A100. The ABCA-1 evidence covers an expression-only pilot, a streaming check against saved outputs, and production scale.",
+    "signal": [
+      "Dense reference-by-query cosine similarities",
+      "Python weighted sampling for each generated cell and gene"
+    ],
+    "source": "trajectories/gold/spatialz/ljzylinpr/expression-synthesis/trajectory.json",
+    "steps": [
+      {
+        "change": "Trace the dense cosine matrix to the original donor filter and weighted sampler.",
+        "decision": "diagnosed",
+        "evidence_ids": [
+          "original-source"
+        ],
+        "hypothesis": "The sampler reads only cosine scores for eligible XY donors.",
+        "id": "trace-cosine-consumers",
+        "invariants": [
+          "Original eligible donor membership and order"
+        ],
+        "result": "The count of scored pairs can be bounded by the query count times the spatial neighbor cap."
+      },
+      {
+        "change": "Query a separate tree per cell type in a later transfer pilot.",
+        "decision": "rejected",
+        "evidence_ids": [
+          "original-source",
+          "expert-notes"
+        ],
+        "hypothesis": "An XY tree built per type could give the same eligible donors as the global tree.",
+        "id": "reject-type-specific-tree",
+        "invariants": [
+          "Same donor lists, including empty lists"
+        ],
+        "result": "A rare-type cell can acquire a donor outside the original global neighborhood. The expert notes record rejection in the transfer pilot."
+      },
+      {
+        "change": "Use candidate-only scores and a C++/OpenMP sampler with uniforms prepared in query and gene order.",
+        "decision": "retained",
+        "evidence_ids": [
+          "candidate-source",
+          "abca-pilot",
+          "expert-notes"
+        ],
+        "hypothesis": "Scoring only eligible donors and moving draws out of the Python loop can preserve expression values.",
+        "id": "combine-score-pruning-and-compiled-sampling",
+        "invariants": [
+          "Global XY query",
+          "Same-type filtering and donor order",
+          "Weighting and per-gene sampling",
+          "Draw order and empty-row handling"
+        ],
+        "result": "Exact expression values were reported for the fixed 40 µm ABCA-1 layer. The two changes were timed together."
+      },
+      {
+        "change": "Compare both generation paths starting from the same measured MERFISH slices and seed. The candidate uses the baseline output shape for the query allocation.",
+        "decision": "retained",
+        "evidence_ids": [
+          "merfish-pair-report",
+          "paired-harness",
+          "release-verifier"
+        ],
+        "hypothesis": "The change preserves generated XY, labels, descriptors, and expression in the default generation path.",
+        "id": "validate-through-generation",
+        "invariants": [
+          "Seed 42",
+          "SpatialZ geometry and labeling rules",
+          "Ordered expression and descriptor values"
+        ],
+        "result": "All tested fields matched and the summed A100 runtime fell by a factor of 3.93633."
+      },
+      {
+        "change": "Dispatch adjacent pairs and save each layer before releasing its buffers.",
+        "decision": "retained",
+        "evidence_ids": [
+          "layer-source",
+          "streaming-pilot",
+          "fig3-geometry",
+          "fig3-geometry-audit",
+          "expert-notes"
+        ],
+        "hypothesis": "Layer checkpoints allow CPU synthesis and writing to overlap GPU geometry for later layers.",
+        "id": "persist-per-layer",
+        "invariants": [
+          "Stable layer identity",
+          "XY, labels, ordered genes, and CSR expression arrays"
+        ],
+        "result": "Three streaming outputs matched saved references on the tested fields. The figure metadata records 1,133 depths in the full volume."
+      }
+    ],
+    "tier": "gold",
+    "title": "Manual expression-synthesis optimization"
+  },
+  {
+    "change": "Query a separate tree per cell type in a later transfer pilot.",
+    "id": "spatialz/ljzylinpr/expression-synthesis#reject-type-specific-tree",
+    "invariants": [
+      "Same donor lists, including empty lists"
+    ],
+    "scope": "Accepted in the study release. The paired speedup and exact output checks cover three MERFISH in-memory generation cases in default mode on an A100. The ABCA-1 evidence covers an expression-only pilot, a streaming check against saved outputs, and production scale.",
+    "signal": "A rare-type cell can acquire a donor outside the original global neighborhood. The expert notes record rejection in the transfer pilot.",
+    "source": "trajectories/gold/spatialz/ljzylinpr/expression-synthesis/trajectory.json",
+    "tier": "failure",
+    "title": "An XY tree built per type could give the same eligible donors as the global tree."
+  },
+  {
+    "change": [
+      "按链分层后，以排序端点的两次二分计数差代替枚举。保留零宽点语义与左表索引副作用。"
+    ],
+    "id": "bioframe/ljzylinpr/strand-point-count-coverage",
+    "review": {
+      "record": {
+        "date": "2026-12-28",
+        "independent_of_candidate_generation": true,
+        "method": "Independent recalculation of frozen paired raw rows against the preregistered new-process, warm and core-swap gates; fresh-seed caller strict-equality check; verification of source, operator, caller and freeze hashes.",
+        "report": "trajectories/campaigns/omics-depth-20261228/silver/review/I01.md",
+        "reviewer": "Codex GPT-6 Luna xhigh independent evaluator",
+        "scope": "Bioframe 0.8.0, pandas 2.2.3, NumPy 1.26.4; single CPU; plain frames and complete int64/Int64, canonical ASCII labels, ordinary coordinates under 2^31, default return; strand-aware point counts and filtering followed by native coverage on the two tested high-volume synthetic shapes."
+      },
+      "status": "approved"
+    },
+    "scope": "仅 Bioframe 0.8.0、pandas 2.2.3、NumPy 1.26.4，CPU 单核，默认返回。合成留出全进程中位加速 1.316×，独立合成调用链 1.265×，每组 6/6。小型 GENCODE 注释节选的新进程结果均未达标。",
+    "signal": [
+      "只求交叠个数时，展开匹配对增加分组与中间结果成本。"
+    ],
+    "source": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/trajectory.json",
+    "steps": [
+      {
+        "change": "在 return_input=False 的最小案例上比较数组所有权与重置后的索引。",
+        "decision": "rejected",
+        "evidence_ids": [
+          "counterexample",
+          "patch-note"
+        ],
+        "hypothesis": "原始计数只比较值时会遗漏列布局差异。",
+        "id": "limit-first",
+        "invariants": [
+          "半开端点与零宽点语义、按链分层、整数计数与原有行序均须保持。",
+          "左表按原生约定就地重置索引，右表不变，保留列标签、类型、视图及写入行为。",
+          "调用者固定 count≥2，继续使用原生 coverage，不使用 I02。"
+        ],
+        "result": "初版 I01.v1 把视图改成自有数组，亦无相同源码摘要的完整开发 AO。撤回非默认返回的快速路径。"
+      },
+      {
+        "change": "R1 对不支持的模式直接调用原版。按染色体与链分组，零宽点扩一，再分别二分统计起点与终点。",
+        "decision": "retained",
+        "evidence_ids": [
+          "operator",
+          "fixed",
+          "au",
+          "au-note",
+          "ao",
+          "receipt",
+          "matrix"
+        ],
+        "hypothesis": "默认模式按组排序两端点，避免逐对展开，保留索引副作用。",
+        "id": "r1",
+        "invariants": [
+          "半开端点与零宽点语义、按链分层、整数计数与原有行序均须保持。",
+          "左表按原生约定就地重置索引，右表不变，保留列标签、类型、视图及写入行为。",
+          "调用者固定 count≥2，继续使用原生 coverage，不使用 I02。"
+        ],
+        "result": "开发 AO 4/4 输出相等，原判 review。首扫 18 项待查，另册同摘要复查 18 项。独立 451 例有 200 例快路径和 251 例回退，均无已测差异。"
+      },
+      {
+        "change": "独立复核单算子与包含筛选和原生覆盖的调用者，新进程及热态分开，另做换核。",
+        "decision": "accepted_within_scope",
+        "evidence_ids": [
+          "caller",
+          "chain",
+          "independent",
+          "pairs",
+          "public",
+          "gen-summary",
+          "gen-pairs"
+        ],
+        "hypothesis": "大输入加速能否在下游覆盖及小型公开注释中保持。",
+        "id": "confirm",
+        "invariants": [
+          "半开端点与零宽点语义、按链分层、整数计数与原有行序均须保持。",
+          "左表按原生约定就地重置索引，右表不变，保留列标签、类型、视图及写入行为。",
+          "调用者固定 count≥2，继续使用原生 coverage，不使用 I02。"
+        ],
+        "result": "仅 Bioframe 0.8.0、pandas 2.2.3、NumPy 1.26.4，CPU 单核，默认返回。合成留出全进程中位加速 1.316×，独立合成调用链 1.265×，每组 6/6。小型 GENCODE 注释节选的新进程结果均未达标。"
+      }
+    ],
+    "tier": "silver",
+    "title": "Bioframe 同链零宽点计数、筛选与原生覆盖"
+  },
+  {
+    "change": "在 return_input=False 的最小案例上比较数组所有权与重置后的索引。",
+    "id": "bioframe/ljzylinpr/strand-point-count-coverage#limit-first",
+    "invariants": [
+      "半开端点与零宽点语义、按链分层、整数计数与原有行序均须保持。",
+      "左表按原生约定就地重置索引，右表不变，保留列标签、类型、视图及写入行为。",
+      "调用者固定 count≥2，继续使用原生 coverage，不使用 I02。"
+    ],
+    "scope": "仅 Bioframe 0.8.0、pandas 2.2.3、NumPy 1.26.4，CPU 单核，默认返回。合成留出全进程中位加速 1.316×，独立合成调用链 1.265×，每组 6/6。小型 GENCODE 注释节选的新进程结果均未达标。",
+    "signal": "初版 I01.v1 把视图改成自有数组，亦无相同源码摘要的完整开发 AO。撤回非默认返回的快速路径。",
+    "source": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/trajectory.json",
+    "tier": "failure",
+    "title": "原始计数只比较值时会遗漏列布局差异。"
+  },
+  {
+    "change": [
+      "平均秩为整数或半整数。每列用双倍秩做 bincount，删除零桶后靠后对齐到原宽度，按上游浮点顺序计算。保留原函数代码和警告登记规则。"
+    ],
+    "id": "scanpy/ljzylinpr/doubled-rank-histogram",
+    "review": {
+      "record": {
+        "date": "2026-12-28",
+        "independent_of_candidate_generation": true,
+        "method": "Independent recalculation of frozen paired raw rows against the preregistered new-process, warm and core-swap gates; fresh-seed caller strict-equality check; verification of source, operator, caller and freeze hashes.",
+        "report": "trajectories/campaigns/omics-depth-20261228/silver/review/R02.md",
+        "reviewer": "Codex GPT-6 Luna xhigh independent evaluator",
+        "scope": "Scanpy 1.10.2 and CPython 3.10.16; main-thread Wilcoxon, method=wilcoxon, reference=rest, tie_correct=True; finite float64 rank blocks with supported dimensions."
+      },
+      "status": "approved"
+    },
+    "scope": "限 Scanpy 1.10.2 及本次单线程 Wilcoxon 条件。相对原生的两组合成新进程为 3.322×、2.052×。另一批保持共享秩块的对照中，稠密和稀疏输入的额外收益为 1.099×、1.398×。",
+    "signal": [
+      "rest 分支在各组重复校正相同秩块，即使复用结果，原生校正仍有排序开销。"
+    ],
+    "source": "trajectories/silver/scanpy/ljzylinpr/doubled-rank-histogram/trajectory.json",
+    "steps": [
+      {
+        "change": "按模块及精确行号提升警告并观察部分写入。",
+        "decision": "rejected",
+        "evidence_ids": [
+          "prior",
+          "patch",
+          "warning-original"
+        ],
+        "hypothesis": "将标准化移到本地会改变定向警告策略。",
+        "id": "prior",
+        "invariants": [
+          "结果、名称、排序、警告来源、异常及部分写入一致，保留输入、随机数和下游读取。",
+          "同一秩块仅本次调用内复用。计数非零组保持顺序，复原 float64 数组的原宽度和前置零。"
+        ],
+        "result": "初版 1dd776fc… 的 60 组有 54 组和原生不同。"
+      },
+      {
+        "change": "调用内复制函数环境并映射 _tiecorrect，不改写公共入口。",
+        "decision": "review",
+        "evidence_ids": [
+          "operator",
+          "frozen",
+          "review",
+          "ao",
+          "au",
+          "au-reviews",
+          "receipt",
+          "warning-fixed"
+        ],
+        "hypothesis": "保留原生代码位置并对局部秩块复用校正可同时维持警告行为及收益。",
+        "id": "fix",
+        "invariants": [
+          "结果、名称、排序、警告来源、异常及部分写入一致，保留输入、随机数和下游读取。",
+          "同一秩块仅本次调用内复用。计数非零组保持顺序，复原 float64 数组的原宽度和前置零。"
+        ],
+        "result": "开发 AO 4/4，配对 3.120×，原判 review。FC 16 对全等。初扫 14 项，另册同摘要补审完成。独立警告 60/60 无差异。"
+      },
+      {
+        "change": "C 使用同一警告和共享机制加原生校正，H 使用完整双倍秩实现。",
+        "decision": "accepted_within_scope",
+        "evidence_ids": [
+          "increment-REPORT.md",
+          "increment-strict.tsv",
+          "increment-blocks.tsv",
+          "R2-marginal-README.md"
+        ],
+        "hypothesis": "共享秩块之后，改用双倍秩分箱仍会缩短完整请求。",
+        "id": "increment",
+        "invariants": [
+          "结果、名称、排序、警告来源、异常及部分写入一致，保留输入、随机数和下游读取。",
+          "同一秩块仅本次调用内复用。计数非零组保持顺序，复原 float64 数组的原宽度和前置零。"
+        ],
+        "result": "稠密 C/H 5/6，最慢 0.953×，监控单对 1.010×。稀疏 6/6。Paul15 和 PBMC3k 另测 C/H 均 8/8。"
+      },
+      {
+        "change": "原生与完整修复单独测量，另取公开数据执行六段调用链。",
+        "decision": "accepted_within_scope",
+        "evidence_ids": [
+          "caller",
+          "chain",
+          "test",
+          "independent",
+          "pairs",
+          "real-R2-README.md"
+        ],
+        "hypothesis": "额外输入与下游读取保留相对原生的整体收益。",
+        "id": "confirm",
+        "invariants": [
+          "结果、名称、排序、警告来源、异常及部分写入一致，保留输入、随机数和下游读取。",
+          "同一秩块仅本次调用内复用。计数非零组保持顺序，复原 float64 数组的原宽度和前置零。"
+        ],
+        "result": "限 Scanpy 1.10.2 及本次单线程 Wilcoxon 条件。相对原生的两组合成新进程为 3.322×、2.052×。另一批保持共享秩块的对照中，稠密和稀疏输入的额外收益为 1.099×、1.398×。"
+      }
+    ],
+    "tier": "silver",
+    "title": "Wilcoxon 并列校正的双倍秩直方图"
+  },
+  {
+    "change": "按模块及精确行号提升警告并观察部分写入。",
+    "id": "scanpy/ljzylinpr/doubled-rank-histogram#prior",
+    "invariants": [
+      "结果、名称、排序、警告来源、异常及部分写入一致，保留输入、随机数和下游读取。",
+      "同一秩块仅本次调用内复用。计数非零组保持顺序，复原 float64 数组的原宽度和前置零。"
+    ],
+    "scope": "限 Scanpy 1.10.2 及本次单线程 Wilcoxon 条件。相对原生的两组合成新进程为 3.322×、2.052×。另一批保持共享秩块的对照中，稠密和稀疏输入的额外收益为 1.099×、1.398×。",
+    "signal": "初版 1dd776fc… 的 60 组有 54 组和原生不同。",
+    "source": "trajectories/silver/scanpy/ljzylinpr/doubled-rank-histogram/trajectory.json",
+    "tier": "failure",
+    "title": "将标准化移到本地会改变定向警告策略。"
+  },
+  {
+    "change": [
+      "整数矩阵的每个高度 h 构造 X>h 的 CSR。各层稀疏积之和为两行各列最小值之和。以行和及交集还原距离，复用原生校验、ID 和 DistanceMatrix。"
+    ],
+    "id": "scikit-bio/ljzylinpr/threshold-overlap-bray-curtis",
+    "review": {
+      "record": {
+        "date": "2026-12-28",
+        "independent_of_candidate_generation": true,
+        "method": "Independent recalculation of frozen paired raw rows against the preregistered new-process, warm and core-swap gates; fresh-seed caller strict-equality check; verification of source, operator, caller and freeze hashes.",
+        "report": "trajectories/campaigns/omics-depth-20261228/silver/review/D03.md",
+        "reviewer": "Codex GPT-6 Luna xhigh independent evaluator",
+        "scope": "scikit-bio 0.7.0; only the two registered high-dimensional sparse, nonnegative integer synthetic matrices (1277 x 2641 and 1129 x 3017 caller), density <=20%, at most one empty row. Full DistanceMatrix and downstream PERMANOVA result/state."
+      },
+      "status": "approved"
+    },
+    "scope": "仅两组预先登记的高维稀疏合成整数矩阵相对 scikit-bio 0.7.0 原生实现。整程配对中位数 1.718×、1.653×，各胜 6/6。Paul15、PBMC 和小表均回退。",
+    "signal": [
+      "原生公开入口对每对样本逐列计算 Bray–Curtis。"
+    ],
+    "source": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/trajectory.json",
+    "steps": [
+      {
+        "change": "在原生 pairwise_func 回调中对逐阈值二值矩阵进行稀疏乘积。",
+        "decision": "review",
+        "evidence_ids": [
+          "ao",
+          "ao-pairs",
+          "receipt",
+          "operator",
+          "au",
+          "au-reviews"
+        ],
+        "hypothesis": "极稀疏低计数时，分层求交可减少逐对遍历特征的开销。",
+        "id": "threshold",
+        "invariants": [
+          "非负整数距离精确，保留输入和字符串 ID 顺序、矩阵类型、float64 和对称性。",
+          "调用者在同一生成器状态下执行原生 PERMANOVA，保留检验返回序列与消耗后的随机状态。"
+        ],
+        "result": "首次 v2 四对 1.508×，原判 review。同摘要三次初扫有 30 个待审单元，另册 10 个同源单元均有复核。"
+      },
+      {
+        "change": "v3 共用一张扩展稀疏矩阵。",
+        "decision": "rejected",
+        "evidence_ids": [
+          "operator",
+          "ao",
+          "ao-pairs"
+        ],
+        "hypothesis": "一次展开成所有阈值的坐标能进一步提速。",
+        "id": "alternative",
+        "invariants": [
+          "非负整数距离精确，保留输入和字符串 ID 顺序、矩阵类型、float64 和对称性。",
+          "调用者在同一生成器状态下执行原生 PERMANOVA，保留检验返回序列与消耗后的随机状态。"
+        ],
+        "result": "相对 v2 配对 0.943×，未保留。"
+      },
+      {
+        "change": "单算子和实际下游分开，以 cityblock、公开输入和集中计数作独立对照。",
+        "decision": "accepted_within_scope",
+        "evidence_ids": [
+          "caller",
+          "chain",
+          "independent",
+          "pairs",
+          "review",
+          "summary",
+          "memory"
+        ],
+        "hypothesis": "在两组新合成输入和置换检验中保留速度收益。",
+        "id": "confirm",
+        "invariants": [
+          "非负整数距离精确，保留输入和字符串 ID 顺序、矩阵类型、float64 和对称性。",
+          "调用者在同一生成器状态下执行原生 PERMANOVA，保留检验返回序列与消耗后的随机状态。"
+        ],
+        "result": "仅两组预先登记的高维稀疏合成整数矩阵相对 scikit-bio 0.7.0 原生实现。整程配对中位数 1.718×、1.653×，各胜 6/6。Paul15、PBMC 和小表均回退。"
+      }
+    ],
+    "tier": "silver",
+    "title": "低计数稀疏整数表的 Bray–Curtis 距离及 PERMANOVA 消费"
+  },
+  {
+    "change": "v3 共用一张扩展稀疏矩阵。",
+    "id": "scikit-bio/ljzylinpr/threshold-overlap-bray-curtis#alternative",
+    "invariants": [
+      "非负整数距离精确，保留输入和字符串 ID 顺序、矩阵类型、float64 和对称性。",
+      "调用者在同一生成器状态下执行原生 PERMANOVA，保留检验返回序列与消耗后的随机状态。"
+    ],
+    "scope": "仅两组预先登记的高维稀疏合成整数矩阵相对 scikit-bio 0.7.0 原生实现。整程配对中位数 1.718×、1.653×，各胜 6/6。Paul15、PBMC 和小表均回退。",
+    "signal": "相对 v2 配对 0.943×，未保留。",
+    "source": "trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/trajectory.json",
+    "tier": "failure",
+    "title": "一次展开成所有阈值的坐标能进一步提速。"
+  },
+  {
+    "change": [
+      "前缀估计是否有重复。对所有查询排序并精确比较相邻坐标，仅计算不同位置，再逆向还原。"
+    ],
+    "id": "scipy/ljzylinpr/repeated-radius-annuli",
+    "review": {
+      "record": {
+        "date": "2026-12-28",
+        "independent_of_candidate_generation": true,
+        "method": "Independent recalculation of frozen paired raw rows against the preregistered new-process, warm and core-swap gates; fresh-seed caller strict-equality check; verification of source, operator, caller and freeze hashes.",
+        "report": "trajectories/campaigns/omics-depth-20261228/silver/review/N02.md",
+        "reviewer": "Codex GPT-6 Luna xhigh independent evaluator",
+        "scope": "SciPy 1.14.1; exact Euclidean cKDTree radius queries, four fixed radii, repeated query centers exposed only as coordinates, no reusable center-ID map, and repeats detectable within the first min(4096,n) queries. Caller computes annuli and average tie ranks."
+      },
+      "status": "approved"
+    },
+    "scope": "仅比较两组预设合成请求与 SciPy 原生批量调用。入口只有坐标、没有可复用的中心 ID 映射，前 4096 行能提示重复。整程中位数 1.398× 和 1.551×，各胜 5/6。与固定 np.unique 比较的 8 种情形均未证明稳定的新进程增益。PBMC 的二维嵌入全回退，整程仅 0.682×。",
+    "signal": [
+      "同一请求内多次对完全相同的坐标按四个半径查树。"
+    ],
+    "source": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/trajectory.json",
+    "steps": [
+      {
+        "change": "v1 用 np.unique 逐行去重，v2 仅排序，v3 先查样本再按坐标排序并合并相等行。",
+        "decision": "defer",
+        "evidence_ids": [
+          "initial",
+          "ao",
+          "ao-pairs",
+          "operator",
+          "frozen"
+        ],
+        "hypothesis": "仅坐标的重复请求中，每个中心只计算一次可以缩短查询时间。",
+        "id": "development",
+        "invariants": [
+          "保留半径和查询顺序、重复位置、精确欧氏距离、整数计数及返回类型。",
+          "保持输入、历史输出、随机数状态。以四个环带的平均并列秩验证下游。"
+        ],
+        "result": "v3 对原生 1.350×，观察窗口不足，defer。对 v1 为 0.951×，reject。"
+      },
+      {
+        "change": "保持 v3 和算子源码，单列 CPU 观察补测。",
+        "decision": "review",
+        "evidence_ids": [
+          "repeat",
+          "au",
+          "ao",
+          "au-reviews",
+          "au-check"
+        ],
+        "hypothesis": "同一版本在 CPU 观察下能否维持收益。",
+        "id": "same-source",
+        "invariants": [
+          "保留半径和查询顺序、重复位置、精确欧氏距离、整数计数及返回类型。",
+          "保持输入、历史输出、随机数状态。以四个环带的平均并列秩验证下游。"
+        ],
+        "result": "4/4 对输出相同，整程 1.315×，四对均有 short_window、partial_exited、no_tracked_gpu_samples 和 tcp_visibility_unknown，转为 review。原来两次同 SHA 初扫合计 12 个待查项，冻结另册 6 个审计单元均有记录。"
+      },
+      {
+        "change": "分别比较独立调用者、换核、附加本地盘和 PBMC。对不同顺序、已有 ID 和预建映射另设对照。",
+        "decision": "accepted_within_scope",
+        "evidence_ids": [
+          "caller",
+          "chain",
+          "independent",
+          "pairs",
+          "context",
+          "contrasts",
+          "stats"
+        ],
+        "hypothesis": "四个半径及环带排名是否保留收益，哪些输入会退化。",
+        "id": "confirm",
+        "invariants": [
+          "保留半径和查询顺序、重复位置、精确欧氏距离、整数计数及返回类型。",
+          "保持输入、历史输出、随机数状态。以四个环带的平均并列秩验证下游。"
+        ],
+        "result": "仅比较两组预设合成请求与 SciPy 原生批量调用。入口只有坐标、没有可复用的中心 ID 映射，前 4096 行能提示重复。整程中位数 1.398× 和 1.551×，各胜 5/6。与固定 np.unique 比较的 8 种情形均未证明稳定的新进程增益。PBMC 的二维嵌入全回退，整程仅 0.682×。"
+      },
+      {
+        "change": "八种重复程度或次序，各 6 个新进程与 8 个热态区组，三臂按相同输入对照。",
+        "decision": "rejected",
+        "evidence_ids": [
+          "ablation",
+          "ablation-pairs"
+        ],
+        "hypothesis": "相对固定 np.unique 是否仍有稳定的额外收益。",
+        "id": "strong-control",
+        "invariants": [
+          "保留半径和查询顺序、重复位置、精确欧氏距离、整数计数及返回类型。",
+          "保持输入、历史输出、随机数状态。以四个环带的平均并列秩验证下游。"
+        ],
+        "result": "新进程 V3 对 V1 八种均未过预登记门槛。高重复后置时冷、热全部败给 V1。"
+      }
+    ],
+    "tier": "silver",
+    "title": "SciPy 重复二维查询的四半径计数和环带排名"
+  },
+  {
+    "change": "八种重复程度或次序，各 6 个新进程与 8 个热态区组，三臂按相同输入对照。",
+    "id": "scipy/ljzylinpr/repeated-radius-annuli#strong-control",
+    "invariants": [
+      "保留半径和查询顺序、重复位置、精确欧氏距离、整数计数及返回类型。",
+      "保持输入、历史输出、随机数状态。以四个环带的平均并列秩验证下游。"
+    ],
+    "scope": "仅比较两组预设合成请求与 SciPy 原生批量调用。入口只有坐标、没有可复用的中心 ID 映射，前 4096 行能提示重复。整程中位数 1.398× 和 1.551×，各胜 5/6。与固定 np.unique 比较的 8 种情形均未证明稳定的新进程增益。PBMC 的二维嵌入全回退，整程仅 0.682×。",
+    "signal": "新进程 V3 对 V1 八种均未过预登记门槛。高重复后置时冷、热全部败给 V1。",
+    "source": "trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/trajectory.json",
+    "tier": "failure",
+    "title": "相对固定 np.unique 是否仍有稳定的额外收益。"
+  },
+  {
+    "change": [
+      "保留原生标准化和函数代码，仅在受限调用的私有环境使用有向 CSR 计数工厂。计数缓冲区大小按类别数平方确定。"
+    ],
+    "id": "squidpy/ljzylinpr/directed-csr-counter",
+    "review": {
+      "record": {
+        "date": "2026-12-28",
+        "independent_of_candidate_generation": true,
+        "method": "Independent recalculation of frozen paired raw rows against the preregistered new-process, warm and core-swap gates; fresh-seed caller strict-equality check; verification of source, operator, caller and freeze hashes.",
+        "report": "trajectories/campaigns/omics-depth-20261228/silver/review/nhood_R2.md",
+        "reviewer": "Codex GPT-6 Luna xhigh independent evaluator",
+        "scope": "Squidpy 1.6.5, single main thread, in-memory AnnData/CSR, complete string categories (2..64), safe count range, supported copy=True/False and native warning source. Only the two synthetic scopes."
+      },
+      "status": "approved"
+    },
+    "scope": "仅两组单核合成负载相对 Squidpy 1.6.5 原生。完整新进程配对中位数 1.334×、1.287×，各胜 6/6。",
+    "signal": [
+      "原生计数按类别建立和编译模板，并在置换中重复遍历。"
+    ],
+    "source": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/trajectory.json",
+    "steps": [
+      {
+        "change": "独立进程交错过滤器核查旧修复。",
+        "decision": "rejected",
+        "evidence_ids": [
+          "prior",
+          "patch",
+          "warning-original"
+        ],
+        "hypothesis": "旧实现将标准化移至本地后可能改变用户警告策略。",
+        "id": "prior",
+        "invariants": [
+          "有向边、重复、自环、显式零逐条计数。类别顺序与布局保留。",
+          "copy=True 返回标准化分数和计数，copy=False 原地写入后由带标签的消费者读取。检查警告、异常、可见状态与随机数。"
+        ],
+        "result": "旧 48e0f1e1… 的 30 组有 27 组差异，12 组改变异常或可用结果。"
+      },
+      {
+        "change": "仅在私有命名空间替换计数工厂并同步警告登记。",
+        "decision": "review",
+        "evidence_ids": [
+          "operator",
+          "frozen",
+          "review",
+          "ao",
+          "receipt",
+          "au",
+          "au-reviews"
+        ],
+        "hypothesis": "保留原生标准化位置并以有向 CSR 计数替换模板可避免警告位置变化。",
+        "id": "counter",
+        "invariants": [
+          "有向边、重复、自环、显式零逐条计数。类别顺序与布局保留。",
+          "copy=True 返回标准化分数和计数，copy=False 原地写入后由带标签的消费者读取。检查警告、异常、可见状态与随机数。"
+        ],
+        "result": "开发 AO 4/4，中位数 1.384×，原判 review。FC 四场景 16 对全部相同，均 no_clear_gain。自动初扫待复核 17 项，同摘要另册补审 17 项。"
+      },
+      {
+        "change": "C 同次请求内展开边后使用 bincount。H 为冻结直计。",
+        "decision": "no_cold_gain",
+        "evidence_ids": [
+          "matched-REPORT.md",
+          "matched-summary.tsv",
+          "matched-raw-recheck.tsv",
+          "matched-layouts.tsv"
+        ],
+        "hypothesis": "与同守卫、同原生警告的 bincount 相比，直计可少用展开边的代价。",
+        "id": "increment",
+        "invariants": [
+          "有向边、重复、自环、显式零逐条计数。类别顺序与布局保留。",
+          "copy=True 返回标准化分数和计数，copy=False 原地写入后由带标签的消费者读取。检查警告、异常、可见状态与随机数。"
+        ],
+        "result": "公开与合成新进程 C/H 0.991×、1.018×，均未过。仅预热完整请求过时间门槛。C 可观察所有权不同。"
+      },
+      {
+        "change": "两种 copy、十种警告配置、三种次序独立复核。公开输入另做四臂。",
+        "decision": "accepted_within_scope",
+        "evidence_ids": [
+          "caller",
+          "chain",
+          "independent",
+          "pairs",
+          "test",
+          "warning-fixed",
+          "public-summary.tsv",
+          "jit"
+        ],
+        "hypothesis": "新输入及实际消费者保留新进程收益及警告行为。",
+        "id": "confirm",
+        "invariants": [
+          "有向边、重复、自环、显式零逐条计数。类别顺序与布局保留。",
+          "copy=True 返回标准化分数和计数，copy=False 原地写入后由带标签的消费者读取。检查警告、异常、可见状态与随机数。"
+        ],
+        "result": "60/60 警告核验一致。仅两组单核合成负载相对 Squidpy 1.6.5 原生。完整新进程配对中位数 1.334×、1.287×，各胜 6/6。"
+      }
+    ],
+    "tier": "silver",
+    "title": "保留原生警告来源的有向 CSR 邻域计数"
+  },
+  {
+    "change": "独立进程交错过滤器核查旧修复。",
+    "id": "squidpy/ljzylinpr/directed-csr-counter#prior",
+    "invariants": [
+      "有向边、重复、自环、显式零逐条计数。类别顺序与布局保留。",
+      "copy=True 返回标准化分数和计数，copy=False 原地写入后由带标签的消费者读取。检查警告、异常、可见状态与随机数。"
+    ],
+    "scope": "仅两组单核合成负载相对 Squidpy 1.6.5 原生。完整新进程配对中位数 1.334×、1.287×，各胜 6/6。",
+    "signal": "旧 48e0f1e1… 的 30 组有 27 组差异，12 组改变异常或可用结果。",
+    "source": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/trajectory.json",
+    "tier": "failure",
+    "title": "旧实现将标准化移至本地后可能改变用户警告策略。"
+  }
+]

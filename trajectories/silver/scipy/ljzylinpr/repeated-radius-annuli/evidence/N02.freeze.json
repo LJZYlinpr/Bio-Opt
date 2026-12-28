@@ -1,0 +1,17 @@
+{
+  "id": "N02",
+  "variant": "v3",
+  "sha256": "72ee36cdc9231791e92c98e44f46a25851a8431183d8d9e82417b5ff52dbe4ec",
+  "holdout_description": "Beta distributed 71017 references and 123113 registered queries, four radii.",
+  "development": "artifact:bioopt-omics-depth-20261228/nd/dev/N02-v3-baseline-all",
+  "additional_development": "artifact:bioopt-omics-depth-20261228/nd/dev/N02-* and artifact:bioopt-omics-depth-20261228/nd/audit/N02.*",
+  "limitations": "Only repeated query centers under fixed Euclidean radii. Count workload uses return_length in both arms. Lists preserve sorted indices and independent mutation. First v3 1.350x and CPU-only repeat 1.315x, v3 vs v1 0.951x.",
+  "fallback": "Native tree batch with no schedule on small, nonfinite, unsupported or low sample duplicate inputs.",
+  "data_class": "synthetic",
+  "selection_used": false,
+  "original_freeze": {
+    "artifact": "artifact:bioopt-omics-depth-20261228/nd/N02.freeze.json",
+    "bytes": 929,
+    "sha256": "9343e193879df2a480c8f7885747a19dbabbf6fe85dc52915a857f9d699cd408"
+  }
+}

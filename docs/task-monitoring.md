@@ -65,3 +65,44 @@ printf 'Task exit status %s\n' "$task_status"
 任务 I/O 需要在相邻两帧观测到同一线程。短线程和退出前最后一段的 I/O 可能漏采。任务范围内的账号级 `user_observed_*` 使用进程原始计数，因此可能包含父进程回收子进程时产生的尖峰。整机块设备吞吐使用独立计数。任务图优先用 `tracked_*` 字段，整卡与整机曲线写明归属。
 
 0.5 秒是目标刷新间隔，`interval_seconds` 记录实测间隔。逐 PID 的 GPU 活动通过 `nvidia-smi pmon` 异步采集，通常约每秒更新，缺测显示为 `--`。TCP 只覆盖可见的已建立连接，连接在两帧间建立又关闭时可能漏掉。监控器主体用 Python 标准库。GPU 与 TCP 分别依赖 `nvidia-smi` 和 `ss` 的本机可用性。
+
+## 按阶段比较六项资源
+
+`bioopt run` 和 `bioopt benchmark` 在计时结束后自动汇总有采样的日志。查看回执的 `resources.summary`、`resources.flags` 和可选的 `resources.stages`。采样、汇总或标记失败时，应以命令退出状态和原始日志为准。旧版 JSONL 可以重新汇总。命令行只创建新文件，省略 `--out` 可输出到终端。
+
+```bash
+bioopt watch-report runs/watch-demo/task.resources.jsonl --out runs/watch-demo/review.json
+bioopt watch-report runs/candidate/task.resources.jsonl \
+    --baseline runs/baseline/task.resources.jsonl --baseline-stages runs/baseline/task.stages.jsonl \
+    --stages runs/candidate/task.stages.jsonl --out runs/candidate/comparison.json
+```
+
+第二条命令比较两份完整采样日志，同时比较双方唯一且完整的同名阶段。重名、单侧缺失或未完成的阶段列入 `unpaired_stages`。当两端都有汇总且验证通过时，`benchmark` 会将每对的对比路径写入 `pairs[].resource_comparison`。两份日志若包含不同长度的预热、空转或验证，优先查看配对阶段。每项的 `change_pct` 为正表示数值上升，分母为零或缺测时返回 `null`。不同 GPU UUID 分开报告。最终节时以负载自行记录的墙钟为准。
+
+| 资源 | 先看哪些数据 | 可验证的改动 |
+|---|---|---|
+| CPU | `cpu.tracked_core_equivalents` 的积分为核秒，另看就绪队列等待、R/D 状态线程和 `root_limits` | 单核热点先检查重复遍历。等待高时比较线程数与绑核方案 |
+| GPU | 按 UUID 查看任务中最高的单 PID SM 活动、独立 pmon 轮数、整卡忙碌率与功率、同卡其他计算进程数 | 结合阶段和短窗口剖析检查提交空隙、拷贝和内核。整卡功率积分只能估计板卡能耗 |
+| 显存 | `vram` 的任务 MiB 峰值和 MiB·秒，可选 PyTorch 分配器快照 | 检查张量生命周期、临时分配和并发批次数 |
+| 内存 | `memory` 的 PSS 峰值、字节秒和主次缺页 | 尝试分块、复用只读数组或避免隐式复制 |
+| 磁盘 I/O | `io` 的逻辑字节、系统调用次数和存储读写分开看，`host_disks` 给出整机设备 IOPS、等待和队深 | 区分缓存、管道与落盘，单独验证冷读和热读。逻辑读写包含非文件描述符流量 |
+| 网络 | `network` 的任务 TCP 收发估计、连接数、最大 RTT 和重传，`host_nfs` 给出主机 NFS RPC 背景 | 按同一路径对比预取、并发和文件布局。TCP 未见连接时仍可能有短连接、UDP、RDMA 或内核 NFS 流量 |
+
+`root_limits` 仅在指定根 PID 时提供其 CPU 亲和性及可见的 cgroup v2 祖先上限。组内存当前值可能包括其他任务。缺少访问权限、驱动、内核计数器或 `ss` 时，检查字段覆盖和告警。板卡忙碌率不能衡量实际算力饱和度。pmon 在相邻帧可能重用，`distinct_pmon_polls` 记录不同采集轮次。多 PID 的 SM 百分比不能直接相加。
+
+### 标注业务阶段
+
+`run` 和 `benchmark` 自动为被测进程设置 `BIOOPT_WATCH_STAGES`，外部接入可显式传 `path`。未指定写入位置时标记器不做采集。
+
+```python
+from bioopt.watch import stage
+
+with stage("load"):
+    data = load_data()
+with stage("train", cuda=True):
+    model = train(data)
+```
+
+`cuda=True` 尝试记录当前 PyTorch 设备在阶段前后的已分配量、保留量、非活动分割块、分配重试和 OOM 累计数。不会强制 CUDA 同步，也不会清空峰值。异步 GPU 工作可能跨越 CPU 标记边界。已有时间戳可以直接作为 JSON 数组或 JSONL 传入，每项含 `name`、`start`、`end`，时间使用 Unix 秒。并发窗口共享进程树观测，阶段积分可能重叠，禁止直接相加。
+
+汇总结果 `schema=bioopt.watch.2` 包含 `total`、`stages` 和 `review.hypotheses`。每个指标分别给出样本数、覆盖秒数、峰值、时间加权均值和积分。速率在窗口边界按相交时长估算，瞬时量只取窗口内的采样点。超过目标间隔 2.5 倍的空档跳过。少于三个采样点或不足两个间隔的阶段标记 `short_window`。留意 `partial_*`、`incomplete_window`、`shared_device`、`tcp_visibility_unknown` 等标志。候选需经过等价性检查、同机交错重复和开关监控对照，系统不会凭利用率自动采纳改动。

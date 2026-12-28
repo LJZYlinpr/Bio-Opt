@@ -1,0 +1,7 @@
+{
+ "id":"nhood_R2","variant":"fixed","sha256":"73ffbb56eb28cd68e58e1db60d6f894ca006e27e78a5d871a926677ddd022edf",
+ "holdout_description":"Uneven, nonlinear coordinate density with one rare class among 19. 21347 points, directed k=9 nearest graph, 79 shuffles. Full graph, categories, output and state plus warning name, line and module file.",
+ "development":"dev/initial","limitations":"Squidpy 1.6.5 pinned source hash; CPython 3.10 and NumPy 1.26.4. Known compatible complete string categoricals, ordinary in-memory AnnData and CSR, 2..64 categories, unsigned-safe edge counts, single main thread. Supported public copy True or False. No simultaneous monkey patches, arbitrary callbacks or concurrent writes. Deliberately scoped to trusted legal data.",
+ "fallback":"Real Squidpy for alternate keys, unsupported object/shape/version, library_key, custom warning hooks, non-main thread or nested invocation, progress, parallel or unsupported options. No changes to public Squidpy bindings.",
+ "dependencies":{}
+}

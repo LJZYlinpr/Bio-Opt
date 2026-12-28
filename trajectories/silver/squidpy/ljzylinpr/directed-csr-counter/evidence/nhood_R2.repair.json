@@ -1,0 +1,17 @@
+{
+ "id":"nhood_R2",
+ "source_sha256":"48e0f1e187328d426e2ec5d992ec3f37aa71d435ea6b71c1119954d60278bba3",
+ "original_frozen_sha256":"48e0f1e187328d426e2ec5d992ec3f37aa71d435ea6b71c1119954d60278bba3",
+ "baseline_sha256":"f97447141dbe9a2280417d4c97a00d0bcac184bde432dc7f5c90fb9af1660f34",
+ "baseline":"squidpy 1.6.5 squidpy.gr._nhood.nhood_enrichment in package:squidpy/gr/_nhood.py; CPython 3.10.16",
+ "counterexample":"4-node directed clique, no self loops, two labels of size two, seed 501 and five shuffles. RuntimeWarning invalid value at _nhood.py:202 became repaired.py:105. A module-specific error filter against squidpy.gr._nhood raises upstream but previous repair returns. See reproducer.log.",
+ "evidence":["reproducer.py","reproducer.log"],
+ "repair":"Keep original function bytecode and globals names in a private per-call namespace with only _create_function bound locally. No module function assignments. Preserve upstream helper, error route, warning registry, copy dispatch. Limited to audited main-thread serial in-memory AnnData with categorical complete groups and checked CSR; fallback otherwise.",
+ "invariants":"Exact IEEE values, all ordered classes including empty categories, CSR directed multiplicity, annotations, original RNG, warnings including source/filter behavior, failure path, read and write states, downstream effects, full output and layout.",
+ "holdout_design":"One synthetic uneven spatial density, 21347 points, directed k=9 nearest neighbors, 19 categorical labels in non-alphabetical order with a rare group and 79 permutations. copy=True. Distinct from all development inputs.",
+ "caller_design":"Independent synthetic caller at 15713 points, directed k=5 nearest graph on multiple displaced bands, 17 categorical labels, 61 permutations. Real Squidpy copy=False storing uns. Read stored count and zscore matrices by group order to derive pandas labelled per-class total and strongest finite directed target, keeping complete outputs. No tuning.",
+ "no_holdout_tuning":true,
+ "variant":"fixed",
+ "second_trial_reason":"",
+ "source_note":"Distinct from primary 24. Previous locked legacy variant and defective source coincide. Synthetic and observed claims separate."
+}

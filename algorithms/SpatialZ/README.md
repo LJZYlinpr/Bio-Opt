@@ -1,8 +1,10 @@
 # SpatialZ optimization and reproduction
+> Historical context only: this material is outside the six approved BioOpt v0.2.0 trajectories and was not validated for this release.
+
 
 The [SpatialZ Gold trajectory](../../trajectories/gold/spatialz/ljzylinpr/expression-synthesis/README.md) documents the paper-associated optimization of upstream `syn_mode="default"` and the three A100 MERFISH comparison cases. The [pinned study reproduction](https://github.com/Nirvana-shen/3D-ST-Benchmark/tree/79833dcfb687007e96e252ad43b8d6d7e955f87c/spatialz_acceleration) bundles the original tutorial inputs and build instructions.
 
-The later [four-V100 ABCA-1 sliced OT experiment](../../skills/bioopt-auto-optimization/references/expert-trajectories/spatialz-sliced-ot.md) also ran default mode. Its archived cache module is tied to the frozen CUDA runner used for the full reconstruction. See the trajectory for the matched timing and fidelity scope.
+The later [four-V100 ABCA-1 sliced OT experiment](https://github.com/LJZYlinpr/Bio-Opt/blob/7c2777911fec969ec124874d61e41db28ab67596/skills/bioopt-auto-optimization/references/expert-trajectories/spatialz-sliced-ot.md) also ran default mode. Its archived cache module is tied to the frozen CUDA runner used for the full reconstruction. See the trajectory for the matched timing and fidelity scope.
 
 | File or directory | Purpose |
 |---|---|

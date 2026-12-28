@@ -2,11 +2,11 @@
 
 Use these cases to retrieve expert decisions and verification patterns while diagnosing a new task. Archive new run records with their origin and review status. Human approval is required for inclusion in the curated reference cases. [Trajectory format and archive rules](../trajectory-format.md)
 
-Use the [expert decision index](index.md) to look up a mechanism or a symptom from a new task. The [ABCA-1 sliced OT follow-up](spatialz-sliced-ot.md) covers the later four-V100 scheduling and solver experiments and states the independent scope of its evidence.
+Use the [expert decision index](index.md) to look up mechanisms and tested conditions for the SpatialZ Gold record. This release does not include a separate ABCA-1 sliced-OT follow-up.
 
 ## SpatialZ manual optimization
 
-[BioOpt 0.1 Gold record](https://github.com/LJZYlinpr/Bio-Opt/tree/v0.1.0/trajectories/gold/spatialz-expression-synthesis) provides the pinned comparisons, source revisions, decisions, and reproduction commands.
+[BioOpt Gold record](../../../../trajectories/gold/spatialz/ljzylinpr/expression-synthesis/README.md) provides the pinned comparisons, source revisions, decisions, and reproduction commands.
 
 SpatialZ uses measured spatial coordinates and expression to generate cell positions, cell types, and expression at target depths. The author tutorial uses MERFISH. The production objective was to extend the same generation task to the full ABCA-1 series. The team first used small cases and fixed intermediate outputs to isolate changes, then tested the combined implementation through the generation entry point. [Source, implementation, and verification records](https://github.com/LJZYlinpr/Bio-Opt/tree/main/algorithms/SpatialZ)
 
@@ -52,6 +52,6 @@ After reducing per-layer time, the production objective was to generate many lay
 
 ### 6. Identify the implementation used for Fig. 3
 
-The full ABCA-1 reconstruction used the manual implementation above. It produced 22,574,061 points across 1,133 depths, with 144 measured depths and 989 generated depths. The three five-slice Fig. 3 windows use the original expression implementation with MENDER workers reduced from 200 to 4. The full production implementation calls MENDER per layer. The later batching experiments are in the Agent library. The production records establish scale and execution behavior, and the timing claims apply to the paired scopes in the table.
+The full ABCA-1 reconstruction used the manual implementation above. It produced 22,574,061 points across 1,133 depths, with 144 measured depths and 989 generated depths. The three five-slice Fig. 3 windows use the original expression implementation with MENDER workers reduced from 200 to 4. The full production implementation calls MENDER per layer. Later batching experiments are outside the evidence included in this release. The production records establish scale and execution behavior, and the timing claims apply to the paired scopes in the table.
 
 **Transferable lesson.** Trace from downstream consumers to the values they require. Use edge cases such as rare types to test semantics. Keep small intermediate outputs to localize differences, then verify handoff, writing, memory, and recovery through the real entry point.

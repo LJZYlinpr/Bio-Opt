@@ -1,0 +1,143 @@
+{
+  "case_id": "N02",
+  "claim_scope": "fresh process imports, prepare, compute, semantic checks and full typed output",
+  "contract": "exact ordered typed bytes cmp and sha256",
+  "baseline_revision": "72ee36cdc9231791e92c98e44f46a25851a8431183d8d9e82417b5ff52dbe4ec",
+  "candidate_id": "v3",
+  "candidate_revision": "72ee36cdc9231791e92c98e44f46a25851a8431183d8d9e82417b5ff52dbe4ec",
+  "warmups": 0,
+  "repeats": 4,
+  "status": "pass",
+  "raw": "artifact:bioopt-omics-depth-20261228/nd/dev/N02-v3-baseline-trial-cpu/campaign/attempt-00001/measure/receipt.json",
+  "sha256": "89c899dfad48065202d48224816db04fd7f4fe45aa0ce632bbe1f17188a74c2e",
+  "decision": {
+    "decision": "review",
+    "reason": "confirm_on_independent_workload",
+    "auto_accept": false,
+    "formal_tier": null
+  },
+  "pairs": [
+    {
+      "warmup": false,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "runs": {
+        "baseline": {
+          "status": 0,
+          "elapsed_seconds": 0.4513155110180378,
+          "peak_rss_kib": 61440
+        },
+        "candidate": {
+          "status": 0,
+          "elapsed_seconds": 0.35343068395741284,
+          "peak_rss_kib": 61440
+        },
+        "validate": {
+          "status": 0,
+          "elapsed_seconds": 0.03633912402438,
+          "peak_rss_kib": 18432
+        }
+      }
+    },
+    {
+      "warmup": false,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "runs": {
+        "candidate": {
+          "status": 0,
+          "elapsed_seconds": 0.3942911850172095,
+          "peak_rss_kib": 61440
+        },
+        "baseline": {
+          "status": 0,
+          "elapsed_seconds": 0.6636333669885062,
+          "peak_rss_kib": 61440
+        },
+        "validate": {
+          "status": 0,
+          "elapsed_seconds": 0.03587691904976964,
+          "peak_rss_kib": 18432
+        }
+      }
+    },
+    {
+      "warmup": false,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "runs": {
+        "baseline": {
+          "status": 0,
+          "elapsed_seconds": 0.43976741802180186,
+          "peak_rss_kib": 61440
+        },
+        "candidate": {
+          "status": 0,
+          "elapsed_seconds": 0.47237018001032993,
+          "peak_rss_kib": 61440
+        },
+        "validate": {
+          "status": 0,
+          "elapsed_seconds": 0.03678930801106617,
+          "peak_rss_kib": 18432
+        }
+      }
+    },
+    {
+      "warmup": false,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "runs": {
+        "candidate": {
+          "status": 0,
+          "elapsed_seconds": 0.3531387220136821,
+          "peak_rss_kib": 61440
+        },
+        "baseline": {
+          "status": 0,
+          "elapsed_seconds": 0.4775818630005233,
+          "peak_rss_kib": 61440
+        },
+        "validate": {
+          "status": 0,
+          "elapsed_seconds": 0.03475896402960643,
+          "peak_rss_kib": 18432
+        }
+      }
+    }
+  ],
+  "flags_by_pair": [
+    [
+      "no_tracked_gpu_samples",
+      "partial_exited",
+      "short_window",
+      "tcp_visibility_unknown"
+    ],
+    [
+      "no_tracked_gpu_samples",
+      "partial_exited",
+      "short_window",
+      "tcp_visibility_unknown"
+    ],
+    [
+      "no_tracked_gpu_samples",
+      "partial_exited",
+      "short_window",
+      "tcp_visibility_unknown"
+    ],
+    [
+      "no_tracked_gpu_samples",
+      "partial_exited",
+      "short_window",
+      "tcp_visibility_unknown"
+    ]
+  ]
+}

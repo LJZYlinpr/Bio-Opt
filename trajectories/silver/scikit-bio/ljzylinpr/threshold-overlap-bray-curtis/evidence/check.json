@@ -1,0 +1,19 @@
+{
+  "indexed_files": 1,
+  "file_status": {
+    "indexed": 1
+  },
+  "functions": 9,
+  "linked_calls": 5,
+  "units": 10,
+  "filled": 10,
+  "pending": 0,
+  "next": [],
+  "manual_or_error": [],
+  "notebook_directives": {},
+  "decisions": {
+    "keep": 5,
+    "covered": 5
+  },
+  "candidates": []
+}

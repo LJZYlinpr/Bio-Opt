@@ -1,0 +1,836 @@
+{
+  "root": "artifact:development-R02/snapshot-src",
+  "files": {
+    "R02.py": {
+      "sha256": "d4a6db9872a271ee8b0cf78126ebaac6f9ded435bc95ab43a6d381204b2f97eb",
+      "status": "indexed",
+      "manual_lines": []
+    }
+  },
+  "units": {
+    "R02.py:1:0:<module>": {
+      "name": "<module>",
+      "kind": "module",
+      "file": "R02.py",
+      "start": 1,
+      "end": 201,
+      "calls": [],
+      "callers": [],
+      "hints": []
+    },
+    "R02.py:18:0:_correction": {
+      "name": "_correction",
+      "kind": "def",
+      "file": "R02.py",
+      "start": 18,
+      "end": 31,
+      "calls": [
+        {
+          "line": 21,
+          "expr": "ranks.to_numpy",
+          "loop": 0
+        },
+        {
+          "line": 23,
+          "expr": "?.all",
+          "loop": 0
+        },
+        {
+          "line": 23,
+          "expr": "np.isfinite",
+          "loop": 0
+        },
+        {
+          "line": 24,
+          "expr": "rg._tiecorrect",
+          "loop": 0
+        },
+        {
+          "line": 25,
+          "expr": "np.zeros",
+          "loop": 0
+        },
+        {
+          "line": 26,
+          "expr": "enumerate",
+          "loop": 1
+        },
+        {
+          "line": 27,
+          "expr": "np.bincount",
+          "loop": 1
+        },
+        {
+          "line": 27,
+          "expr": "?.astype",
+          "loop": 1
+        },
+        {
+          "line": 29,
+          "expr": "len",
+          "loop": 1
+        },
+        {
+          "line": 30,
+          "expr": "np.float64",
+          "loop": 0
+        },
+        {
+          "line": 31,
+          "expr": "?.sum",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "R02.py:73:4:rank_genes_groups.cached",
+          77
+        ]
+      ],
+      "hints": [
+        [
+          27,
+          "copy",
+          "?.astype"
+        ]
+      ]
+    },
+    "R02.py:34:0:rank_genes_groups": {
+      "name": "rank_genes_groups",
+      "kind": "def",
+      "file": "R02.py",
+      "start": 34,
+      "end": 98,
+      "calls": [
+        {
+          "line": 36,
+          "expr": "ValueError",
+          "loop": 0
+        },
+        {
+          "line": 43,
+          "expr": "np.geterrcall",
+          "loop": 0
+        },
+        {
+          "line": 44,
+          "expr": "_standard_warning_sink",
+          "loop": 0,
+          "target": "R02.py:195:0:_standard_warning_sink"
+        },
+        {
+          "line": 45,
+          "expr": "threading.current_thread",
+          "loop": 0
+        },
+        {
+          "line": 45,
+          "expr": "threading.main_thread",
+          "loop": 0
+        },
+        {
+          "line": 46,
+          "expr": "getattr",
+          "loop": 0
+        },
+        {
+          "line": 47,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 47,
+          "expr": "?.get",
+          "loop": 0
+        },
+        {
+          "line": 47,
+          "expr": "vars",
+          "loop": 0
+        },
+        {
+          "line": 48,
+          "expr": "kwargs.keys",
+          "loop": 0
+        },
+        {
+          "line": 49,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 49,
+          "expr": "kwargs.get",
+          "loop": 0
+        },
+        {
+          "line": 50,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 50,
+          "expr": "kwargs.get",
+          "loop": 0
+        },
+        {
+          "line": 52,
+          "expr": "kwargs.get",
+          "loop": 0
+        },
+        {
+          "line": 52,
+          "expr": "kwargs.get",
+          "loop": 0
+        },
+        {
+          "line": 53,
+          "expr": "kwargs.get",
+          "loop": 0
+        },
+        {
+          "line": 55,
+          "expr": "_trace",
+          "loop": 0
+        },
+        {
+          "line": 56,
+          "expr": "sc.tl.rank_genes_groups",
+          "loop": 0
+        },
+        {
+          "line": 58,
+          "expr": "_trace",
+          "loop": 0
+        },
+        {
+          "line": 61,
+          "expr": "?.copy",
+          "loop": 0
+        },
+        {
+          "line": 61,
+          "expr": "vars",
+          "loop": 0
+        },
+        {
+          "line": 81,
+          "expr": "bind",
+          "loop": 0,
+          "target": "R02.py:62:4:rank_genes_groups.bind"
+        },
+        {
+          "line": 93,
+          "expr": "bind",
+          "loop": 0,
+          "target": "R02.py:62:4:rank_genes_groups.bind"
+        },
+        {
+          "line": 93,
+          "expr": "inspect.unwrap",
+          "loop": 0
+        },
+        {
+          "line": 95,
+          "expr": "core",
+          "loop": 0
+        },
+        {
+          "line": 97,
+          "expr": "sync",
+          "loop": 0,
+          "target": "R02.py:66:4:rank_genes_groups.sync"
+        }
+      ],
+      "callers": [
+        [
+          "R02.py:141:0:run",
+          144
+        ],
+        [
+          "R02.py:176:0:_warning_cases",
+          187
+        ]
+      ],
+      "hints": [
+        [
+          61,
+          "copy",
+          "?.copy"
+        ]
+      ]
+    },
+    "R02.py:62:4:rank_genes_groups.bind": {
+      "name": "rank_genes_groups.bind",
+      "kind": "def",
+      "file": "R02.py",
+      "start": 62,
+      "end": 65,
+      "calls": [
+        {
+          "line": 63,
+          "expr": "FunctionType",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "R02.py:34:0:rank_genes_groups",
+          81
+        ],
+        [
+          "R02.py:34:0:rank_genes_groups",
+          93
+        ]
+      ],
+      "hints": []
+    },
+    "R02.py:66:4:rank_genes_groups.sync": {
+      "name": "rank_genes_groups.sync",
+      "kind": "def",
+      "file": "R02.py",
+      "start": 66,
+      "end": 71,
+      "calls": [
+        {
+          "line": 69,
+          "expr": "?.setdefault",
+          "loop": 0
+        },
+        {
+          "line": 69,
+          "expr": "vars",
+          "loop": 0
+        },
+        {
+          "line": 70,
+          "expr": "vars",
+          "loop": 0
+        },
+        {
+          "line": 71,
+          "expr": "vars",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "R02.py:34:0:rank_genes_groups",
+          97
+        ],
+        [
+          "R02.py:83:8:rank_genes_groups.LocalRankGenes.wilcoxon",
+          84
+        ],
+        [
+          "R02.py:83:8:rank_genes_groups.LocalRankGenes.wilcoxon",
+          87
+        ],
+        [
+          "R02.py:83:8:rank_genes_groups.LocalRankGenes.wilcoxon",
+          89
+        ],
+        [
+          "R02.py:83:8:rank_genes_groups.LocalRankGenes.wilcoxon",
+          91
+        ]
+      ],
+      "hints": []
+    },
+    "R02.py:73:4:rank_genes_groups.cached": {
+      "name": "rank_genes_groups.cached",
+      "kind": "def",
+      "file": "R02.py",
+      "start": 73,
+      "end": 79,
+      "calls": [
+        {
+          "line": 77,
+          "expr": "_correction",
+          "loop": 0,
+          "target": "R02.py:18:0:_correction"
+        }
+      ],
+      "callers": [],
+      "hints": []
+    },
+    "R02.py:82:4:rank_genes_groups.LocalRankGenes": {
+      "name": "rank_genes_groups.LocalRankGenes",
+      "kind": "class",
+      "file": "R02.py",
+      "start": 82,
+      "end": 91,
+      "calls": [],
+      "callers": [],
+      "hints": []
+    },
+    "R02.py:83:8:rank_genes_groups.LocalRankGenes.wilcoxon": {
+      "name": "rank_genes_groups.LocalRankGenes.wilcoxon",
+      "kind": "def",
+      "file": "R02.py",
+      "start": 83,
+      "end": 91,
+      "calls": [
+        {
+          "line": 84,
+          "expr": "sync",
+          "loop": 0,
+          "target": "R02.py:66:4:rank_genes_groups.sync"
+        },
+        {
+          "line": 86,
+          "expr": "impl",
+          "loop": 1
+        },
+        {
+          "line": 87,
+          "expr": "sync",
+          "loop": 1,
+          "target": "R02.py:66:4:rank_genes_groups.sync"
+        },
+        {
+          "line": 89,
+          "expr": "sync",
+          "loop": 1,
+          "target": "R02.py:66:4:rank_genes_groups.sync"
+        },
+        {
+          "line": 91,
+          "expr": "sync",
+          "loop": 0,
+          "target": "R02.py:66:4:rank_genes_groups.sync"
+        }
+      ],
+      "callers": [],
+      "hints": []
+    },
+    "R02.py:101:0:prepare": {
+      "name": "prepare",
+      "kind": "def",
+      "file": "R02.py",
+      "start": 101,
+      "end": 124,
+      "calls": [
+        {
+          "line": 105,
+          "expr": "np.random.default_rng",
+          "loop": 0
+        },
+        {
+          "line": 106,
+          "expr": "rng.permutation",
+          "loop": 0
+        },
+        {
+          "line": 107,
+          "expr": "rng.integers",
+          "loop": 0
+        },
+        {
+          "line": 111,
+          "expr": "range",
+          "loop": 1
+        },
+        {
+          "line": 114,
+          "expr": "rng.negative_binomial",
+          "loop": 0
+        },
+        {
+          "line": 115,
+          "expr": "np.log1p",
+          "loop": 0
+        },
+        {
+          "line": 115,
+          "expr": "x.astype",
+          "loop": 0
+        },
+        {
+          "line": 117,
+          "expr": "rng.random",
+          "loop": 0
+        },
+        {
+          "line": 117,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 117,
+          "expr": "range",
+          "loop": 0
+        },
+        {
+          "line": 118,
+          "expr": "sparse.csr_matrix",
+          "loop": 0
+        },
+        {
+          "line": 122,
+          "expr": "pd.DataFrame",
+          "loop": 0
+        },
+        {
+          "line": 122,
+          "expr": "pd.Categorical",
+          "loop": 0
+        },
+        {
+          "line": 123,
+          "expr": "str",
+          "loop": 1
+        },
+        {
+          "line": 123,
+          "expr": "range",
+          "loop": 1
+        },
+        {
+          "line": 124,
+          "expr": "AnnData",
+          "loop": 0
+        }
+      ],
+      "callers": [],
+      "hints": [
+        [
+          115,
+          "copy",
+          "x.astype"
+        ]
+      ]
+    },
+    "R02.py:127:0:pack": {
+      "name": "pack",
+      "kind": "def",
+      "file": "R02.py",
+      "start": 127,
+      "end": 138,
+      "calls": [
+        {
+          "line": 129,
+          "expr": "result.items",
+          "loop": 1
+        },
+        {
+          "line": 130,
+          "expr": "isinstance",
+          "loop": 1
+        },
+        {
+          "line": 131,
+          "expr": "value.index.tolist",
+          "loop": 1
+        },
+        {
+          "line": 131,
+          "expr": "value.columns.tolist",
+          "loop": 1
+        },
+        {
+          "line": 132,
+          "expr": "str",
+          "loop": 1
+        },
+        {
+          "line": 132,
+          "expr": "str",
+          "loop": 1
+        },
+        {
+          "line": 132,
+          "expr": "value.to_numpy",
+          "loop": 1
+        },
+        {
+          "line": 133,
+          "expr": "isinstance",
+          "loop": 1
+        },
+        {
+          "line": 134,
+          "expr": "str",
+          "loop": 2
+        },
+        {
+          "line": 134,
+          "expr": "?.tolist",
+          "loop": 2
+        },
+        {
+          "line": 135,
+          "expr": "np.asarray",
+          "loop": 2
+        }
+      ],
+      "callers": [
+        [
+          "R02.py:141:0:run",
+          146
+        ],
+        [
+          "R02.py:176:0:_warning_cases",
+          191
+        ]
+      ],
+      "hints": [
+        [
+          131,
+          "transfer/sync",
+          "value.index.tolist"
+        ],
+        [
+          131,
+          "transfer/sync",
+          "value.columns.tolist"
+        ],
+        [
+          134,
+          "transfer/sync",
+          "?.tolist"
+        ]
+      ]
+    },
+    "R02.py:141:0:run": {
+      "name": "run",
+      "kind": "def",
+      "file": "R02.py",
+      "start": 141,
+      "end": 149,
+      "calls": [
+        {
+          "line": 143,
+          "expr": "adata.copy",
+          "loop": 0
+        },
+        {
+          "line": 144,
+          "expr": "rank_genes_groups",
+          "loop": 0,
+          "target": "R02.py:34:0:rank_genes_groups"
+        },
+        {
+          "line": 146,
+          "expr": "pack",
+          "loop": 0,
+          "target": "R02.py:127:0:pack"
+        },
+        {
+          "line": 148,
+          "expr": "_warning_cases",
+          "loop": 0,
+          "target": "R02.py:176:0:_warning_cases"
+        }
+      ],
+      "callers": [],
+      "hints": [
+        [
+          143,
+          "copy",
+          "adata.copy"
+        ]
+      ]
+    },
+    "R02.py:152:0:validate": {
+      "name": "validate",
+      "kind": "def",
+      "file": "R02.py",
+      "start": 152,
+      "end": 173,
+      "calls": [
+        {
+          "line": 155,
+          "expr": "?.items",
+          "loop": 1
+        },
+        {
+          "line": 157,
+          "expr": "list",
+          "loop": 1
+        },
+        {
+          "line": 160,
+          "expr": "any",
+          "loop": 1
+        },
+        {
+          "line": 165,
+          "expr": "list",
+          "loop": 0
+        },
+        {
+          "line": 168,
+          "expr": "sorted",
+          "loop": 1
+        },
+        {
+          "line": 168,
+          "expr": "sorted",
+          "loop": 1
+        },
+        {
+          "line": 169,
+          "expr": "?.all",
+          "loop": 1
+        },
+        {
+          "line": 169,
+          "expr": "np.diff",
+          "loop": 1
+        },
+        {
+          "line": 172,
+          "expr": "np.all",
+          "loop": 1
+        },
+        {
+          "line": 173,
+          "expr": "names.index",
+          "loop": 1
+        },
+        {
+          "line": 173,
+          "expr": "names.index",
+          "loop": 1
+        }
+      ],
+      "callers": [],
+      "hints": []
+    },
+    "R02.py:176:0:_warning_cases": {
+      "name": "_warning_cases",
+      "kind": "def",
+      "file": "R02.py",
+      "start": 176,
+      "end": 192,
+      "calls": [
+        {
+          "line": 179,
+          "expr": "AnnData",
+          "loop": 1
+        },
+        {
+          "line": 179,
+          "expr": "sparse.csr_matrix",
+          "loop": 1
+        },
+        {
+          "line": 179,
+          "expr": "np.log1p",
+          "loop": 1
+        },
+        {
+          "line": 179,
+          "expr": "np.array",
+          "loop": 1
+        },
+        {
+          "line": 180,
+          "expr": "pd.DataFrame",
+          "loop": 1
+        },
+        {
+          "line": 180,
+          "expr": "pd.Categorical",
+          "loop": 1
+        },
+        {
+          "line": 180,
+          "expr": "list",
+          "loop": 1
+        },
+        {
+          "line": 181,
+          "expr": "warnings.catch_warnings",
+          "loop": 1
+        },
+        {
+          "line": 182,
+          "expr": "warnings.simplefilter",
+          "loop": 1
+        },
+        {
+          "line": 184,
+          "expr": "warnings.filterwarnings",
+          "loop": 1
+        },
+        {
+          "line": 187,
+          "expr": "rank_genes_groups",
+          "loop": 1,
+          "target": "R02.py:34:0:rank_genes_groups"
+        },
+        {
+          "line": 190,
+          "expr": "type",
+          "loop": 1
+        },
+        {
+          "line": 190,
+          "expr": "str",
+          "loop": 1
+        },
+        {
+          "line": 191,
+          "expr": "str",
+          "loop": 2
+        },
+        {
+          "line": 191,
+          "expr": "pack",
+          "loop": 1,
+          "target": "R02.py:127:0:pack"
+        }
+      ],
+      "callers": [
+        [
+          "R02.py:141:0:run",
+          148
+        ]
+      ],
+      "hints": []
+    },
+    "R02.py:195:0:_standard_warning_sink": {
+      "name": "_standard_warning_sink",
+      "kind": "def",
+      "file": "R02.py",
+      "start": 195,
+      "end": 201,
+      "calls": [
+        {
+          "line": 196,
+          "expr": "getattr",
+          "loop": 0
+        },
+        {
+          "line": 197,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 197,
+          "expr": "getattr",
+          "loop": 0
+        },
+        {
+          "line": 197,
+          "expr": "getattr",
+          "loop": 0
+        },
+        {
+          "line": 199,
+          "expr": "getattr",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "R02.py:34:0:rank_genes_groups",
+          44
+        ]
+      ],
+      "hints": []
+    }
+  }
+}

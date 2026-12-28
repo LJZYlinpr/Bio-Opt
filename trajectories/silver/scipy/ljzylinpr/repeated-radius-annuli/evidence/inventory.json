@@ -1,0 +1,442 @@
+{
+  "files": {
+    "N02.py": {
+      "sha256": "72ee36cdc9231791e92c98e44f46a25851a8431183d8d9e82417b5ff52dbe4ec",
+      "status": "indexed",
+      "manual_lines": []
+    }
+  },
+  "units": {
+    "N02.py:1:0:<module>": {
+      "name": "<module>",
+      "kind": "module",
+      "file": "N02.py",
+      "start": 1,
+      "end": 95,
+      "calls": [],
+      "callers": [],
+      "hints": []
+    },
+    "N02.py:7:0:prepare": {
+      "name": "prepare",
+      "kind": "def",
+      "file": "N02.py",
+      "start": 7,
+      "end": 21,
+      "calls": [
+        {
+          "line": 8,
+          "expr": "np.random.default_rng",
+          "loop": 0
+        },
+        {
+          "line": 10,
+          "expr": "np.array",
+          "loop": 0
+        },
+        {
+          "line": 10,
+          "expr": "np.nextafter",
+          "loop": 0
+        },
+        {
+          "line": 11,
+          "expr": "r.copy",
+          "loop": 0
+        },
+        {
+          "line": 11,
+          "expr": "np.nextafter",
+          "loop": 0
+        },
+        {
+          "line": 11,
+          "expr": "np.nextafter",
+          "loop": 0
+        },
+        {
+          "line": 15,
+          "expr": "rng.random",
+          "loop": 0
+        },
+        {
+          "line": 17,
+          "expr": "rng.normal",
+          "loop": 0
+        },
+        {
+          "line": 19,
+          "expr": "rng.beta",
+          "loop": 0
+        },
+        {
+          "line": 20,
+          "expr": "rng.integers",
+          "loop": 0
+        }
+      ],
+      "callers": [],
+      "hints": [
+        [
+          11,
+          "copy",
+          "r.copy"
+        ]
+      ]
+    },
+    "N02.py:23:0:repeated": {
+      "name": "repeated",
+      "kind": "def",
+      "file": "N02.py",
+      "start": 23,
+      "end": 27,
+      "calls": [
+        {
+          "line": 25,
+          "expr": "np.ascontiguousarray",
+          "loop": 0
+        },
+        {
+          "line": 26,
+          "expr": "?.ravel",
+          "loop": 0
+        },
+        {
+          "line": 26,
+          "expr": "sample.view",
+          "loop": 0
+        },
+        {
+          "line": 26,
+          "expr": "np.dtype",
+          "loop": 0
+        },
+        {
+          "line": 27,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 27,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 27,
+          "expr": "np.unique",
+          "loop": 0
+        },
+        {
+          "line": 27,
+          "expr": "max",
+          "loop": 0
+        },
+        {
+          "line": 27,
+          "expr": "len",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "N02.py:29:0:balls",
+          34
+        ]
+      ],
+      "hints": []
+    },
+    "N02.py:29:0:balls": {
+      "name": "balls",
+      "kind": "def",
+      "file": "N02.py",
+      "start": 29,
+      "end": 69,
+      "calls": [
+        {
+          "line": 30,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 31,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 32,
+          "expr": "?.all",
+          "loop": 0
+        },
+        {
+          "line": 32,
+          "expr": "np.isfinite",
+          "loop": 0
+        },
+        {
+          "line": 32,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 33,
+          "expr": "all",
+          "loop": 0
+        },
+        {
+          "line": 33,
+          "expr": "np.isscalar",
+          "loop": 1
+        },
+        {
+          "line": 33,
+          "expr": "np.isrealobj",
+          "loop": 1
+        },
+        {
+          "line": 34,
+          "expr": "repeated",
+          "loop": 0,
+          "target": "N02.py:23:0:repeated"
+        },
+        {
+          "line": 37,
+          "expr": "trace",
+          "loop": 0
+        },
+        {
+          "line": 39,
+          "expr": "np.unique",
+          "loop": 0
+        },
+        {
+          "line": 40,
+          "expr": "inv.reshape",
+          "loop": 0
+        },
+        {
+          "line": 42,
+          "expr": "np.lexsort",
+          "loop": 0
+        },
+        {
+          "line": 43,
+          "expr": "np.empty_like",
+          "loop": 0
+        },
+        {
+          "line": 46,
+          "expr": "np.arange",
+          "loop": 0
+        },
+        {
+          "line": 46,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 48,
+          "expr": "np.any",
+          "loop": 0
+        },
+        {
+          "line": 50,
+          "expr": "np.cumsum",
+          "loop": 0
+        },
+        {
+          "line": 52,
+          "expr": "ValueError",
+          "loop": 0
+        },
+        {
+          "line": 54,
+          "expr": "trace",
+          "loop": 0
+        },
+        {
+          "line": 57,
+          "expr": "tree.query_ball_point",
+          "loop": 1
+        },
+        {
+          "line": 64,
+          "expr": "np.empty",
+          "loop": 1
+        },
+        {
+          "line": 64,
+          "expr": "len",
+          "loop": 1
+        },
+        {
+          "line": 65,
+          "expr": "enumerate",
+          "loop": 2
+        },
+        {
+          "line": 66,
+          "expr": "?.copy",
+          "loop": 2
+        },
+        {
+          "line": 68,
+          "expr": "out.append",
+          "loop": 1
+        },
+        {
+          "line": 69,
+          "expr": "tuple",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "N02.py:71:0:run",
+          73
+        ]
+      ],
+      "hints": [
+        [
+          66,
+          "copy",
+          "?.copy"
+        ]
+      ]
+    },
+    "N02.py:71:0:run": {
+      "name": "run",
+      "kind": "def",
+      "file": "N02.py",
+      "start": 71,
+      "end": 76,
+      "calls": [
+        {
+          "line": 73,
+          "expr": "balls",
+          "loop": 0,
+          "target": "N02.py:29:0:balls"
+        },
+        {
+          "line": 73,
+          "expr": "cKDTree",
+          "loop": 0
+        },
+        {
+          "line": 76,
+          "expr": "tuple",
+          "loop": 0
+        },
+        {
+          "line": 76,
+          "expr": "type",
+          "loop": 1
+        },
+        {
+          "line": 76,
+          "expr": "x.tolist",
+          "loop": 1
+        }
+      ],
+      "callers": [],
+      "hints": [
+        [
+          76,
+          "transfer/sync",
+          "x.tolist"
+        ]
+      ]
+    },
+    "N02.py:78:0:validate": {
+      "name": "validate",
+      "kind": "def",
+      "file": "N02.py",
+      "start": 78,
+      "end": 95,
+      "calls": [
+        {
+          "line": 80,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 80,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 81,
+          "expr": "zip",
+          "loop": 1
+        },
+        {
+          "line": 83,
+          "expr": "len",
+          "loop": 1
+        },
+        {
+          "line": 84,
+          "expr": "?.all",
+          "loop": 1
+        },
+        {
+          "line": 84,
+          "expr": "len",
+          "loop": 1
+        },
+        {
+          "line": 86,
+          "expr": "len",
+          "loop": 1
+        },
+        {
+          "line": 88,
+          "expr": "all",
+          "loop": 1
+        },
+        {
+          "line": 88,
+          "expr": "type",
+          "loop": 2
+        },
+        {
+          "line": 88,
+          "expr": "sorted",
+          "loop": 2
+        },
+        {
+          "line": 89,
+          "expr": "len",
+          "loop": 2
+        },
+        {
+          "line": 89,
+          "expr": "len",
+          "loop": 2
+        },
+        {
+          "line": 91,
+          "expr": "np.flatnonzero",
+          "loop": 2
+        },
+        {
+          "line": 93,
+          "expr": "len",
+          "loop": 2
+        },
+        {
+          "line": 95,
+          "expr": "ids.tolist",
+          "loop": 2
+        }
+      ],
+      "callers": [],
+      "hints": [
+        [
+          95,
+          "transfer/sync",
+          "ids.tolist"
+        ]
+      ]
+    }
+  }
+}

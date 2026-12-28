@@ -119,6 +119,13 @@ def run_benchmark(spec: BenchmarkSpec, out: Path, workdir: Path, *, monitor: boo
                     _save(receipt, receipt_path)
                     return receipt
                 _save(receipt, receipt_path)
+            if monitor:
+                try:
+                    from .watch_report import save_pair
+                    save_pair(pair, folder)
+                except Exception as exc:
+                    pair["resource_comparison_error"] = str(exc)
+                _save(receipt, receipt_path)
 
         if spec.candidate_id is not None:
             try:

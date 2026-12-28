@@ -1,0 +1,21 @@
+{
+  "id": "I01",
+  "sha256": "b2b389742feb22a37b0d42b9ab948547dc692c9a7a61355584070da19f6cc8a1",
+  "variant": "fixed",
+  "holdout_description": "91033 x 161103 over 5 chromosomes, strand-aware counts then native coverage against 76009.",
+  "development": [
+    "dev/first",
+    "AU.md",
+    "reproducer.log",
+    "preflight-c.log",
+    "public-a.log"
+  ],
+  "limitations": "Bioframe 0.8.0 / pandas 2.2.3 / numpy 1.26.4, default output, only plain frames, canonical ASCII labels, complete int64 or Int64, abs(endpoints)<2^31. Count or coverage only. No general serialization contract outside tested fixtures.",
+  "fallback": "Delegate return_input=False, metadata, missing, noncanonical labels, NUL, extreme coordinates, invalid shapes and unsupported requests to native without preprocessing.",
+  "dependencies": {},
+  "operator_sha256": "cbf192221c9c8c763fb20976e64b52213f12595060c5e281de6f41f76bd4f420",
+  "source": "Independent synthetic BED caller defined in standalone R1 caller module.",
+  "consumer": "Filter by count then native coverage",
+  "data_class": "synthetic_caller",
+  "selection_used": false
+}

@@ -1,0 +1,86 @@
+{
+  "R02.py:1:0:<module>": {
+    "logic": "载入 Scanpy 和标准库",
+    "flow": "仅导入，不修改上游方法",
+    "decision": "keep",
+    "reason": "导入无实验与输入缓存"
+  },
+  "R02.py:18:0:_correction": {
+    "logic": "对翻倍秩做整数频数表，保留浮点立方及原归约",
+    "flow": "同一块 ranks 至校正系数",
+    "decision": "covered",
+    "reason": "非有限、超范围或异型走原方法"
+  },
+  "R02.py:34:0:rank_genes_groups": {
+    "logic": "限定单线程、原版版本和公开关键字，局部绑定",
+    "flow": "AnnData 进入公共或局部核心，保持原地与复制结果",
+    "decision": "covered",
+    "reason": "自定义警告、旧位置参数、别名与指定参考组回退"
+  },
+  "R02.py:62:4:rank_genes_groups.bind": {
+    "logic": "保留代码对象，局部 globals 共用",
+    "flow": "绑定核心和 wilcoxon",
+    "decision": "covered",
+    "reason": "保留文件名与警告行号，避免全局修改"
+  },
+  "R02.py:66:4:rank_genes_groups.sync": {
+    "logic": "原生生成 registry 后才同步",
+    "flow": "在迭代、异常及退出边界保留共享字典",
+    "decision": "covered",
+    "reason": "已有注册项不覆盖，不承诺并发变更过滤器"
+  },
+  "R02.py:73:4:rank_genes_groups.cached": {
+    "logic": "仅保留最近一块对象引用",
+    "flow": "同块重复分组共用校正",
+    "decision": "covered",
+    "reason": "finally 清理，不跨调用"
+  },
+  "R02.py:82:4:rank_genes_groups.LocalRankGenes": {
+    "logic": "局部继承原类",
+    "flow": "只替换本次 wilcoxon 包装",
+    "decision": "covered",
+    "reason": "模块复用仍指向原类"
+  },
+  "R02.py:83:8:rank_genes_groups.LocalRankGenes.wilcoxon": {
+    "logic": "运行原代码对象，迭代前后同步注册表",
+    "flow": "原 wilcoxon 输出回 compute_statistics",
+    "decision": "covered",
+    "reason": "源模块位置，部分写入和异常顺序不变"
+  },
+  "R02.py:101:0:prepare": {
+    "logic": "按传入种子准备合成输入",
+    "flow": "AnnData 与参考组",
+    "decision": "keep",
+    "reason": "不计算答案，独立复测采用不同规模与计数分布"
+  },
+  "R02.py:127:0:pack": {
+    "logic": "拆出表和结构化输出",
+    "flow": "完整分组结果至可核验值树",
+    "decision": "keep",
+    "reason": "不舍入、不排序校正"
+  },
+  "R02.py:141:0:run": {
+    "logic": "复制输入并调用，被测范围内输出路径",
+    "flow": "首轮结果和边界状态",
+    "decision": "keep",
+    "reason": "输出值与跟踪分离"
+  },
+  "R02.py:152:0:validate": {
+    "logic": "逐组核验排序、名称、p 值与异常后状态",
+    "flow": "全部输出至断言",
+    "decision": "keep",
+    "reason": "额外严格比较左右字节"
+  },
+  "R02.py:176:0:_warning_cases": {
+    "logic": "最小 4x3 常量列回归",
+    "flow": "定向 error 与 always 对照到部分或完整状态",
+    "decision": "keep",
+    "reason": "记录文件、行号、消息、异常"
+  },
+  "R02.py:195:0:_standard_warning_sink": {
+    "logic": "仅支持标准发出和列表记录",
+    "flow": "与自定义 hook 检查共同分派",
+    "decision": "covered",
+    "reason": "非标准处理器回退原生"
+  }
+}

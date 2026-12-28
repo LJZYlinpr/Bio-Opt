@@ -1,0 +1,4 @@
+interface:
+  display_name: "BioOpt FC"
+  short_description: "Discover library features and measure reproducible workloads"
+  default_prompt: "Use $fc to scan a library, design synthetic tests and verify candidate optimizations."

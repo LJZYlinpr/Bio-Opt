@@ -1,0 +1,10 @@
+{
+ "id":"nhood_R2","variant":"fixed","sha256":"06021df8a6452b14c09107a3803aea5b7eb1a4d348446d741fc38314373e3dba",
+ "operator_sha256":"73ffbb56eb28cd68e58e1db60d6f894ca006e27e78a5d871a926677ddd022edf",
+ "holdout_description":"15713 points in five displaced bands, 17 ordered categorical labels, directed k=5 graph. 61 shuffles. Actual copy=False side effects and fully labelled downstream consumer.",
+ "development":"dev/initial","limitations":"Same dispatch scope as locked operator. Synthetic data. No test-set selection.",
+ "fallback":"Actual upstream nhood_enrichment on unsupported domains; the caller consumes stored uns matrices.",
+ "data_class":"synthetic_caller","source":"independent synthetic generator specified at registration",
+ "consumer":"Pandas labelled count row sums and strongest finite directed target per category, using matrices from AnnData.uns; include entire state and matrix layout.",
+ "selection_used":false,"dependencies":{}
+}

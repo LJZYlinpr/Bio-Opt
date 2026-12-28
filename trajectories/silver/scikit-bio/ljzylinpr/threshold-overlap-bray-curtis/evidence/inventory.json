@@ -1,0 +1,614 @@
+{
+  "files": {
+    "D03.py": {
+      "sha256": "e60d01e3b649a38ccfc9bc7ab886ef07fdc1ed37ccd3f6739e0e74ddae02c9c8",
+      "status": "indexed",
+      "manual_lines": []
+    }
+  },
+  "units": {
+    "D03.py:1:0:<module>": {
+      "name": "<module>",
+      "kind": "module",
+      "file": "D03.py",
+      "start": 1,
+      "end": 97,
+      "calls": [],
+      "callers": [],
+      "hints": []
+    },
+    "D03.py:9:0:prepare": {
+      "name": "prepare",
+      "kind": "def",
+      "file": "D03.py",
+      "start": 9,
+      "end": 26,
+      "calls": [
+        {
+          "line": 10,
+          "expr": "np.random.default_rng",
+          "loop": 0
+        },
+        {
+          "line": 13,
+          "expr": "rng.permutation",
+          "loop": 1
+        },
+        {
+          "line": 15,
+          "expr": "np.zeros",
+          "loop": 0
+        },
+        {
+          "line": 19,
+          "expr": "?.astype",
+          "loop": 0
+        },
+        {
+          "line": 19,
+          "expr": "rng.binomial",
+          "loop": 0
+        },
+        {
+          "line": 21,
+          "expr": "?.astype",
+          "loop": 0
+        },
+        {
+          "line": 21,
+          "expr": "rng.poisson",
+          "loop": 0
+        },
+        {
+          "line": 21,
+          "expr": "rng.uniform",
+          "loop": 0
+        }
+      ],
+      "callers": [],
+      "hints": [
+        [
+          19,
+          "copy",
+          "?.astype"
+        ],
+        [
+          21,
+          "copy",
+          "?.astype"
+        ]
+      ]
+    },
+    "D03.py:28:0:eligible": {
+      "name": "eligible",
+      "kind": "def",
+      "file": "D03.py",
+      "start": 28,
+      "end": 32,
+      "calls": [
+        {
+          "line": 29,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 30,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 31,
+          "expr": "x.min",
+          "loop": 0
+        },
+        {
+          "line": 31,
+          "expr": "int",
+          "loop": 0
+        },
+        {
+          "line": 31,
+          "expr": "x.max",
+          "loop": 0
+        },
+        {
+          "line": 31,
+          "expr": "int",
+          "loop": 0
+        },
+        {
+          "line": 31,
+          "expr": "x.sum",
+          "loop": 0
+        },
+        {
+          "line": 32,
+          "expr": "np.count_nonzero",
+          "loop": 0
+        },
+        {
+          "line": 32,
+          "expr": "np.count_nonzero",
+          "loop": 0
+        },
+        {
+          "line": 32,
+          "expr": "x.any",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "D03.py:45:0:pairwise",
+          46
+        ]
+      ],
+      "hints": []
+    },
+    "D03.py:34:0:occupied": {
+      "name": "occupied",
+      "kind": "def",
+      "file": "D03.py",
+      "start": 34,
+      "end": 43,
+      "calls": [
+        {
+          "line": 36,
+          "expr": "csr_matrix",
+          "loop": 0
+        },
+        {
+          "line": 37,
+          "expr": "a.data.astype",
+          "loop": 0
+        },
+        {
+          "line": 38,
+          "expr": "np.cumsum",
+          "loop": 0
+        },
+        {
+          "line": 39,
+          "expr": "int",
+          "loop": 0
+        },
+        {
+          "line": 39,
+          "expr": "counts.max",
+          "loop": 0
+        },
+        {
+          "line": 40,
+          "expr": "np.repeat",
+          "loop": 0
+        },
+        {
+          "line": 40,
+          "expr": "a.indices.astype",
+          "loop": 0
+        },
+        {
+          "line": 41,
+          "expr": "np.arange",
+          "loop": 0
+        },
+        {
+          "line": 41,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 42,
+          "expr": "?.cumsum",
+          "loop": 0
+        },
+        {
+          "line": 42,
+          "expr": "x.sum",
+          "loop": 0
+        },
+        {
+          "line": 43,
+          "expr": "csr_matrix",
+          "loop": 0
+        },
+        {
+          "line": 43,
+          "expr": "np.ones",
+          "loop": 0
+        },
+        {
+          "line": 43,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 43,
+          "expr": "len",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "D03.py:45:0:pairwise",
+          59
+        ]
+      ],
+      "hints": [
+        [
+          37,
+          "copy",
+          "a.data.astype"
+        ],
+        [
+          40,
+          "materialize",
+          "np.repeat"
+        ],
+        [
+          40,
+          "copy",
+          "a.indices.astype"
+        ]
+      ]
+    },
+    "D03.py:45:0:pairwise": {
+      "name": "pairwise",
+      "kind": "def",
+      "file": "D03.py",
+      "start": 45,
+      "end": 68,
+      "calls": [
+        {
+          "line": 46,
+          "expr": "eligible",
+          "loop": 0,
+          "target": "D03.py:28:0:eligible"
+        },
+        {
+          "line": 47,
+          "expr": "trace",
+          "loop": 0
+        },
+        {
+          "line": 48,
+          "expr": "pdist",
+          "loop": 0
+        },
+        {
+          "line": 49,
+          "expr": "trace",
+          "loop": 0
+        },
+        {
+          "line": 51,
+          "expr": "pdist",
+          "loop": 0
+        },
+        {
+          "line": 51,
+          "expr": "np.ascontiguousarray",
+          "loop": 0
+        },
+        {
+          "line": 51,
+          "expr": "x.any",
+          "loop": 0
+        },
+        {
+          "line": 52,
+          "expr": "x.sum",
+          "loop": 0
+        },
+        {
+          "line": 54,
+          "expr": "np.zeros",
+          "loop": 0
+        },
+        {
+          "line": 54,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 54,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 55,
+          "expr": "range",
+          "loop": 1
+        },
+        {
+          "line": 55,
+          "expr": "int",
+          "loop": 1
+        },
+        {
+          "line": 55,
+          "expr": "x.max",
+          "loop": 1
+        },
+        {
+          "line": 56,
+          "expr": "csr_matrix",
+          "loop": 1
+        },
+        {
+          "line": 57,
+          "expr": "?.toarray",
+          "loop": 1
+        },
+        {
+          "line": 59,
+          "expr": "occupied",
+          "loop": 0,
+          "target": "D03.py:34:0:occupied"
+        },
+        {
+          "line": 60,
+          "expr": "?.toarray",
+          "loop": 0
+        },
+        {
+          "line": 62,
+          "expr": "ValueError",
+          "loop": 0
+        },
+        {
+          "line": 63,
+          "expr": "np.add.outer",
+          "loop": 0
+        },
+        {
+          "line": 66,
+          "expr": "np.fill_diagonal",
+          "loop": 0
+        },
+        {
+          "line": 68,
+          "expr": "squareform",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "D03.py:74:4:beta.callback",
+          75
+        ]
+      ],
+      "hints": [
+        [
+          57,
+          "materialize",
+          "?.toarray"
+        ],
+        [
+          57,
+          "compute",
+          "@"
+        ],
+        [
+          60,
+          "materialize",
+          "?.toarray"
+        ],
+        [
+          60,
+          "compute",
+          "@"
+        ]
+      ]
+    },
+    "D03.py:70:0:beta": {
+      "name": "beta",
+      "kind": "def",
+      "file": "D03.py",
+      "start": 70,
+      "end": 76,
+      "calls": [
+        {
+          "line": 71,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 72,
+          "expr": "trace",
+          "loop": 0
+        },
+        {
+          "line": 73,
+          "expr": "beta_diversity",
+          "loop": 0
+        },
+        {
+          "line": 76,
+          "expr": "beta_diversity",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "D03.py:81:0:run",
+          82
+        ]
+      ],
+      "hints": []
+    },
+    "D03.py:74:4:beta.callback": {
+      "name": "beta.callback",
+      "kind": "def",
+      "file": "D03.py",
+      "start": 74,
+      "end": 75,
+      "calls": [
+        {
+          "line": 75,
+          "expr": "pairwise",
+          "loop": 0,
+          "target": "D03.py:45:0:pairwise"
+        }
+      ],
+      "callers": [],
+      "hints": []
+    },
+    "D03.py:78:0:pack": {
+      "name": "pack",
+      "kind": "def",
+      "file": "D03.py",
+      "start": 78,
+      "end": 79,
+      "calls": [
+        {
+          "line": 79,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 79,
+          "expr": "type",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "D03.py:81:0:run",
+          82
+        ]
+      ],
+      "hints": []
+    },
+    "D03.py:81:0:run": {
+      "name": "run",
+      "kind": "def",
+      "file": "D03.py",
+      "start": 81,
+      "end": 82,
+      "calls": [
+        {
+          "line": 82,
+          "expr": "pack",
+          "loop": 0,
+          "target": "D03.py:78:0:pack"
+        },
+        {
+          "line": 82,
+          "expr": "beta",
+          "loop": 0,
+          "target": "D03.py:70:0:beta"
+        }
+      ],
+      "callers": [],
+      "hints": []
+    },
+    "D03.py:84:0:validate": {
+      "name": "validate",
+      "kind": "def",
+      "file": "D03.py",
+      "start": 84,
+      "end": 97,
+      "calls": [
+        {
+          "line": 87,
+          "expr": "mod.startswith",
+          "loop": 0
+        },
+        {
+          "line": 87,
+          "expr": "tuple",
+          "loop": 0
+        },
+        {
+          "line": 88,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 88,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 89,
+          "expr": "?.all",
+          "loop": 0
+        },
+        {
+          "line": 89,
+          "expr": "d.diagonal",
+          "loop": 0
+        },
+        {
+          "line": 89,
+          "expr": "np.array_equal",
+          "loop": 0
+        },
+        {
+          "line": 90,
+          "expr": "np.any",
+          "loop": 0
+        },
+        {
+          "line": 91,
+          "expr": "len",
+          "loop": 1
+        },
+        {
+          "line": 91,
+          "expr": "len",
+          "loop": 1
+        },
+        {
+          "line": 92,
+          "expr": "?.astype",
+          "loop": 1
+        },
+        {
+          "line": 92,
+          "expr": "?.astype",
+          "loop": 1
+        },
+        {
+          "line": 93,
+          "expr": "sum",
+          "loop": 1
+        },
+        {
+          "line": 93,
+          "expr": "abs",
+          "loop": 1
+        },
+        {
+          "line": 95,
+          "expr": "sum",
+          "loop": 1
+        },
+        {
+          "line": 95,
+          "expr": "abs",
+          "loop": 1
+        },
+        {
+          "line": 97,
+          "expr": "np.isnan",
+          "loop": 1
+        }
+      ],
+      "callers": [],
+      "hints": [
+        [
+          92,
+          "copy",
+          "?.astype"
+        ],
+        [
+          92,
+          "copy",
+          "?.astype"
+        ]
+      ]
+    }
+  }
+}

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bioopt"
-version = "0.1.0"
+version = "0.2.0"
 description = "Evidence-driven performance optimization for bioinformatics workflows"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -17,3 +17,4 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "bioopt.studio.presets.spatialz" = ["*.txt", "*.lock"]
+"bioopt" = ["knowledge.json"]

@@ -1,0 +1,1 @@
+PASS: 10/10 holdout/caller input classes pass recomputed main, warm and swap gates; 5/5 decisions agree with those gates; 5/5 new-seed caller checks are strict_equal; source-copy and output hashes verify.

@@ -1,0 +1,11 @@
+{
+ "id":"R02","variant":"fixed","source_sha256":"1dd776fcfbcef238c770c0f00c34ad251329d0f4bc2b48464ae70caccfe5fa6b",
+ "original_frozen_sha256":"1dd776fcfbcef238c770c0f00c34ad251329d0f4bc2b48464ae70caccfe5fa6b",
+ "counterexample":"4 observations, two groups and one all-zero feature. With RuntimeWarning promoted by Scanpy module regex or line 358, original raises and retains only de.params, v2 emits from R02.py:53 and writes a complete table.",
+ "evidence":["reproducer.py","reproducer.log","reproducer.err"],
+ "repair":"Keep upstream Wilcoxon code and source location. Bind a per-call tie correction only, retaining only the latest rank frame, with explicit warning registry and compatibility checks. Fall back to original for unsupported paths.",
+ "invariants":"Exact numerical values, names, order, warnings and exception partial state, masks, caller outputs, input and RNG preservation; no global method patching.",
+ "holdout_design":"New CSR 4673 x 1583, 10 categories, negative-binomial counts, selected continuous columns, two constants, shuffled rows; no state reuse.",
+ "caller_design":"New dense 3539 x 1421, 7 categories, overdispersed counts, two tied constant columns. Per-group public scanpy.get.rank_genes_groups_df tables consume complete ranking with scores, adjusted p-values, fractions and fold changes.",
+ "no_holdout_tuning":true,"second_trial_reason":null
+}

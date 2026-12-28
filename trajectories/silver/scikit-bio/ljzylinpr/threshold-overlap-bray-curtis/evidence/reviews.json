@@ -1,0 +1,62 @@
+{
+  "D03.py:1:0:<module>": {
+    "logic": "仅导入依赖和常量，不读取数据或执行实验。",
+    "flow": "D03.py:1:0:<module>，计数及打乱的样本标识，缺失类群、空样本、异常与上界。 关联入口 skbio.diversity.beta_diversity。prepare → run → validate，见 dev/D03-v2-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "keep",
+    "reason": "Bray–Curtis 值、ID 原序、空样本对非有限值、错误类型与对角线。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "D03.py:9:0:prepare": {
+    "logic": "按开发种子生成原始输入，不构造索引或答案。",
+    "flow": "D03.py:9:0:prepare，计数及打乱的样本标识，缺失类群、空样本、异常与上界。 关联入口 skbio.diversity.beta_diversity。prepare → run → validate，见 dev/D03-v2-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "keep",
+    "reason": "Bray–Curtis 值、ID 原序、空样本对非有限值、错误类型与对角线。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "D03.py:28:0:eligible": {
+    "logic": "验证非负稀疏整数规模、最大值、总质量与空行数，超范围原生 pdist。",
+    "flow": "D03.py:28:0:eligible，计数及打乱的样本标识，缺失类群、空样本、异常与上界。 关联入口 skbio.diversity.beta_diversity。prepare → run → validate，见 dev/D03-v2-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "covered",
+    "reason": "Bray–Curtis 值、ID 原序、空样本对非有限值、错误类型与对角线。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "D03.py:34:0:occupied": {
+    "logic": "为每个计数扩展单位水平，点积得到逐元素较小值之和。",
+    "flow": "D03.py:34:0:occupied，计数及打乱的样本标识，缺失类群、空样本、异常与上界。 关联入口 skbio.diversity.beta_diversity。prepare → run → validate，见 dev/D03-v2-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "covered",
+    "reason": "Bray–Curtis 值、ID 原序、空样本对非有限值、错误类型与对角线。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "D03.py:45:0:pairwise": {
+    "logic": "逐层二值稀疏乘法或一次展开，以行和及交叠还原距离，零列路径仅剔除未观测列。",
+    "flow": "D03.py:45:0:pairwise，计数及打乱的样本标识，缺失类群、空样本、异常与上界。 关联入口 skbio.diversity.beta_diversity。prepare → run → validate，见 dev/D03-v2-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "covered",
+    "reason": "Bray–Curtis 值、ID 原序、空样本对非有限值、错误类型与对角线。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "D03.py:70:0:beta": {
+    "logic": "保留官方表摄取、校验、ID 处理和对象构造，以 pairwise_func 注入单一距离计算。",
+    "flow": "D03.py:70:0:beta，计数及打乱的样本标识，缺失类群、空样本、异常与上界。 关联入口 skbio.diversity.beta_diversity。prepare → run → validate，见 dev/D03-v2-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "covered",
+    "reason": "Bray–Curtis 值、ID 原序、空样本对非有限值、错误类型与对角线。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "D03.py:74:4:beta.callback": {
+    "logic": "闭包转发当前版本、度量与显式追踪，不写全局变量。",
+    "flow": "D03.py:74:4:beta.callback，计数及打乱的样本标识，缺失类群、空样本、异常与上界。 关联入口 skbio.diversity.beta_diversity。prepare → run → validate，见 dev/D03-v2-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "covered",
+    "reason": "Bray–Curtis 值、ID 原序、空样本对非有限值、错误类型与对角线。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "D03.py:78:0:pack": {
+    "logic": "将距离矩阵原生类型、ID 和完整数据作为有序值树返回。",
+    "flow": "D03.py:78:0:pack，计数及打乱的样本标识，缺失类群、空样本、异常与上界。 关联入口 skbio.diversity.beta_diversity。prepare → run → validate，见 dev/D03-v2-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "keep",
+    "reason": "Bray–Curtis 值、ID 原序、空样本对非有限值、错误类型与对角线。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "D03.py:81:0:run": {
+    "logic": "计时包含候选分派、原始版本所需构造、输出和追踪。",
+    "flow": "D03.py:81:0:run，计数及打乱的样本标识，缺失类群、空样本、异常与上界。 关联入口 skbio.diversity.beta_diversity。prepare → run → validate，见 dev/D03-v2-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "keep",
+    "reason": "Bray–Curtis 值、ID 原序、空样本对非有限值、错误类型与对角线。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "D03.py:84:0:validate": {
+    "logic": "验证全部结构和选定真值，完整值比较由独立编码器负责。",
+    "flow": "D03.py:84:0:validate，计数及打乱的样本标识，缺失类群、空样本、异常与上界。 关联入口 skbio.diversity.beta_diversity。prepare → run → validate，见 dev/D03-v2-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "keep",
+    "reason": "Bray–Curtis 值、ID 原序、空样本对非有限值、错误类型与对角线。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "R02",
+  "variant": "fixed",
+  "development": "artifact:bioopt-omics-depth-20261228/rp/repair/R02/dev/initial",
+  "dependencies": {},
+  "time": "2026-12-28 12:01:19 +0800",
+  "limitations": "CPython 3.10.16 and Scanpy 1.10.2, one thread, no external concurrent module/filter or registry changes. Raw traceback wrapper frames and user-modified warning internals outside scope. No reuse of v2 timings or prior real-data claims.",
+  "fallback": "Public Scanpy for custom warning sinks or showwarning, NumPy errcall, worker threads, unsupported method/reference/options or version. Individual nonfinite or oversized rank blocks delegate to native tie correction.",
+  "sha256": "d4a6db9872a271ee8b0cf78126ebaac6f9ded435bc95ab43a6d381204b2f97eb",
+  "holdout_description": "New CSR 4673 x 1583, 10 categories, negative-binomial counts, selected continuous columns, two constants, shuffled rows; no state reuse.",
+  "ao": "review",
+  "reason": "confirm_on_independent_workload",
+  "prior_sha256": "1dd776fcfbcef238c770c0f00c34ad251329d0f4bc2b48464ae70caccfe5fa6b"
+}

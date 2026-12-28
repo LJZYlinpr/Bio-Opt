@@ -1,0 +1,17 @@
+{
+  "id": "D03",
+  "variant": "v2",
+  "sha256": "e60d01e3b649a38ccfc9bc7ab886ef07fdc1ed37ccd3f6739e0e74ddae02c9c8",
+  "holdout_description": "1277 communities and 2641 taxa, heterogeneous sparse Poisson rates, independent shuffled string IDs.",
+  "development": "artifact:bioopt-omics-depth-20261228/nd/dev/D03-v2-baseline-all",
+  "additional_development": "artifact:bioopt-omics-depth-20261228/nd/dev/D03-* and artifact:bioopt-omics-depth-20261228/nd/audit/D03.*",
+  "limitations": "Requires bounded nonnegative integer counts, at most one empty row, density at most 20 percent. Keeps beta_diversity ingest and DistanceMatrix. v2 primary 1.508x, v3 vs v2 0.943x.",
+  "fallback": "Use default scipy pdist on unsupported validated inputs, retain native validation for invalid IDs and counts.",
+  "data_class": "synthetic",
+  "selection_used": false,
+  "original_freeze": {
+    "artifact": "artifact:bioopt-omics-depth-20261228/nd/D03.freeze.json",
+    "bytes": 921,
+    "sha256": "8fdfe15ba647817aca76891204cc92b415e5ceba6c3d3b7483d46e605f9e99ef"
+  }
+}

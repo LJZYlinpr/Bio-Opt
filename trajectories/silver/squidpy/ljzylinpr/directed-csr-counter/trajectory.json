@@ -1,0 +1,426 @@
+{
+  "schema_version": "1.2",
+  "trajectory_id": "squidpy/ljzylinpr/directed-csr-counter",
+  "category": "silver",
+  "title": "保留原生警告来源的有向 CSR 邻域计数",
+  "algorithm": "squidpy.gr.nhood_enrichment",
+  "submitter": "ljzylinpr",
+  "contributors": [
+    "ljzylinpr（归档主体）",
+    "BioOpt 执行代理 gs（开发及公开输入）、engine（独立复测）、archive（归档复查）"
+  ],
+  "case_id": "omics-depth-20261228-SqR2",
+  "origin": "agent_autonomous",
+  "bottlenecks": [
+    "原生计数按类别建立和编译模板，并在置换中重复遍历。"
+  ],
+  "optimization_mechanisms": [
+    "保留原生标准化和函数代码，仅在受限调用的私有环境使用有向 CSR 计数工厂。计数缓冲区大小按类别数平方确定。"
+  ],
+  "baseline_revision": "Squidpy 1.6.5 _nhood.py SHA-256 f97447141dbe9a2280417d4c97a00d0bcac184bde432dc7f5c90fb9af1660f34 | 73ffbb56eb28cd68e58e1db60d6f894ca006e27e78a5d871a926677ddd022edf baseline",
+  "candidate_revision": "73ffbb56eb28cd68e58e1db60d6f894ca006e27e78a5d871a926677ddd022edf fixed | caller 06021df8a6452b14c09107a3803aea5b7eb1a4d348446d741fc38314373e3dba",
+  "agent": {
+    "model": "GPT-6.3 Astra",
+    "effort": "medium",
+    "harness": "Codex",
+    "config_revision": "执行模型按用户指定登记。源码见 nhood_R2 和 nhood_R2_caller 冻结清单。",
+    "budget": "一次开发 AO 共 4 对。两组合成各 6 对、8 对热态及 8 组换核。独立警告核验 60 组。公开组合 8 组技术复测。另批 C/H 62 组含预热、原单顺序与新平衡换核，共 188 臂。",
+    "human_intervention": "用户指定目标与执行配置。独立 Silver 技术评审由 Codex GPT-6 Luna xhigh 于 2026-12-28 完成；该评审不是人工专家审核或用户发布授权。"
+  },
+  "decision": "accepted",
+  "review": {
+    "status": "approved",
+    "record": {
+      "reviewer": "Codex GPT-6 Luna xhigh independent evaluator",
+      "date": "2026-12-28",
+      "method": "Independent recalculation of frozen paired raw rows against the preregistered new-process, warm and core-swap gates; fresh-seed caller strict-equality check; verification of source, operator, caller and freeze hashes.",
+      "scope": "Squidpy 1.6.5, single main thread, in-memory AnnData/CSR, complete string categories (2..64), safe count range, supported copy=True/False and native warning source. Only the two synthetic scopes.",
+      "report": "trajectories/campaigns/omics-depth-20261228/silver/review/nhood_R2.md",
+      "independent_of_candidate_generation": true
+    }
+  },
+  "claim_scope": "仅两组单核合成负载相对 Squidpy 1.6.5 原生。完整新进程配对中位数 1.334×、1.287×，各胜 6/6。",
+  "steps": [
+    {
+      "id": "prior",
+      "hypothesis": "旧实现将标准化移至本地后可能改变用户警告策略。",
+      "change": "独立进程交错过滤器核查旧修复。",
+      "invariants": [
+        "有向边、重复、自环、显式零逐条计数。类别顺序与布局保留。",
+        "copy=True 返回标准化分数和计数，copy=False 原地写入后由带标签的消费者读取。检查警告、异常、可见状态与随机数。"
+      ],
+      "result": "旧 48e0f1e1… 的 30 组有 27 组差异，12 组改变异常或可用结果。",
+      "decision": "rejected",
+      "evidence_ids": [
+        "prior",
+        "patch",
+        "warning-original"
+      ]
+    },
+    {
+      "id": "counter",
+      "hypothesis": "保留原生标准化位置并以有向 CSR 计数替换模板可避免警告位置变化。",
+      "change": "仅在私有命名空间替换计数工厂并同步警告登记。",
+      "invariants": [
+        "有向边、重复、自环、显式零逐条计数。类别顺序与布局保留。",
+        "copy=True 返回标准化分数和计数，copy=False 原地写入后由带标签的消费者读取。检查警告、异常、可见状态与随机数。"
+      ],
+      "result": "开发 AO 4/4，中位数 1.384×，原判 review。FC 四场景 16 对全部相同，均 no_clear_gain。自动初扫待复核 17 项，同摘要另册补审 17 项。",
+      "decision": "review",
+      "evidence_ids": [
+        "operator",
+        "frozen",
+        "review",
+        "ao",
+        "receipt",
+        "au",
+        "au-reviews"
+      ]
+    },
+    {
+      "id": "increment",
+      "hypothesis": "与同守卫、同原生警告的 bincount 相比，直计可少用展开边的代价。",
+      "change": "C 同次请求内展开边后使用 bincount。H 为冻结直计。",
+      "invariants": [
+        "有向边、重复、自环、显式零逐条计数。类别顺序与布局保留。",
+        "copy=True 返回标准化分数和计数，copy=False 原地写入后由带标签的消费者读取。检查警告、异常、可见状态与随机数。"
+      ],
+      "result": "公开与合成新进程 C/H 0.991×、1.018×，均未过。仅预热完整请求过时间门槛。C 可观察所有权不同。",
+      "decision": "no_cold_gain",
+      "evidence_ids": [
+        "matched-REPORT.md",
+        "matched-summary.tsv",
+        "matched-raw-recheck.tsv",
+        "matched-layouts.tsv"
+      ]
+    },
+    {
+      "id": "confirm",
+      "hypothesis": "新输入及实际消费者保留新进程收益及警告行为。",
+      "change": "两种 copy、十种警告配置、三种次序独立复核。公开输入另做四臂。",
+      "invariants": [
+        "有向边、重复、自环、显式零逐条计数。类别顺序与布局保留。",
+        "copy=True 返回标准化分数和计数，copy=False 原地写入后由带标签的消费者读取。检查警告、异常、可见状态与随机数。"
+      ],
+      "result": "60/60 警告核验一致。仅两组单核合成负载相对 Squidpy 1.6.5 原生。完整新进程配对中位数 1.334×、1.287×，各胜 6/6。",
+      "decision": "accepted_within_scope",
+      "evidence_ids": [
+        "caller",
+        "chain",
+        "independent",
+        "pairs",
+        "test",
+        "warning-fixed",
+        "public-summary.tsv",
+        "jit"
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "holdout",
+      "scope": "从新进程启动至完整输出的原生耗时除以候选耗时。",
+      "workload": "21,347 点、19 类、定向 9 邻居、79 次置换。",
+      "comparison_type": "paired",
+      "conditions": {
+        "cpu": "373",
+        "orders": "3 AB + 3 BA",
+        "warm": 8,
+        "stability": 8,
+        "monitor": "1 AB"
+      },
+      "verification": {
+        "exact": "6/6",
+        "strict_distinct": 26,
+        "strict_old_refs": 92,
+        "check": "BOPT-ARR-2 严格逐字节比较及历史摘要复核。"
+      },
+      "timing": {
+        "ratios": {
+          "median": 1.333619519183133,
+          "minimum": 1.2429970800249492,
+          "maximum": 1.4032878670394582,
+          "ab": 1.3978030269370962,
+          "ba": 1.2908256143943102,
+          "warm_median": 1.5546955250955996,
+          "stability_median": 1.3134834647356544,
+          "abba_median": 1.310897060659891,
+          "baab_median": 1.3147327567257934
+        },
+        "wins": "6/6",
+        "peak_rss_kib": [
+          917404,
+          867636
+        ]
+      },
+      "limitations": [
+        "单主线程，CPython 3.10、NumPy 1.26.4、内存中的 AnnData、CSR、完整字符串分类、2 至 64 类及安全计数范围。",
+        "自定义警告钩子、非默认键、非主线程、重入、并行、进度条等见回退约定。不保证任意并发或第三方改写。",
+        "首次原生调用按 k 在 _nhood 建立编译模板，修复版首次仅填充私有计数缓存。改回原生时仍可能首次编译。8 次交错的科学输出、警告、函数钩子和随机状态一致，未承诺解释器私有缓存相同。",
+        "公共数据限同一胚胎按 z2、z5 后缀分层的技术复测。未观察到额外投票稳定改善新进程总时长。"
+      ],
+      "evidence_ids": [
+        "independent",
+        "pairs",
+        "operator"
+      ]
+    },
+    {
+      "id": "caller",
+      "scope": "从新进程启动至完整输出的原生耗时除以候选耗时。",
+      "workload": "15,713 点、17 类、定向 5 邻居、61 次置换及原地写入后按标签读取。",
+      "comparison_type": "paired",
+      "conditions": {
+        "cpu": "376",
+        "orders": "3 AB + 3 BA",
+        "warm": 8,
+        "stability": 8,
+        "monitor": "1 AB"
+      },
+      "verification": {
+        "exact": "6/6",
+        "strict_distinct": 24,
+        "strict_old_refs": 84,
+        "check": "BOPT-ARR-2 严格逐字节比较及历史摘要复核。"
+      },
+      "timing": {
+        "ratios": {
+          "median": 1.2865057107849838,
+          "minimum": 1.2141915117522966,
+          "maximum": 1.368607808262845,
+          "ab": 1.3531973272095938,
+          "ba": 1.243019252004521,
+          "warm_median": 1.5817164353847217,
+          "stability_median": 1.270164497083033,
+          "abba_median": 1.2520937143161652,
+          "baab_median": 1.2795668394948065
+        },
+        "wins": "6/6",
+        "peak_rss_kib": [
+          905704,
+          859424
+        ]
+      },
+      "limitations": [
+        "单主线程，CPython 3.10、NumPy 1.26.4、内存中的 AnnData、CSR、完整字符串分类、2 至 64 类及安全计数范围。",
+        "自定义警告钩子、非默认键、非主线程、重入、并行、进度条等见回退约定。不保证任意并发或第三方改写。",
+        "首次原生调用按 k 在 _nhood 建立编译模板，修复版首次仅填充私有计数缓存。改回原生时仍可能首次编译。8 次交错的科学输出、警告、函数钩子和随机状态一致，未承诺解释器私有缓存相同。",
+        "公共数据限同一胚胎按 z2、z5 后缀分层的技术复测。未观察到额外投票稳定改善新进程总时长。"
+      ],
+      "evidence_ids": [
+        "independent",
+        "pairs",
+        "operator",
+        "caller"
+      ]
+    }
+  ],
+  "artifacts": {
+    "task_manifest": "artifact:bioopt-omics-depth-20261228/gs/vote-R2/dev/initial/task.json",
+    "candidate_manifest": "artifact:bioopt-omics-depth-20261228/gs/vote-R2/dev/initial/candidate.json",
+    "patch": null,
+    "receipts": [
+      "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/receipt-projection.json"
+    ],
+    "other_evidence": [
+      {
+        "id": "operator",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/nhood_R2.py",
+        "kind": "source",
+        "sha256": "73ffbb56eb28cd68e58e1db60d6f894ca006e27e78a5d871a926677ddd022edf"
+      },
+      {
+        "id": "caller",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/nhood_R2_caller.py",
+        "kind": "source",
+        "sha256": "06021df8a6452b14c09107a3803aea5b7eb1a4d348446d741fc38314373e3dba"
+      },
+      {
+        "id": "frozen",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/nhood_R2.freeze.json",
+        "kind": "revision_evidence",
+        "sha256": "194822e162330b3c5c483f1ad983860718dc162f03ceed2256a156de0e662604"
+      },
+      {
+        "id": "chain",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/nhood_R2_caller.freeze.json",
+        "kind": "revision_evidence",
+        "sha256": "52188d33415b6849496aaf5e73e3acbde7de620f24f436e825e5126936120e0e"
+      },
+      {
+        "id": "patch",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/nhood_R2.repair.json",
+        "kind": "revision_evidence",
+        "sha256": "96160ae5e618e9718dde05ba80eea4886f3e19c4938066214bcbee9c06b821a6"
+      },
+      {
+        "id": "au-note",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/AU.md",
+        "kind": "revision_evidence",
+        "sha256": "be3a3d8d1bb1d047bcc9fdeb7ceca06b68f4fb72558575e1f5ffaee50e79e9e7"
+      },
+      {
+        "id": "review",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/REPORT.md",
+        "kind": "revision_evidence",
+        "sha256": "c206e2f7ea88da0533bce577ada7748df5960fe234b3de5a1ae5b46b52142c6f"
+      },
+      {
+        "id": "prior",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/reproducer.log",
+        "kind": "revision_evidence",
+        "sha256": "d3188f82034539a3e102ed5230ffd90386d71c7be34edcadbe0ffd60f6c8323a"
+      },
+      {
+        "id": "au-inventory",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/au-complete/inventory.json",
+        "kind": "source_audit",
+        "sha256": "c392176e2b35131ef82606d7ea53d6e4eed0503573bb89a32ed2a4d13bfbb1ae"
+      },
+      {
+        "id": "au-reviews",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/au-complete/reviews.json",
+        "kind": "source_audit",
+        "sha256": "33f68fd56c5cb060d7cb701454a0190fc6586b89c33e41b1be51bcefc78d0db9"
+      },
+      {
+        "id": "au-check",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/au-complete/check.json",
+        "kind": "source_audit",
+        "sha256": "00a4848debde4f5a2fb9b87dd7ccb685f67aa0e3355faf57822acef485ef0d4d"
+      },
+      {
+        "id": "independent",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/independent/independent.tsv",
+        "kind": "independent_review",
+        "sha256": "3e78afb0e29e15d96326eced6b3f623962cd8612993a5789a59e4fdb51e99722"
+      },
+      {
+        "id": "pairs",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/independent/pair-public.tsv",
+        "kind": "independent_review",
+        "sha256": "084cd9095ab875e5c9b1cd025e3e4707fdfc3526b7b33823318437a1eca8e555"
+      },
+      {
+        "id": "ao",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/independent/trial-ledger.tsv",
+        "kind": "independent_review",
+        "sha256": "e8d385cde59379bd6fbe468fc5300c61658756748e5ecba1ed01235afe02430c"
+      },
+      {
+        "id": "au",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/independent/au.tsv",
+        "kind": "independent_review",
+        "sha256": "5ccf72aa7718ffac1737ffc6d49cf4c34192aafb87ce68b0225dc2ae5eca1821"
+      },
+      {
+        "id": "test",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/independent/REPORT.md",
+        "kind": "independent_review",
+        "sha256": "7aab8a943b39382d8882b116fc889248072ae11d5e1d6205574102b346152d84"
+      },
+      {
+        "id": "warning-fixed",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/independent/warning-fixed.json",
+        "kind": "independent_review",
+        "sha256": "4e3ad036c5d780fa990a661b89d1d2031cf023b407564257397b75acf649f936"
+      },
+      {
+        "id": "warning-original",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/independent/warning-original.json",
+        "kind": "independent_review",
+        "sha256": "5730dfb607c8b215d2ca299ecf1a7f3dd3a8b84f511b8df7059dbdf3a26375d4"
+      },
+      {
+        "id": "public-REPORT.md",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/observed/REPORT.md",
+        "kind": "observed_chain",
+        "sha256": "b45c216a0521efc7f520649d230dd81450b89d2d2fb02cc571ba7c6068e8dc81"
+      },
+      {
+        "id": "public-summary.tsv",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/observed/summary.tsv",
+        "kind": "observed_chain",
+        "sha256": "04c610caec5958784fdf4ac3fc935d42dfc754e046ab5ca2639618b21ad4cc05"
+      },
+      {
+        "id": "receipt",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/receipt-projection.json",
+        "kind": "redacted_ao_receipt",
+        "sha256": "da30485b52c774b988926d0840cc75612b0f719cc25541db5f6354ee65670090"
+      },
+      {
+        "id": "matched-PLAN.md",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/counter/PLAN.md",
+        "kind": "matched_counter",
+        "sha256": "a1e42272ed6348cdc73976b29b2b9a3b4a9b4cede4481a61560325f7d0c81241"
+      },
+      {
+        "id": "matched-REPORT.md",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/counter/REPORT.md",
+        "kind": "matched_counter",
+        "sha256": "667957e647a48ac6227de06e8af104881944c39c8f651a29029f0063c146ff1f"
+      },
+      {
+        "id": "matched-LIMIT.md",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/counter/LIMIT.md",
+        "kind": "matched_counter",
+        "sha256": "590be2f9cb21de13fad010b9764d06c5fc095af2e884d1619136bd9085579596"
+      },
+      {
+        "id": "matched-SWAP2.md",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/counter/SWAP2.md",
+        "kind": "matched_counter",
+        "sha256": "11eaec9c4995544885c405c386dcbf6f4d78d1865beac3fb3d7aa7367a49b7ea"
+      },
+      {
+        "id": "matched-summary.tsv",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/counter/summary.tsv",
+        "kind": "matched_counter",
+        "sha256": "45aa87fa23757e687a7cfb0e4f556b0248011dc161800abd9465e05b71d3244e"
+      },
+      {
+        "id": "matched-pairs.tsv",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/counter/pairs.tsv",
+        "kind": "matched_counter",
+        "sha256": "7b16919e958cbe9727d6d3de2d7fd12b4018e73c77b0eac540b733f84d212ff5"
+      },
+      {
+        "id": "matched-arms.tsv",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/counter/arms.tsv",
+        "kind": "matched_counter",
+        "sha256": "db9eeedba8a78cf0e43bffc3a7a1b72741167f8c617e4d23ed0f6279281f3b97"
+      },
+      {
+        "id": "matched-layouts.tsv",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/counter/layouts.tsv",
+        "kind": "matched_counter",
+        "sha256": "3580c5311aace358da1795d2611cfa9bd155b3b07fcc0890190d5534f372d577"
+      },
+      {
+        "id": "matched-raw-recheck.tsv",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/counter/raw-recheck.tsv",
+        "kind": "matched_counter",
+        "sha256": "afee5c060849448a661bb78581f93821e98a6b752cba02825c4449eda7241292"
+      },
+      {
+        "id": "jit",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/CACHE.md",
+        "kind": "order_review",
+        "sha256": "8074655a12de71fd521cc6a961ca1291b411e96c33960f70d1583ebe5775abd8"
+      },
+      {
+        "id": "anchors",
+        "path": "trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/evidence/original-hashes.json",
+        "kind": "sha256_map",
+        "sha256": "9d7f6de93102cafef9231f57b4f2d29b00814f34f0c6a0481f24898918226f8a"
+      },
+      {
+        "id": "portable-replay",
+        "path": "trajectories/campaigns/omics-depth-20261228/silver/five-v1.zip",
+        "kind": "portable_function_replay_bundle",
+        "sha256": "dde2cb9db6c10a91afb9625704c713e5976035c17e745723dca969002af4047f"
+      }
+    ]
+  }
+}

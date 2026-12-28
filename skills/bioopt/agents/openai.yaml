@@ -1,0 +1,4 @@
+interface:
+  display_name: "BioOpt · 从复现到验收"
+  short_description: "复现原版，用 Watcher、AU 和 FC 定位瓶颈，检索金银标准，迭代优化并独立复测"
+  default_prompt: "用 $bioopt 复现这个库，在预算内逐轮优化，每轮检查组合兼容性，再用独立输入复测结果、速度和资源代价。"

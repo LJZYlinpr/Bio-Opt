@@ -14,4 +14,28 @@ Search the bottleneck or mechanism, then open the case for its tested conditions
 
 ## Silver
 
-This tier is open for submissions.
+- **bioframe.count_overlaps** · [Bioframe 同链零宽点计数、筛选与原生覆盖](https://github.com/LJZYlinpr/Bio-Opt/blob/main/trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/README.md)
+  by `ljzylinpr`
+  - Bottlenecks — 只求交叠个数时，展开匹配对增加分组与中间结果成本。
+  - Mechanisms — 按链分层后，以排序端点的两次二分计数差代替枚举。保留零宽点语义与左表索引副作用。
+  - Evidence scope — 仅 Bioframe 0.8.0、pandas 2.2.3、NumPy 1.26.4，CPU 单核，默认返回。合成留出全进程中位加速 1.316×，独立合成调用链 1.265×，每组 6/6。小型 GENCODE 注释节选的新进程结果均未达标。
+- **scanpy.tl.rank_genes_groups** · [Wilcoxon 并列校正的双倍秩直方图](https://github.com/LJZYlinpr/Bio-Opt/blob/main/trajectories/silver/scanpy/ljzylinpr/doubled-rank-histogram/README.md)
+  by `ljzylinpr`
+  - Bottlenecks — rest 分支在各组重复校正相同秩块，即使复用结果，原生校正仍有排序开销。
+  - Mechanisms — 平均秩为整数或半整数。每列用双倍秩做 bincount，删除零桶后靠后对齐到原宽度，按上游浮点顺序计算。保留原函数代码和警告登记规则。
+  - Evidence scope — 限 Scanpy 1.10.2 及本次单线程 Wilcoxon 条件。相对原生的两组合成新进程为 3.322×、2.052×。另一批保持共享秩块的对照中，稠密和稀疏输入的额外收益为 1.099×、1.398×。
+- **skbio.diversity.beta_diversity** · [低计数稀疏整数表的 Bray–Curtis 距离及 PERMANOVA 消费](https://github.com/LJZYlinpr/Bio-Opt/blob/main/trajectories/silver/scikit-bio/ljzylinpr/threshold-overlap-bray-curtis/README.md)
+  by `ljzylinpr`
+  - Bottlenecks — 原生公开入口对每对样本逐列计算 Bray–Curtis。
+  - Mechanisms — 整数矩阵的每个高度 h 构造 X\>h 的 CSR。各层稀疏积之和为两行各列最小值之和。以行和及交集还原距离，复用原生校验、ID 和 DistanceMatrix。
+  - Evidence scope — 仅两组预先登记的高维稀疏合成整数矩阵相对 scikit-bio 0.7.0 原生实现。整程配对中位数 1.718×、1.653×，各胜 6/6。Paul15、PBMC 和小表均回退。
+- **scipy.spatial.cKDTree.query_ball_point** · [SciPy 重复二维查询的四半径计数和环带排名](https://github.com/LJZYlinpr/Bio-Opt/blob/main/trajectories/silver/scipy/ljzylinpr/repeated-radius-annuli/README.md)
+  by `ljzylinpr`
+  - Bottlenecks — 同一请求内多次对完全相同的坐标按四个半径查树。
+  - Mechanisms — 前缀估计是否有重复。对所有查询排序并精确比较相邻坐标，仅计算不同位置，再逆向还原。
+  - Evidence scope — 仅比较两组预设合成请求与 SciPy 原生批量调用。入口只有坐标、没有可复用的中心 ID 映射，前 4096 行能提示重复。整程中位数 1.398× 和 1.551×，各胜 5/6。与固定 np.unique 比较的 8 种情形均未证明稳定的新进程增益。PBMC 的二维嵌入全回退，整程仅 0.682×。
+- **squidpy.gr.nhood_enrichment** · [保留原生警告来源的有向 CSR 邻域计数](https://github.com/LJZYlinpr/Bio-Opt/blob/main/trajectories/silver/squidpy/ljzylinpr/directed-csr-counter/README.md)
+  by `ljzylinpr`
+  - Bottlenecks — 原生计数按类别建立和编译模板，并在置换中重复遍历。
+  - Mechanisms — 保留原生标准化和函数代码，仅在受限调用的私有环境使用有向 CSR 计数工厂。计数缓冲区大小按类别数平方确定。
+  - Evidence scope — 仅两组单核合成负载相对 Squidpy 1.6.5 原生。完整新进程配对中位数 1.334×、1.287×，各胜 6/6。

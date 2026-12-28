@@ -1,0 +1,7 @@
+group	x	sha	z_layout	count_layout	shares	events	rng_same
+R	A	ac4a615f7c6a0e95e2584f1d293881ad5951cdbb2487f6f6c69efc58856ffb61	['<f8', [22, 22], [176, 8], True, True, True, False, 'NoneType']	['<u4', [22, 22], [88, 4], False, True, True, False, '_MemInfo']	False	2	True
+R	C	ac4a615f7c6a0e95e2584f1d293881ad5951cdbb2487f6f6c69efc58856ffb61	['<f8', [22, 22], [176, 8], True, True, True, False, 'NoneType']	['<u4', [22, 22], [88, 4], True, True, True, False, 'NoneType']	False	2	True
+R	H	ac4a615f7c6a0e95e2584f1d293881ad5951cdbb2487f6f6c69efc58856ffb61	['<f8', [22, 22], [176, 8], True, True, True, False, 'NoneType']	['<u4', [22, 22], [88, 4], False, True, True, False, '_MemInfo']	False	2	True
+S	A	fd48965687b083b04d93be63e0bd6fe5950780685347891aaca54d7b3acd1caa	['<f8', [24, 24], [192, 8], True, True, True, False, 'NoneType']	['<u4', [24, 24], [96, 4], False, True, True, False, '_MemInfo']	False	0	True
+S	C	fd48965687b083b04d93be63e0bd6fe5950780685347891aaca54d7b3acd1caa	['<f8', [24, 24], [192, 8], True, True, True, False, 'NoneType']	['<u4', [24, 24], [96, 4], True, True, True, False, 'NoneType']	False	0	True
+S	H	fd48965687b083b04d93be63e0bd6fe5950780685347891aaca54d7b3acd1caa	['<f8', [24, 24], [192, 8], True, True, True, False, 'NoneType']	['<u4', [24, 24], [96, 4], False, True, True, False, '_MemInfo']	False	0	True

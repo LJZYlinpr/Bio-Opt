@@ -1,0 +1,19 @@
+{
+  "id": "N02",
+  "variant": "v3",
+  "sha256": "eb108a1ccb9fe432c02a074d47fb62b568056df339ede5183c51c7f83507b6d5",
+  "operator_sha256": "72ee36cdc9231791e92c98e44f46a25851a8431183d8d9e82417b5ff52dbe4ec",
+  "holdout_description": "47639 centers and 111587 observations, four radii, rank the four annular count vectors.",
+  "development": "artifact:bioopt-omics-depth-20261228/nd/dev/N02-v3-baseline-all",
+  "limitations": "synthetic caller only. Only repeated query centers under fixed Euclidean radii. Count workload uses return_length in both arms. Lists preserve sorted indices and independent mutation. First v3 1.350x and CPU-only repeat 1.315x, v3 vs v1 0.951x.",
+  "fallback": "Native tree batch with no schedule on small, nonfinite, unsupported or low sample duplicate inputs.",
+  "source": "Synthetic anonymous numeric inputs generated from independent caller seed",
+  "consumer": "scipy.stats.rankdata on the full annular counts",
+  "data_class": "synthetic_caller",
+  "selection_used": false,
+  "original_freeze": {
+    "artifact": "artifact:bioopt-omics-depth-20261228/nd/N02_caller.freeze.json",
+    "bytes": 1012,
+    "sha256": "421ec8ede2406f69eed0cdb9c4cbefb2ae1d7cbdc47506b4b4382fff5ac30279"
+  }
+}

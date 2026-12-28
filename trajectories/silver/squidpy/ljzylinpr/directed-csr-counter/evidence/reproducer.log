@@ -1,0 +1,6 @@
+package:dask/dataframe/__init__.py:31: FutureWarning: The legacy Dask DataFrame implementation is deprecated and will be removed in a future version. Set the configuration option `dataframe.query-planning` to `True` or None to enable the new Dask Dataframe implementation and silence this warning.
+  warnings.warn(
+{"policy": "always", "impl": "upstream", "status": "ok", "seen": [["_nhood.py", 202, "invalid value encountered in divide"]], "uns": []}
+{"policy": "always", "impl": "old_call", "status": "ok", "seen": [["repaired.py", 105, "invalid value encountered in divide"]], "uns": []}
+{"policy": "raise", "impl": "upstream", "status": "raised invalid value encountered in divide", "seen": [], "uns": []}
+{"policy": "raise", "impl": "old_call", "status": "ok", "seen": [["repaired.py", 105, "invalid value encountered in divide"]], "uns": []}

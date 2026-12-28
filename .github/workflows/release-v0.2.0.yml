@@ -1,0 +1,181 @@
+name: Bio-Opt v0.2.0 one-time release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: bioopt-release-v0.2.0
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'LJZYlinpr/Bio-Opt' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release Bio-Opt v0.2.0 [BIOOPT-RELEASE-v0.2.0]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify repository, exact version commit, and current main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SUBJECT: Release Bio-Opt v0.2.0 [BIOOPT-RELEASE-v0.2.0]
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'LJZYlinpr/Bio-Opt'
+          test "$GITHUB_REF" = 'refs/heads/main'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git show -s --format=%s "$GITHUB_SHA")" = "$RELEASE_SUBJECT"
+          python3 - <<'PY'
+          import json, os, urllib.request
+          api = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+          repo = os.environ["GITHUB_REPOSITORY"]
+          req = urllib.request.Request(
+              f"{api}/repos/{repo}/commits/main",
+              headers={"Accept": "application/vnd.github+json",
+                       "Authorization": "Bearer " + os.environ["GH_TOKEN"]},
+          )
+          with urllib.request.urlopen(req, timeout=20) as response:
+              sha = json.load(response)["sha"]
+          if sha != os.environ["GITHUB_SHA"]:
+              raise SystemExit("main moved; refusing a stale release")
+          PY
+
+      - name: Run the repository's strict checks and package freshness diff
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/trajectory_archive.py
+          python3 tools/package_skill.py
+          git diff --exit-code -- 'skills/*.skill' src/bioopt/knowledge.json
+
+      - name: Prepare skill assets, SHA256 manifest, and versioned notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          assets=(
+            skills/bioopt.skill skills/ao.skill skills/au.skill skills/fc.skill
+            skills/bioopt-auto-optimization.skill skills/bioopt-source-audit.skill
+          )
+          for path in "${assets[@]}" src/bioopt/knowledge.json RELEASE_NOTES.md; do
+            git ls-files --error-unmatch "$path" >/dev/null
+            test -s "$path"
+          done
+          test "$(git ls-tree "$GITHUB_SHA" -- src/bioopt/optimizer | awk '{print $1}')" = 120000
+          test -L src/bioopt/optimizer
+          out="$RUNNER_TEMP/bioopt-v0.2.0"
+          mkdir -p "$out"
+          cp "${assets[@]}" "$out/"
+          (cd "$out" && sha256sum *.skill > SHA256SUMS-v0.2.0.txt)
+          python3 - "$out/RELEASE_NOTES-v0.2.0.md" <<'PY'
+          import pathlib, posixpath, re, sys
+          from urllib.parse import quote, unquote, urlsplit
+          source = pathlib.Path("RELEASE_NOTES.md").read_text(encoding="utf-8")
+          base = "https://github.com/LJZYlinpr/Bio-Opt/blob/v0.2.0/"
+          pattern = re.compile(r'\]\((?P<dest><[^>]+>|[^)\s]+)(?P<tail>[^)]*)\)')
+
+          def rewrite(match):
+              value = match.group("dest")
+              angled = value.startswith("<") and value.endswith(">")
+              raw = value[1:-1] if angled else value
+              parsed = urlsplit(raw)
+              if parsed.scheme or raw.startswith("//") or raw.startswith("#"):
+                  return match.group(0)
+              path = posixpath.normpath(unquote(parsed.path).lstrip("/"))
+              if path in ("", ".") or path == ".." or path.startswith("../"):
+                  raise SystemExit(f"unsafe relative release-note link: {raw}")
+              url = base + quote(path, safe="/@:+")
+              if parsed.query:
+                  url += "?" + parsed.query
+              if parsed.fragment:
+                  url += "#" + parsed.fragment
+              dest = "<" + url + ">" if angled else url
+              return "](" + dest + match.group("tail") + ")"
+
+          pathlib.Path(sys.argv[1]).write_text(pattern.sub(rewrite, source), encoding="utf-8")
+          PY
+
+      # Only HTTP 404 means absent. The tag create-ref itself also fails if a race creates it.
+      # A failure after tag creation stops for manual review; reruns never replace the tag.
+      - name: Refuse an existing tag or release and create the exact tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, urllib.error, urllib.request
+          api = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+          repo, sha, tag = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"], "v0.2.0"
+          base = f"{api}/repos/{repo}"
+          headers = {"Accept": "application/vnd.github+json",
+                     "Authorization": "Bearer " + os.environ["GH_TOKEN"]}
+
+          def request(path, method="GET", payload=None):
+              data = None if payload is None else json.dumps(payload).encode()
+              req = urllib.request.Request(base + path, data=data, headers=headers, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as response:
+                      return response.status, response.read()
+              except urllib.error.HTTPError as error:
+                  return error.code, error.read()
+
+          for path in (f"/releases/tags/{tag}", f"/git/ref/tags/{tag}"):
+              status, _ = request(path)
+              if status == 200:
+                  raise SystemExit("v0.2.0 tag or release already exists; refusing overwrite")
+              if status != 404:
+                  raise SystemExit(f"cannot verify absence (HTTP {status}); stopping")
+          status, body = request("/commits/main")
+          if status != 200 or json.loads(body).get("sha") != sha:
+              raise SystemExit("main no longer points at this release commit; stopping")
+          status, body = request("/git/refs", "POST", {"ref": f"refs/tags/{tag}", "sha": sha})
+          if status != 201 or json.loads(body).get("object", {}).get("sha") != sha:
+              raise SystemExit("exact tag creation failed; stopping")
+          status, body = request("/commits/main")
+          if status != 200 or json.loads(body).get("sha") != sha:
+              raise SystemExit("main moved during tag creation; release will not be created")
+          PY
+
+      - name: Publish and verify the v0.2.0 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v0.2.0
+          out="$RUNNER_TEMP/bioopt-v0.2.0"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')" = "$GITHUB_SHA"
+          gh release create "$tag" \
+            "$out/bioopt.skill" "$out/ao.skill" "$out/au.skill" "$out/fc.skill" \
+            "$out/bioopt-auto-optimization.skill" "$out/bioopt-source-audit.skill" \
+            "$out/SHA256SUMS-v0.2.0.txt" \
+            --target "$GITHUB_SHA" --verify-tag --title "$tag" \
+            --notes-file "$out/RELEASE_NOTES-v0.2.0.md"
+          python3 - <<'PY'
+          import json, os, urllib.request
+          api = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+          repo = os.environ["GITHUB_REPOSITORY"]
+          headers = {"Accept": "application/vnd.github+json",
+                     "Authorization": "Bearer " + os.environ["GH_TOKEN"]}
+          for path, kind in (("git/ref/tags/v0.2.0", "tag"),
+                             ("releases/tags/v0.2.0", "release")):
+              req = urllib.request.Request(f"{api}/repos/{repo}/{path}", headers=headers)
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  value = json.load(response)
+              if kind == "tag" and value.get("object", {}).get("sha") != os.environ["GITHUB_SHA"]:
+                  raise SystemExit("release tag does not target the exact pushed commit")
+              if kind == "release":
+                  expected = {"bioopt.skill", "ao.skill", "au.skill", "fc.skill",
+                              "bioopt-auto-optimization.skill", "bioopt-source-audit.skill",
+                              "SHA256SUMS-v0.2.0.txt"}
+                  actual = {asset["name"] for asset in value.get("assets", [])}
+                  if value.get("draft") or value.get("tag_name") != "v0.2.0" or not expected.issubset(actual):
+                      raise SystemExit("published release verification failed")
+          PY

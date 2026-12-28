@@ -1,0 +1,396 @@
+{
+  "schema_version": "1.2",
+  "trajectory_id": "bioframe/ljzylinpr/strand-point-count-coverage",
+  "category": "silver",
+  "title": "Bioframe 同链零宽点计数、筛选与原生覆盖",
+  "algorithm": "bioframe.count_overlaps",
+  "submitter": "ljzylinpr",
+  "contributors": [
+    "ljzylinpr（归档主体）",
+    "BioOpt 执行代理 iw（实现与开发复查）、gs（独立边界）、engine（独立复测）、archive（归档核验）"
+  ],
+  "case_id": "omics-depth-20261228-I01-R1",
+  "origin": "agent_autonomous",
+  "bottlenecks": [
+    "只求交叠个数时，展开匹配对增加分组与中间结果成本。"
+  ],
+  "optimization_mechanisms": [
+    "按链分层后，以排序端点的两次二分计数差代替枚举。保留零宽点语义与左表索引副作用。"
+  ],
+  "baseline_revision": "bioframe 0.8.0 ops.py SHA-256 c7a5086e8e1a70c59b4ee2e9407a362ac696b3713344755b76ffd06501a6a9da | cbf192221c9c8c763fb20976e64b52213f12595060c5e281de6f41f76bd4f420 baseline",
+  "candidate_revision": "cbf192221c9c8c763fb20976e64b52213f12595060c5e281de6f41f76bd4f420 fixed | caller b2b389742feb22a37b0d42b9ab948547dc692c9a7a61355584070da19f6cc8a1",
+  "agent": {
+    "model": "GPT-6.3 Astra",
+    "effort": "medium",
+    "harness": "Codex",
+    "config_revision": "归档与独立复测依据 I01.freeze.json 与 I01_caller.freeze.json。执行模型按用户指定登记。",
+    "budget": "开发 4 对，两个独立场景各单核 6 对新进程、8 对热态、8 组换核、1 对监控，另有 451 例和 24 对公开节选。",
+    "human_intervention": "用户指定目标与执行配置。独立 Silver 技术评审由 Codex GPT-6 Luna xhigh 于 2026-12-28 完成；该评审不是人工专家审核或用户发布授权。"
+  },
+  "decision": "accepted",
+  "review": {
+    "status": "approved",
+    "record": {
+      "reviewer": "Codex GPT-6 Luna xhigh independent evaluator",
+      "date": "2026-12-28",
+      "method": "Independent recalculation of frozen paired raw rows against the preregistered new-process, warm and core-swap gates; fresh-seed caller strict-equality check; verification of source, operator, caller and freeze hashes.",
+      "scope": "Bioframe 0.8.0, pandas 2.2.3, NumPy 1.26.4; single CPU; plain frames and complete int64/Int64, canonical ASCII labels, ordinary coordinates under 2^31, default return; strand-aware point counts and filtering followed by native coverage on the two tested high-volume synthetic shapes.",
+      "report": "trajectories/campaigns/omics-depth-20261228/silver/review/I01.md",
+      "independent_of_candidate_generation": true
+    }
+  },
+  "claim_scope": "仅 Bioframe 0.8.0、pandas 2.2.3、NumPy 1.26.4，CPU 单核，默认返回。合成留出全进程中位加速 1.316×，独立合成调用链 1.265×，每组 6/6。小型 GENCODE 注释节选的新进程结果均未达标。",
+  "steps": [
+    {
+      "id": "limit-first",
+      "hypothesis": "原始计数只比较值时会遗漏列布局差异。",
+      "change": "在 return_input=False 的最小案例上比较数组所有权与重置后的索引。",
+      "invariants": [
+        "半开端点与零宽点语义、按链分层、整数计数与原有行序均须保持。",
+        "左表按原生约定就地重置索引，右表不变，保留列标签、类型、视图及写入行为。",
+        "调用者固定 count≥2，继续使用原生 coverage，不使用 I02。"
+      ],
+      "result": "初版 I01.v1 把视图改成自有数组，亦无相同源码摘要的完整开发 AO。撤回非默认返回的快速路径。",
+      "decision": "rejected",
+      "evidence_ids": [
+        "counterexample",
+        "patch-note"
+      ]
+    },
+    {
+      "id": "r1",
+      "hypothesis": "默认模式按组排序两端点，避免逐对展开，保留索引副作用。",
+      "change": "R1 对不支持的模式直接调用原版。按染色体与链分组，零宽点扩一，再分别二分统计起点与终点。",
+      "invariants": [
+        "半开端点与零宽点语义、按链分层、整数计数与原有行序均须保持。",
+        "左表按原生约定就地重置索引，右表不变，保留列标签、类型、视图及写入行为。",
+        "调用者固定 count≥2，继续使用原生 coverage，不使用 I02。"
+      ],
+      "result": "开发 AO 4/4 输出相等，原判 review。首扫 18 项待查，另册同摘要复查 18 项。独立 451 例有 200 例快路径和 251 例回退，均无已测差异。",
+      "decision": "retained",
+      "evidence_ids": [
+        "operator",
+        "fixed",
+        "au",
+        "au-note",
+        "ao",
+        "receipt",
+        "matrix"
+      ]
+    },
+    {
+      "id": "confirm",
+      "hypothesis": "大输入加速能否在下游覆盖及小型公开注释中保持。",
+      "change": "独立复核单算子与包含筛选和原生覆盖的调用者，新进程及热态分开，另做换核。",
+      "invariants": [
+        "半开端点与零宽点语义、按链分层、整数计数与原有行序均须保持。",
+        "左表按原生约定就地重置索引，右表不变，保留列标签、类型、视图及写入行为。",
+        "调用者固定 count≥2，继续使用原生 coverage，不使用 I02。"
+      ],
+      "result": "仅 Bioframe 0.8.0、pandas 2.2.3、NumPy 1.26.4，CPU 单核，默认返回。合成留出全进程中位加速 1.316×，独立合成调用链 1.265×，每组 6/6。小型 GENCODE 注释节选的新进程结果均未达标。",
+      "decision": "accepted_within_scope",
+      "evidence_ids": [
+        "caller",
+        "chain",
+        "independent",
+        "pairs",
+        "public",
+        "gen-summary",
+        "gen-pairs"
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "holdout",
+      "scope": "独立新进程从导入、构造、执行与校验到完整输出，原版时间除以候选时间。",
+      "workload": "138013 × 227009，7 个主染色体组和查询侧 absent 哨兵，分链含零宽点。",
+      "comparison_type": "paired",
+      "conditions": {
+        "cpu": "373",
+        "orders": "3 AB + 3 BA",
+        "warm": 8,
+        "stability": "8 ABBA/BAAB",
+        "monitor": "1 AB"
+      },
+      "verification": {
+        "exact": "6/6",
+        "strict_distinct": 26,
+        "strict_old_refs": 92,
+        "check": "BOPT-ARR-2、逐字节比较、输入与历史输出复验。"
+      },
+      "timing": {
+        "ratios": {
+          "median": 1.3161559749117042,
+          "minimum": 1.1637217323539346,
+          "maximum": 1.6290408583393967,
+          "ab": 1.3785541010320375,
+          "ba": 1.1901376347078592,
+          "warm_median": 2.980466500169142,
+          "stability_median": 1.3262329400707185,
+          "abba_median": 1.3464718405468161,
+          "baab_median": 1.2837796974174394
+        },
+        "wins": "6/6",
+        "peak_rss_kib": [
+          330632,
+          232080
+        ]
+      },
+      "limitations": [
+        "不适用于需要匹配身份或相交长度的任务。",
+        "仅限已测普通 DataFrame 和标签、无缺失的 int64 或 Int64、端点绝对值小于 2^31。额外元数据、NUL、非默认返回等走原版。",
+        "换核、预热和监控单独记账。GPU 未观测，I/O 和网络未完整覆盖，不推断改善。"
+      ],
+      "evidence_ids": [
+        "independent",
+        "pairs",
+        "operator"
+      ]
+    },
+    {
+      "id": "caller",
+      "scope": "独立新进程从导入、构造、执行与校验到完整输出，原版时间除以候选时间。",
+      "workload": "91033 × 161103，5 个主染色体组和查询侧 absent 哨兵，按链计数后保留至少两次命中，再对 76009 行参考表调用原生覆盖。",
+      "comparison_type": "paired",
+      "conditions": {
+        "cpu": "376",
+        "orders": "3 AB + 3 BA",
+        "warm": 8,
+        "stability": "8 ABBA/BAAB",
+        "monitor": "1 AB"
+      },
+      "verification": {
+        "exact": "6/6",
+        "strict_distinct": 24,
+        "strict_old_refs": 84,
+        "check": "BOPT-ARR-2、逐字节比较、输入与历史输出复验。"
+      },
+      "timing": {
+        "ratios": {
+          "median": 1.2649465194224871,
+          "minimum": 1.1702171493295042,
+          "maximum": 1.5445224607562171,
+          "ab": 1.3363699572814,
+          "ba": 1.1750932130620897,
+          "warm_median": 2.027860761843877,
+          "stability_median": 1.2763045167360663,
+          "abba_median": 1.294145178315302,
+          "baab_median": 1.2556701766099507
+        },
+        "wins": "6/6",
+        "peak_rss_kib": [
+          293964,
+          266172
+        ]
+      },
+      "limitations": [
+        "不适用于需要匹配身份或相交长度的任务。",
+        "仅限已测普通 DataFrame 和标签、无缺失的 int64 或 Int64、端点绝对值小于 2^31。额外元数据、NUL、非默认返回等走原版。",
+        "换核、预热和监控单独记账。GPU 未观测，I/O 和网络未完整覆盖，不推断改善。"
+      ],
+      "evidence_ids": [
+        "independent",
+        "pairs",
+        "operator",
+        "caller"
+      ]
+    },
+    {
+      "id": "gencode",
+      "scope": "同一公开节选技术重复，最小四列计时，含额外五列的原始九列表仅回退验真。",
+      "workload": "PyRanges 0.1.4 随附 GENCODE v29 GRCh38 chr1，470 个转录本与 2470 个外显子。",
+      "comparison_type": "paired",
+      "conditions": {
+        "repeats": 6,
+        "source": "iw/repair/public"
+      },
+      "verification": {
+        "exact": "24/24",
+        "count_sum": 25672,
+        "passing": 439,
+        "covered_sum": 1226241
+      },
+      "timing": [
+        {
+          "mode": "warm",
+          "scope": "single",
+          "A_ms": "7.6781369999999995",
+          "B_ms": "2.171642",
+          "ratio": "3.570731287261273",
+          "wins": "6",
+          "AB": "3.3976317895368613",
+          "BA": "3.5960124595352037",
+          "slowest": "3.3220745363075266",
+          "fastest": "3.7250622849083745",
+          "met": "True"
+        },
+        {
+          "mode": "warm",
+          "scope": "caller",
+          "A_ms": "15.1896495",
+          "B_ms": "9.837259000000001",
+          "ratio": "1.5444632880185978",
+          "wins": "6",
+          "AB": "1.5588066071147328",
+          "BA": "1.5116480412618212",
+          "slowest": "1.4943871444307653",
+          "fastest": "1.5691797492716855",
+          "met": "True"
+        },
+        {
+          "mode": "fresh",
+          "scope": "single",
+          "A_ms": "1739.2478525000001",
+          "B_ms": "1590.8563660000002",
+          "ratio": "1.0691966304767455",
+          "wins": "4",
+          "AB": "1.073988252582751",
+          "BA": "1.06440500837074",
+          "slowest": "0.8371199853330623",
+          "fastest": "1.3918070548442327",
+          "met": "False"
+        },
+        {
+          "mode": "fresh",
+          "scope": "caller",
+          "A_ms": "1460.0938015",
+          "B_ms": "1472.112796",
+          "ratio": "0.9648943781162496",
+          "wins": "2",
+          "AB": "0.9984976710032514",
+          "BA": "0.8625749658742492",
+          "slowest": "0.7942525954894172",
+          "fastest": "1.2484224216019129",
+          "met": "False"
+        }
+      ],
+      "limitations": [
+        "未过新进程门槛，不能声称真实小样本稳定加速。"
+      ],
+      "evidence_ids": [
+        "public",
+        "gen-summary",
+        "gen-pairs"
+      ]
+    }
+  ],
+  "artifacts": {
+    "task_manifest": "artifact:bioopt-omics-depth-20261228/iw/repair/I01/dev/first/task.json",
+    "candidate_manifest": "artifact:bioopt-omics-depth-20261228/iw/repair/I01/dev/first/candidate.json",
+    "patch": null,
+    "receipts": [
+      "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/receipt-projection.json"
+    ],
+    "other_evidence": [
+      {
+        "id": "operator",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/I01.py",
+        "kind": "source",
+        "sha256": "cbf192221c9c8c763fb20976e64b52213f12595060c5e281de6f41f76bd4f420"
+      },
+      {
+        "id": "caller",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/I01_caller.py",
+        "kind": "source",
+        "sha256": "b2b389742feb22a37b0d42b9ab948547dc692c9a7a61355584070da19f6cc8a1"
+      },
+      {
+        "id": "fixed",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/I01.freeze.json",
+        "kind": "revision_evidence",
+        "sha256": "4d7b327159d761842e2b4c5c0b3a847e9b7adfae726c4f65f9c2ec4645331e9c"
+      },
+      {
+        "id": "chain",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/I01_caller.freeze.json",
+        "kind": "revision_evidence",
+        "sha256": "5400deec88803e4c8509c71d3e728438caf7ee6195c915f0b7fa3d4f1926ed8b"
+      },
+      {
+        "id": "patch-note",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/I01.repair.json",
+        "kind": "revision_evidence",
+        "sha256": "4efa8b481936f7b4f2839aba3bfc0a21698df805f1c16966e602ed8f1411a550"
+      },
+      {
+        "id": "counterexample",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/reproducer.log",
+        "kind": "revision_evidence",
+        "sha256": "17bf7a40b94b28075de2fa93035d05b694b740597cc0547ac5860a7f99c2e27a"
+      },
+      {
+        "id": "au-note",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/AU.md",
+        "kind": "revision_evidence",
+        "sha256": "4c15da6f69aa7902e8d9d8536b91642377092ffcda8759058bd47ae05d109057"
+      },
+      {
+        "id": "independent",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/independent.tsv",
+        "kind": "tsv",
+        "sha256": "366f59982c5a367fb1007dd709cf4724644f73b2dc1e045593d8fcb4381abf7d"
+      },
+      {
+        "id": "pairs",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/pairs.tsv",
+        "kind": "tsv",
+        "sha256": "4af26c443e655d3113dac38d34dc4da8c4f079d66de7d5e5315bd8f2b0f0436f"
+      },
+      {
+        "id": "ao",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/ao.tsv",
+        "kind": "tsv",
+        "sha256": "563dec41295e46e4de67e6ead0fee1f149d116f6dee5fbc76c35b6c797dfbfdd"
+      },
+      {
+        "id": "au",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/audit.tsv",
+        "kind": "tsv",
+        "sha256": "051b3ab9f6f71c4d7ed8c4310fa68e113cc325feba13136cf6c0ea694f96f6ff"
+      },
+      {
+        "id": "matrix",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/matrix.jsonl",
+        "kind": "differential_cases",
+        "sha256": "9d7e47435672d91e79e818af1604eda96bdf033e425bca458a1aa4beca86387a"
+      },
+      {
+        "id": "public",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/public.md",
+        "kind": "application_report",
+        "sha256": "c392fcb6ba3b1a115f8b3876b331b6c3314c3cc8881db6ca0371f66a0dfc8d5c"
+      },
+      {
+        "id": "gen-summary",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/public-summary.tsv",
+        "kind": "tsv",
+        "sha256": "564ba88d0aab1a3337af23bc9dadd212c2074e02a626bc1c016637e0eebefdfe"
+      },
+      {
+        "id": "gen-pairs",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/public-pairs.tsv",
+        "kind": "tsv",
+        "sha256": "323ae5741e90b0a09caca87f42c9c9b4149155ec5ab2104a5019c07003113570"
+      },
+      {
+        "id": "receipt",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/receipt-projection.json",
+        "kind": "redacted_ao_receipt",
+        "sha256": "9347e18115c316a7ba8b8e5a9d8ec29bc5232648d77c2f979036157f0d1f9f6c"
+      },
+      {
+        "id": "anchors",
+        "path": "trajectories/silver/bioframe/ljzylinpr/strand-point-count-coverage/evidence/original-hashes.json",
+        "kind": "sha256_map",
+        "sha256": "b724e1ded139f204b6680d97db38bc0ed02dec003735a000d533e5f9bcf29863"
+      },
+      {
+        "id": "portable-replay",
+        "path": "trajectories/campaigns/omics-depth-20261228/silver/five-v1.zip",
+        "kind": "portable_function_replay_bundle",
+        "sha256": "dde2cb9db6c10a91afb9625704c713e5976035c17e745723dca969002af4047f"
+      }
+    ]
+  }
+}

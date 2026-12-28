@@ -1,0 +1,5 @@
+frozen I01 a1e17d7197d0916e85888dd3f2ab6b014e75eadadf0528dfb74218c68fa21ecf
+baseline return_input False value [1] dtype Int64 owns False writeable True index after RangeIndex(start=0, stop=1, step=1)
+v1 return_input False value [1] dtype Int64 owns True writeable True index after RangeIndex(start=0, stop=1, step=1)
+baseline return_input True value [1] dtype Int64 owns False writeable True index after RangeIndex(start=0, stop=1, step=1)
+v1 return_input True value [1] dtype Int64 owns False writeable True index after RangeIndex(start=0, stop=1, step=1)

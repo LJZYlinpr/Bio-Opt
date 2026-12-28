@@ -10,7 +10,7 @@ A trajectory records the decisions that led from an existing implementation to a
 | [Silver](silver/) | An Agent led candidate selection and implementation within a documented budget. An evaluator independent of candidate generation checked the original and candidate against the frozen scientific and performance criteria. Record the Agent configuration and human interventions. |
 | [Failure](failure/) | An experiment was rejected or remains inconclusive. Keep its evidence and applicability as a separate record or as a failed step in a later successful trajectory. |
 
-Find reusable cases in the [published catalog](../skills/bioopt-auto-optimization/references/trajectory-catalog.md). Historical Agent cases can serve as reference material while their eligibility for Silver is evaluated. [Agent case notes](../skills/bioopt-auto-optimization/references/agent-trajectories/README.md)
+Find reusable cases in the [published catalog](../skills/bioopt-auto-optimization/references/trajectory-catalog.md). Keep pending records separate; only a completed independent review can add a Silver case to the published catalog.
 
 ## File one record per trajectory
 

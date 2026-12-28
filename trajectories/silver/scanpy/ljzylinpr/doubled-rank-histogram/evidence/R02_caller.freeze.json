@@ -1,0 +1,16 @@
+{
+  "id": "R02",
+  "variant": "fixed",
+  "development": "artifact:bioopt-omics-depth-20261228/rp/repair/R02/dev/initial",
+  "dependencies": {},
+  "time": "2026-12-28 12:01:19 +0800",
+  "limitations": "CPython 3.10.16 and Scanpy 1.10.2, one thread, no external concurrent module/filter or registry changes. Raw traceback wrapper frames and user-modified warning internals outside scope. No reuse of v2 timings or prior real-data claims.",
+  "fallback": "Public Scanpy for custom warning sinks or showwarning, NumPy errcall, worker threads, unsupported method/reference/options or version. Individual nonfinite or oversized rank blocks delegate to native tie correction.",
+  "sha256": "facc4e9e8765d19eb7771806d2aadfd393e188b8ab0f387b85bb2bc87b85ccc4",
+  "operator_sha256": "d4a6db9872a271ee8b0cf78126ebaac6f9ded435bc95ab43a6d381204b2f97eb",
+  "holdout_description": "New dense 3539 x 1421, 7 categories, overdispersed counts, two tied constant columns. Per-group public scanpy.get.rank_genes_groups_df tables consume complete ranking with scores, adjusted p-values, fractions and fold changes.",
+  "data_class": "synthetic_caller",
+  "source": "Seeded, new dense negative-binomial observations and groups.",
+  "consumer": "Scanpy get.rank_genes_groups_df for all groups with names, scores, fold changes, p values and fractions. Marker reporting depends on the ranked output.",
+  "selection_used": false
+}

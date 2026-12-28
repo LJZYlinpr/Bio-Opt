@@ -1,0 +1,2 @@
+id	sha256	units	initial_pending	initial_return	reviewed	pending	original	supplement	inventory	pin_in_inventory	review_time	initial_ao
+I01	cbf192221c9c8c763fb20976e64b52213f12595060c5e281de6f41f76bd4f420	18	18	1	18	0	iw/repair/I01/dev/first/au-check.log	iw/repair/I01/au-complete/check.json	iw/repair/I01/au-complete/inventory.json	True	2026-12-28T10:56:56.609563+08:00	review

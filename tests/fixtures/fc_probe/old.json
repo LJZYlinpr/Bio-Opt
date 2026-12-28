@@ -1,0 +1,168 @@
+{
+  "manifest": {
+    "hashes": {
+      "toy.py": "8c7143579be05ce2e8f917290cf9f71e6f5dadf6f72e55f805c61a033508a712"
+    },
+    "runner": "73a3e7fb23ef52d36062937af2043c740566ed33b23b160761b197ce96483510",
+    "packages": [
+      "."
+    ],
+    "functions": {
+      "toy.py:1:0:original": {
+        "file": "toy.py",
+        "name": "original",
+        "start": 1,
+        "end": 2,
+        "kind": "def",
+        "callers": [
+          [
+            "toy.py:7:0:wrapper",
+            9
+          ]
+        ],
+        "hints": [],
+        "mentions": []
+      },
+      "toy.py:4:0:alternate": {
+        "file": "toy.py",
+        "name": "alternate",
+        "start": 4,
+        "end": 5,
+        "kind": "def",
+        "callers": [
+          [
+            "toy.py:7:0:wrapper",
+            10
+          ]
+        ],
+        "hints": [],
+        "mentions": []
+      },
+      "toy.py:7:0:wrapper": {
+        "file": "toy.py",
+        "name": "wrapper",
+        "start": 7,
+        "end": 10,
+        "kind": "def",
+        "callers": [],
+        "hints": [],
+        "mentions": []
+      },
+      "toy.py:12:0:consumer": {
+        "file": "toy.py",
+        "name": "consumer",
+        "start": 12,
+        "end": 13,
+        "kind": "def",
+        "callers": [],
+        "hints": [],
+        "mentions": []
+      },
+      "toy.py:15:0:unused": {
+        "file": "toy.py",
+        "name": "unused",
+        "start": 15,
+        "end": 16,
+        "kind": "def",
+        "callers": [],
+        "hints": [],
+        "mentions": []
+      }
+    },
+    "seeds": [
+      37,
+      71
+    ],
+    "pairs": 2
+  },
+  "case": {
+    "case": "special",
+    "label": "special",
+    "features": [
+      "toy"
+    ],
+    "candidate": "",
+    "samples": [
+      {
+        "variant": "baseline",
+        "seed": 37,
+        "phase": "trace",
+        "seconds": 1.3030017726123333e-05,
+        "sha256": "f7d1a7c5ba3420658643b98ac7860b61a9887c1dbe29ae815188785136b3b27c",
+        "profiled": true
+      },
+      {
+        "variant": "baseline",
+        "seed": 37,
+        "phase": "repeat",
+        "seconds": 7.399939931929111e-07,
+        "sha256": "f7d1a7c5ba3420658643b98ac7860b61a9887c1dbe29ae815188785136b3b27c",
+        "profiled": false
+      },
+      {
+        "variant": "baseline",
+        "seed": 71,
+        "phase": "trace",
+        "seconds": 6.470014341175556e-06,
+        "sha256": "27b544504c9f10e637620957518cdcc76d7d53a21cc21ce01783b4a944875a47",
+        "profiled": true
+      },
+      {
+        "variant": "baseline",
+        "seed": 71,
+        "phase": "repeat",
+        "seconds": 6.00004568696022e-07,
+        "sha256": "27b544504c9f10e637620957518cdcc76d7d53a21cc21ce01783b4a944875a47",
+        "profiled": false
+      }
+    ],
+    "observed": [
+      "toy.py:12:0:consumer",
+      "toy.py:1:0:original"
+    ],
+    "modes": {},
+    "pairs": [],
+    "status": "baseline_only"
+  },
+  "registry": {
+    "special": {
+      "label": "special",
+      "features": [
+        "toy"
+      ]
+    }
+  },
+  "counts": {
+    "indexed": 5,
+    "observed": 2,
+    "verified": 2,
+    "in_paired_case": 0,
+    "cases": 1,
+    "pending": 0,
+    "statuses": {
+      "baseline_only": 1
+    },
+    "categories": {
+      "public_name": {
+        "indexed": 5,
+        "observed": 2,
+        "verified": 2,
+        "in_paired_case": 0
+      }
+    },
+    "never_observed": 3,
+    "observed_without_pass": 0,
+    "baseline_only": 1,
+    "candidate_attempted": 0,
+    "candidate_mismatch": 0,
+    "candidate_error": 0,
+    "baseline_error": 0,
+    "unstable": 0,
+    "blocked": 0,
+    "untraced": 0,
+    "paired_exact": 0,
+    "exact_pairs": 0,
+    "screen_gain": 0,
+    "no_clear_gain": 0
+  }
+}

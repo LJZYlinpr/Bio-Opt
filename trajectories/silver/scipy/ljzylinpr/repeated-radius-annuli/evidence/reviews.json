@@ -1,0 +1,38 @@
+{
+  "N02.py:1:0:<module>": {
+    "logic": "仅导入依赖和常量，不读取数据或执行实验。",
+    "flow": "N02.py:1:0:<module>，多半径查询。返回全部计数，明细模式逐行保留独立列表。 关联入口 cKDTree.query_ball_point。prepare → run → validate，见 dev/N02-v3-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "keep",
+    "reason": "半径闭边界、零距离、自环、明细列表次序与可变性。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "N02.py:7:0:prepare": {
+    "logic": "按开发种子生成原始输入，不构造索引或答案。",
+    "flow": "N02.py:7:0:prepare，多半径查询。返回全部计数，明细模式逐行保留独立列表。 关联入口 cKDTree.query_ball_point。prepare → run → validate，见 dev/N02-v3-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "keep",
+    "reason": "半径闭边界、零距离、自环、明细列表次序与可变性。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "N02.py:23:0:repeated": {
+    "logic": "只从前 4096 个查询估计碰撞率，用于性能分派；最终合并另作全行比较。",
+    "flow": "N02.py:23:0:repeated，多半径查询。返回全部计数，明细模式逐行保留独立列表。 关联入口 cKDTree.query_ball_point。prepare → run → validate，见 dev/N02-v3-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "covered",
+    "reason": "半径闭边界、零距离、自环、明细列表次序与可变性。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "N02.py:29:0:balls": {
+    "logic": "每半径使用一次原生批量入口，计数和明细分开，明细重复行逐一复制。",
+    "flow": "N02.py:29:0:balls，多半径查询。返回全部计数，明细模式逐行保留独立列表。 关联入口 cKDTree.query_ball_point。prepare → run → validate，见 dev/N02-v3-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "covered",
+    "reason": "半径闭边界、零距离、自环、明细列表次序与可变性。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "N02.py:71:0:run": {
+    "logic": "计时包含候选分派、原始版本所需构造、输出和追踪。",
+    "flow": "N02.py:71:0:run，多半径查询。返回全部计数，明细模式逐行保留独立列表。 关联入口 cKDTree.query_ball_point。prepare → run → validate，见 dev/N02-v3-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "keep",
+    "reason": "半径闭边界、零距离、自环、明细列表次序与可变性。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  },
+  "N02.py:78:0:validate": {
+    "logic": "验证全部结构和选定真值，完整值比较由独立编码器负责。",
+    "flow": "N02.py:78:0:validate，多半径查询。返回全部计数，明细模式逐行保留独立列表。 关联入口 cKDTree.query_ball_point。prepare → run → validate，见 dev/N02-v3-baseline-all/coverage.json 和对应阶段日志。",
+    "decision": "keep",
+    "reason": "半径闭边界、零距离、自环、明细列表次序与可变性。 本轮限于覆盖的输入分支，不声称所有代码路径执行。"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "indexed_files": 1,
+  "file_status": {
+    "indexed": 1
+  },
+  "functions": 16,
+  "linked_calls": 13,
+  "units": 17,
+  "filled": 17,
+  "pending": 0,
+  "next": [],
+  "manual_or_error": [],
+  "notebook_directives": {},
+  "decisions": {
+    "keep": 15,
+    "candidate": 2
+  },
+  "candidates": [
+    "nhood_R2.py:22:0:_directed_counts",
+    "nhood_R2.py:91:0:nhood_enrichment"
+  ]
+}

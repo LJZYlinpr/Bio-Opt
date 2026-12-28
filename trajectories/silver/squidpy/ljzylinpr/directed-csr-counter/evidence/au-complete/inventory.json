@@ -1,0 +1,1087 @@
+{
+  "root": "artifact:bioopt-omics-depth-20261228/gs/vote-R2/au-source",
+  "files": {
+    "nhood_R2.py": {
+      "sha256": "73ffbb56eb28cd68e58e1db60d6f894ca006e27e78a5d871a926677ddd022edf",
+      "status": "indexed",
+      "manual_lines": []
+    }
+  },
+  "units": {
+    "nhood_R2.py:1:0:<module>": {
+      "name": "<module>",
+      "kind": "module",
+      "file": "nhood_R2.py",
+      "start": 1,
+      "end": 217,
+      "calls": [
+        {
+          "line": 20,
+          "expr": "threading.local",
+          "loop": 0
+        },
+        {
+          "line": 30,
+          "expr": "lru_cache",
+          "loop": 0
+        }
+      ],
+      "callers": [],
+      "hints": []
+    },
+    "nhood_R2.py:22:0:_directed_counts": {
+      "name": "_directed_counts",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 22,
+      "end": 28,
+      "calls": [
+        {
+          "line": 23,
+          "expr": "np.zeros",
+          "loop": 0
+        },
+        {
+          "line": 24,
+          "expr": "range",
+          "loop": 1
+        },
+        {
+          "line": 24,
+          "expr": "len",
+          "loop": 1
+        },
+        {
+          "line": 26,
+          "expr": "range",
+          "loop": 2
+        }
+      ],
+      "callers": [],
+      "hints": []
+    },
+    "nhood_R2.py:30:0:_compiled": {
+      "name": "_compiled",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 30,
+      "end": 33,
+      "calls": [
+        {
+          "line": 33,
+          "expr": "?",
+          "loop": 0
+        },
+        {
+          "line": 33,
+          "expr": "njit",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "nhood_R2.py:35:0:_factory",
+          38
+        ]
+      ],
+      "hints": []
+    },
+    "nhood_R2.py:35:0:_factory": {
+      "name": "_factory",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 35,
+      "end": 41,
+      "calls": [
+        {
+          "line": 37,
+          "expr": "_FACTORY",
+          "loop": 0
+        },
+        {
+          "line": 38,
+          "expr": "_compiled",
+          "loop": 0,
+          "target": "nhood_R2.py:30:0:_compiled"
+        }
+      ],
+      "callers": [],
+      "hints": []
+    },
+    "nhood_R2.py:39:4:_factory.count": {
+      "name": "_factory.count",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 39,
+      "end": 40,
+      "calls": [
+        {
+          "line": 40,
+          "expr": "fn",
+          "loop": 0
+        }
+      ],
+      "callers": [],
+      "hints": []
+    },
+    "nhood_R2.py:43:0:_warning_route": {
+      "name": "_warning_route",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 43,
+      "end": 53,
+      "calls": [
+        {
+          "line": 44,
+          "expr": "getattr",
+          "loop": 0
+        },
+        {
+          "line": 45,
+          "expr": "np.geterrcall",
+          "loop": 0
+        },
+        {
+          "line": 45,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 45,
+          "expr": "?.get",
+          "loop": 0
+        },
+        {
+          "line": 45,
+          "expr": "vars",
+          "loop": 0
+        },
+        {
+          "line": 47,
+          "expr": "getattr",
+          "loop": 0
+        },
+        {
+          "line": 48,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 48,
+          "expr": "getattr",
+          "loop": 0
+        },
+        {
+          "line": 48,
+          "expr": "getattr",
+          "loop": 0
+        },
+        {
+          "line": 49,
+          "expr": "getattr",
+          "loop": 0
+        },
+        {
+          "line": 52,
+          "expr": "getattr",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "nhood_R2.py:55:0:_eligible",
+          62
+        ]
+      ],
+      "hints": []
+    },
+    "nhood_R2.py:55:0:_eligible": {
+      "name": "_eligible",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 55,
+      "end": 89,
+      "calls": [
+        {
+          "line": 60,
+          "expr": "vars",
+          "loop": 0
+        },
+        {
+          "line": 61,
+          "expr": "threading.current_thread",
+          "loop": 0
+        },
+        {
+          "line": 61,
+          "expr": "threading.main_thread",
+          "loop": 0
+        },
+        {
+          "line": 61,
+          "expr": "getattr",
+          "loop": 0
+        },
+        {
+          "line": 62,
+          "expr": "_warning_route",
+          "loop": 0,
+          "target": "nhood_R2.py:43:0:_warning_route"
+        },
+        {
+          "line": 62,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 63,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 64,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 65,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 65,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 66,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 66,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 69,
+          "expr": "?.hexdigest",
+          "loop": 0
+        },
+        {
+          "line": 69,
+          "expr": "hashlib.sha256",
+          "loop": 0
+        },
+        {
+          "line": 69,
+          "expr": "?.read_bytes",
+          "loop": 0
+        },
+        {
+          "line": 69,
+          "expr": "Path",
+          "loop": 0
+        },
+        {
+          "line": 74,
+          "expr": "isinstance",
+          "loop": 0
+        },
+        {
+          "line": 78,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 79,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 79,
+          "expr": "cat.codes.min",
+          "loop": 0
+        },
+        {
+          "line": 80,
+          "expr": "all",
+          "loop": 0
+        },
+        {
+          "line": 80,
+          "expr": "type",
+          "loop": 1
+        },
+        {
+          "line": 83,
+          "expr": "type",
+          "loop": 0
+        },
+        {
+          "line": 83,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 83,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 86,
+          "expr": "bool",
+          "loop": 0
+        },
+        {
+          "line": 86,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 86,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 87,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 87,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 87,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 88,
+          "expr": "np.any",
+          "loop": 0
+        },
+        {
+          "line": 89,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 89,
+          "expr": "ind.min",
+          "loop": 0
+        },
+        {
+          "line": 89,
+          "expr": "ind.max",
+          "loop": 0
+        },
+        {
+          "line": 89,
+          "expr": "len",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "nhood_R2.py:91:0:nhood_enrichment",
+          97
+        ]
+      ],
+      "hints": []
+    },
+    "nhood_R2.py:91:0:nhood_enrichment": {
+      "name": "nhood_enrichment",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 91,
+      "end": 118,
+      "calls": [
+        {
+          "line": 95,
+          "expr": "ValueError",
+          "loop": 0
+        },
+        {
+          "line": 97,
+          "expr": "_eligible",
+          "loop": 0,
+          "target": "nhood_R2.py:55:0:_eligible"
+        },
+        {
+          "line": 99,
+          "expr": "trace",
+          "loop": 0
+        },
+        {
+          "line": 100,
+          "expr": "nh.nhood_enrichment",
+          "loop": 0
+        },
+        {
+          "line": 104,
+          "expr": "trace",
+          "loop": 0
+        },
+        {
+          "line": 106,
+          "expr": "?.copy",
+          "loop": 0
+        },
+        {
+          "line": 106,
+          "expr": "vars",
+          "loop": 0
+        },
+        {
+          "line": 108,
+          "expr": "FunctionType",
+          "loop": 0
+        },
+        {
+          "line": 111,
+          "expr": "fn",
+          "loop": 0
+        },
+        {
+          "line": 116,
+          "expr": "?.setdefault",
+          "loop": 0
+        },
+        {
+          "line": 116,
+          "expr": "vars",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "nhood_R2.py:120:0:solve",
+          122
+        ],
+        [
+          "nhood_R2.py:162:0:_warning_cases",
+          174
+        ]
+      ],
+      "hints": [
+        [
+          106,
+          "copy",
+          "?.copy"
+        ]
+      ]
+    },
+    "nhood_R2.py:120:0:solve": {
+      "name": "solve",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 120,
+      "end": 123,
+      "calls": [
+        {
+          "line": 122,
+          "expr": "nhood_enrichment",
+          "loop": 0,
+          "target": "nhood_R2.py:91:0:nhood_enrichment"
+        }
+      ],
+      "callers": [
+        [
+          "nhood_R2.py:182:0:run",
+          188
+        ]
+      ],
+      "hints": []
+    },
+    "nhood_R2.py:125:0:prepare": {
+      "name": "prepare",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 125,
+      "end": 145,
+      "calls": [
+        {
+          "line": 128,
+          "expr": "ValueError",
+          "loop": 0
+        },
+        {
+          "line": 131,
+          "expr": "np.random.default_rng",
+          "loop": 0
+        },
+        {
+          "line": 132,
+          "expr": "rng.random",
+          "loop": 0
+        },
+        {
+          "line": 135,
+          "expr": "np.sin",
+          "loop": 0
+        },
+        {
+          "line": 136,
+          "expr": "?.query",
+          "loop": 0
+        },
+        {
+          "line": 136,
+          "expr": "cKDTree",
+          "loop": 0
+        },
+        {
+          "line": 137,
+          "expr": "sparse.csr_matrix",
+          "loop": 0
+        },
+        {
+          "line": 137,
+          "expr": "np.ones",
+          "loop": 0
+        },
+        {
+          "line": 137,
+          "expr": "np.repeat",
+          "loop": 0
+        },
+        {
+          "line": 137,
+          "expr": "np.arange",
+          "loop": 0
+        },
+        {
+          "line": 137,
+          "expr": "ids.ravel",
+          "loop": 0
+        },
+        {
+          "line": 138,
+          "expr": "rng.integers",
+          "loop": 0
+        },
+        {
+          "line": 138,
+          "expr": "int",
+          "loop": 0
+        },
+        {
+          "line": 139,
+          "expr": "np.arange",
+          "loop": 0
+        },
+        {
+          "line": 141,
+          "expr": "np.array",
+          "loop": 0
+        },
+        {
+          "line": 142,
+          "expr": "pd.Categorical.from_codes",
+          "loop": 0
+        },
+        {
+          "line": 142,
+          "expr": "rng.permutation",
+          "loop": 1
+        },
+        {
+          "line": 143,
+          "expr": "AnnData",
+          "loop": 0
+        },
+        {
+          "line": 143,
+          "expr": "pd.DataFrame",
+          "loop": 0
+        },
+        {
+          "line": 143,
+          "expr": "pd.Index",
+          "loop": 0
+        },
+        {
+          "line": 143,
+          "expr": "range",
+          "loop": 1
+        }
+      ],
+      "callers": [],
+      "hints": [
+        [
+          137,
+          "materialize",
+          "np.repeat"
+        ]
+      ]
+    },
+    "nhood_R2.py:147:0:_path": {
+      "name": "_path",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 147,
+      "end": 148,
+      "calls": [
+        {
+          "line": 148,
+          "expr": "print",
+          "loop": 0
+        }
+      ],
+      "callers": [],
+      "hints": []
+    },
+    "nhood_R2.py:150:0:_snapshot": {
+      "name": "_snapshot",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 150,
+      "end": 154,
+      "calls": [
+        {
+          "line": 153,
+          "expr": "a.obs_names.tolist",
+          "loop": 0
+        },
+        {
+          "line": 153,
+          "expr": "a.obs.columns.tolist",
+          "loop": 0
+        },
+        {
+          "line": 153,
+          "expr": "s.categories.tolist",
+          "loop": 0
+        },
+        {
+          "line": 154,
+          "expr": "s.codes.to_numpy",
+          "loop": 0
+        },
+        {
+          "line": 154,
+          "expr": "g.indptr.copy",
+          "loop": 0
+        },
+        {
+          "line": 154,
+          "expr": "g.indices.copy",
+          "loop": 0
+        },
+        {
+          "line": 154,
+          "expr": "g.data.copy",
+          "loop": 0
+        },
+        {
+          "line": 154,
+          "expr": "list",
+          "loop": 0
+        },
+        {
+          "line": 154,
+          "expr": "a.uns.keys",
+          "loop": 0
+        }
+      ],
+      "callers": [
+        [
+          "nhood_R2.py:162:0:_warning_cases",
+          179
+        ],
+        [
+          "nhood_R2.py:182:0:run",
+          184
+        ],
+        [
+          "nhood_R2.py:182:0:run",
+          191
+        ]
+      ],
+      "hints": [
+        [
+          153,
+          "transfer/sync",
+          "a.obs_names.tolist"
+        ],
+        [
+          153,
+          "transfer/sync",
+          "a.obs.columns.tolist"
+        ],
+        [
+          153,
+          "transfer/sync",
+          "s.categories.tolist"
+        ],
+        [
+          154,
+          "copy",
+          "g.indptr.copy"
+        ],
+        [
+          154,
+          "copy",
+          "g.indices.copy"
+        ],
+        [
+          154,
+          "copy",
+          "g.data.copy"
+        ]
+      ]
+    },
+    "nhood_R2.py:156:0:_storage": {
+      "name": "_storage",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 156,
+      "end": 157,
+      "calls": [],
+      "callers": [
+        [
+          "nhood_R2.py:182:0:run",
+          190
+        ]
+      ],
+      "hints": []
+    },
+    "nhood_R2.py:159:0:_warnings": {
+      "name": "_warnings",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 159,
+      "end": 160,
+      "calls": [
+        {
+          "line": 160,
+          "expr": "str",
+          "loop": 1
+        }
+      ],
+      "callers": [
+        [
+          "nhood_R2.py:162:0:_warning_cases",
+          179
+        ],
+        [
+          "nhood_R2.py:182:0:run",
+          190
+        ]
+      ],
+      "hints": []
+    },
+    "nhood_R2.py:162:0:_warning_cases": {
+      "name": "_warning_cases",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 162,
+      "end": 180,
+      "calls": [
+        {
+          "line": 166,
+          "expr": "a.copy",
+          "loop": 1
+        },
+        {
+          "line": 167,
+          "expr": "warnings.catch_warnings",
+          "loop": 1
+        },
+        {
+          "line": 168,
+          "expr": "warnings.simplefilter",
+          "loop": 1
+        },
+        {
+          "line": 169,
+          "expr": "warnings.filterwarnings",
+          "loop": 1
+        },
+        {
+          "line": 169,
+          "expr": "?.get",
+          "loop": 1
+        },
+        {
+          "line": 174,
+          "expr": "nhood_enrichment",
+          "loop": 1,
+          "target": "nhood_R2.py:91:0:nhood_enrichment"
+        },
+        {
+          "line": 178,
+          "expr": "type",
+          "loop": 1
+        },
+        {
+          "line": 178,
+          "expr": "str",
+          "loop": 1
+        },
+        {
+          "line": 179,
+          "expr": "out.append",
+          "loop": 1
+        },
+        {
+          "line": 179,
+          "expr": "_warnings",
+          "loop": 1,
+          "target": "nhood_R2.py:159:0:_warnings"
+        },
+        {
+          "line": 179,
+          "expr": "_snapshot",
+          "loop": 1,
+          "target": "nhood_R2.py:150:0:_snapshot"
+        },
+        {
+          "line": 179,
+          "expr": "dict",
+          "loop": 1
+        }
+      ],
+      "callers": [
+        [
+          "nhood_R2.py:182:0:run",
+          189
+        ]
+      ],
+      "hints": [
+        [
+          166,
+          "copy",
+          "a.copy"
+        ]
+      ]
+    },
+    "nhood_R2.py:182:0:run": {
+      "name": "run",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 182,
+      "end": 191,
+      "calls": [
+        {
+          "line": 184,
+          "expr": "_snapshot",
+          "loop": 0,
+          "target": "nhood_R2.py:150:0:_snapshot"
+        },
+        {
+          "line": 185,
+          "expr": "random.getstate",
+          "loop": 0
+        },
+        {
+          "line": 185,
+          "expr": "np.random.get_state",
+          "loop": 0
+        },
+        {
+          "line": 186,
+          "expr": "warnings.catch_warnings",
+          "loop": 0
+        },
+        {
+          "line": 187,
+          "expr": "warnings.simplefilter",
+          "loop": 0
+        },
+        {
+          "line": 188,
+          "expr": "solve",
+          "loop": 0,
+          "target": "nhood_R2.py:120:0:solve"
+        },
+        {
+          "line": 189,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 189,
+          "expr": "_warning_cases",
+          "loop": 0,
+          "target": "nhood_R2.py:162:0:_warning_cases"
+        },
+        {
+          "line": 190,
+          "expr": "dict",
+          "loop": 0
+        },
+        {
+          "line": 190,
+          "expr": "tuple",
+          "loop": 0
+        },
+        {
+          "line": 190,
+          "expr": "_storage",
+          "loop": 1,
+          "target": "nhood_R2.py:156:0:_storage"
+        },
+        {
+          "line": 190,
+          "expr": "_warnings",
+          "loop": 0,
+          "target": "nhood_R2.py:159:0:_warnings"
+        },
+        {
+          "line": 191,
+          "expr": "_snapshot",
+          "loop": 0,
+          "target": "nhood_R2.py:150:0:_snapshot"
+        },
+        {
+          "line": 191,
+          "expr": "random.getstate",
+          "loop": 0
+        },
+        {
+          "line": 191,
+          "expr": "np.random.get_state",
+          "loop": 0
+        }
+      ],
+      "callers": [],
+      "hints": []
+    },
+    "nhood_R2.py:193:0:validate": {
+      "name": "validate",
+      "kind": "def",
+      "file": "nhood_R2.py",
+      "start": 193,
+      "end": 217,
+      "calls": [
+        {
+          "line": 197,
+          "expr": "?.astype",
+          "loop": 0
+        },
+        {
+          "line": 197,
+          "expr": "a.obs.groups.cat.codes.to_numpy",
+          "loop": 0
+        },
+        {
+          "line": 198,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 199,
+          "expr": "np.repeat",
+          "loop": 0
+        },
+        {
+          "line": 199,
+          "expr": "np.diff",
+          "loop": 0
+        },
+        {
+          "line": 200,
+          "expr": "?.reshape",
+          "loop": 0
+        },
+        {
+          "line": 200,
+          "expr": "np.bincount",
+          "loop": 0
+        },
+        {
+          "line": 201,
+          "expr": "np.array_equal",
+          "loop": 0
+        },
+        {
+          "line": 203,
+          "expr": "zip",
+          "loop": 1
+        },
+        {
+          "line": 204,
+          "expr": "np.array_equal",
+          "loop": 1
+        },
+        {
+          "line": 206,
+          "expr": "all",
+          "loop": 0
+        },
+        {
+          "line": 206,
+          "expr": "np.array_equal",
+          "loop": 1
+        },
+        {
+          "line": 206,
+          "expr": "zip",
+          "loop": 1
+        },
+        {
+          "line": 207,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 208,
+          "expr": "len",
+          "loop": 0
+        },
+        {
+          "line": 208,
+          "expr": "?.all",
+          "loop": 0
+        },
+        {
+          "line": 208,
+          "expr": "np.isnan",
+          "loop": 0
+        },
+        {
+          "line": 216,
+          "expr": "np.array_equal",
+          "loop": 1
+        },
+        {
+          "line": 216,
+          "expr": "?.all",
+          "loop": 1
+        },
+        {
+          "line": 216,
+          "expr": "np.isnan",
+          "loop": 1
+        },
+        {
+          "line": 217,
+          "expr": "len",
+          "loop": 1
+        },
+        {
+          "line": 217,
+          "expr": "int",
+          "loop": 1
+        }
+      ],
+      "callers": [],
+      "hints": [
+        [
+          197,
+          "copy",
+          "?.astype"
+        ],
+        [
+          199,
+          "materialize",
+          "np.repeat"
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "D03",
+  "variant": "v2",
+  "sha256": "97b2568083e4e4fe06755d7720fa3bd239cf75e90ba7686d126fca966e8a34a4",
+  "operator_sha256": "e60d01e3b649a38ccfc9bc7ab886ef07fdc1ed37ccd3f6739e0e74ddae02c9c8",
+  "holdout_description": "1129 samples by 3017 features, five groups, 29 permutations, return complete matrix with IDs plus test Series and RNG state.",
+  "development": "artifact:bioopt-omics-depth-20261228/nd/dev/D03-v2-baseline-all",
+  "limitations": "synthetic caller only. Requires bounded nonnegative integer counts, at most one empty row, density at most 20 percent. Keeps beta_diversity ingest and DistanceMatrix. v2 primary 1.508x, v3 vs v2 0.943x.",
+  "fallback": "Use default scipy pdist on unsupported validated inputs, retain native validation for invalid IDs and counts.",
+  "source": "Synthetic anonymous numeric inputs generated from independent caller seed",
+  "consumer": "skbio.stats.distance.permanova",
+  "data_class": "synthetic_caller",
+  "selection_used": false,
+  "original_freeze": {
+    "artifact": "artifact:bioopt-omics-depth-20261228/nd/D03_caller.freeze.json",
+    "bytes": 1000,
+    "sha256": "1dd6e8572127f403ac2a907059b587ffb2a0fe821297a70f3b49f06b686ca31b"
+  }
+}

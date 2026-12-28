@@ -1,0 +1,19 @@
+{
+  "id": "I01",
+  "source_sha256": "a1e17d7197d0916e85888dd3f2ab6b014e75eadadf0528dfb74218c68fa21ecf",
+  "original_frozen_sha256": "a1e17d7197d0916e85888dd3f2ab6b014e75eadadf0528dfb74218c68fa21ecf",
+  "counterexample": "One chr x interval [0,1) per frame. return_input=False gives a writable owning count array instead of native view.",
+  "evidence": [
+    "reproducer.py",
+    "reproducer.log"
+  ],
+  "repair": "Preserve default algorithm. Delegate return_input=False, noncanonical labels and metadata, extreme or invalid inputs to native. Avoid touching input extension caches in the test adapter. Embed guard from development-only phase2/guarded_intervals.py.",
+  "invariants": "Full typed tree plus public output flags, labels, errors, warnings, index reset and input metadata. No change to original count or coverage arithmetic.",
+  "holdout_design": "138013 x 227009, 7 chromosomes, 11900000 span, max width 6200, strand, Int64 and points.",
+  "caller_design": "91033 x 161103 over 5 chromosomes, strand-aware counts then native coverage against 76009.",
+  "no_holdout_tuning": true,
+  "variant": "fixed",
+  "second_trial_reason": "",
+  "previous_guard_sha256": "f65e18a7e6cf54633bf0bcfbef2d73217b63af08357e1ec84999ca8b1f18bbde",
+  "provenance": "2026-12-28 10:46 CST pre-registration guard prepared from development reproducer, not independent outcomes. Original held-out or caller inputs are not reused."
+}

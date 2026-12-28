@@ -79,10 +79,33 @@ def legacy_main(argv=None):
 
 
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    workflow = dict(fc="Scan and exercise library features on synthetic inputs",
+                    init="Pin a trusted reference command and its inputs",
+                    start="Qualify a baseline and prepare Watch, AU and retrieval",
+                    baseline="Alias of start", ao="Optimize and evaluate candidates",
+                    au="Index and review source", accept="Confirm and remember a verified result",
+                    memory="List private BioOpt experiences", contribute="Write an offline contribution draft")
+    if argv and argv[0] in workflow:
+        import subprocess
+        root = Path(__file__).resolve().parent
+        script = root / "optimizer/ao.py"
+        if not script.is_file():
+            script = root.parent / "ao.py"
+        args = argv[1:] if argv[0] == "ao" else argv
+        return subprocess.call([sys.executable, str(script), *args])
     parser = argparse.ArgumentParser(prog="bioopt", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    for name, help_text in workflow.items():
+        commands.add_parser(name, help=help_text)
     _manifest_arguments(commands.add_parser("check", help="Parse and check the manifest structure"))
     _benchmark_arguments(commands.add_parser("benchmark", help="Execute and verify a paired benchmark"))
+    report = commands.add_parser("watch-report", help="Summarize one Watch log or compare two")
+    report.add_argument("log", type=Path)
+    report.add_argument("--stages", type=Path, help="JSON array or JSONL of named host intervals")
+    report.add_argument("--baseline", type=Path, help="Optional baseline Watch log")
+    report.add_argument("--baseline-stages", type=Path, help="Named intervals for the baseline")
+    report.add_argument("--out", type=Path, help="New output JSON file (default stdout)")
     task = commands.add_parser("run", help="Execute one workload with resource monitoring")
     _execution_arguments(task)
     task.add_argument("--threads", type=int, help="Thread budget for numerical libraries")
@@ -91,6 +114,24 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "benchmark":
         return _benchmark(parser, args)
+    if args.command == "watch-report":
+        from .watch_report import summarize, compare_reports, read_stages
+        try:
+            if args.baseline_stages and not args.baseline:
+                parser.error("--baseline-stages requires --baseline")
+            result = summarize(args.log, read_stages(args.stages))
+            if args.baseline:
+                reference = summarize(args.baseline, read_stages(args.baseline_stages))
+                result["comparison"] = compare_reports(reference, result)
+            text = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
+            if args.out:
+                with args.out.open("x", encoding="utf8") as stream:
+                    stream.write(text + "\n")
+            else:
+                print(text)
+        except (OSError, ValueError, TypeError, OverflowError, KeyError, AttributeError) as exc:
+            parser.error(str(exc))
+        return 0
     if args.command == "run":
         return _run(task, args)
     try:
