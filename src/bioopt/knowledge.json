@@ -1,6 +1,185 @@
 [
   {
     "change": [
+      "Fork a prefill snapshot only for identical inputs and a frozen model",
+      "Replay CUDA graph segments around dynamic attention and group queries by KV head",
+      "Compact sliding windows and invalidate graphs before moving weights"
+    ],
+    "id": "cellgemma/ljzylinpr/repeated-prefill",
+    "review": {
+      "record": {
+        "date": "2026-12-29",
+        "independent_of_candidate_generation": null,
+        "method": "Explicit maintainer decision after review of the measured scope, paired fidelity and timing limitations",
+        "report": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/REVIEW.md",
+        "reviewer": "LJZYlinpr (BioOpt project maintainer)",
+        "scope": "Only the 22 completed low-memory paired generation groups"
+      },
+      "status": "approved"
+    },
+    "scope": "On 22 of 80 planned Perturb-ME groups, 220 matched generate calls per arm took 8228.53 vs 3441.76 s (2.39x) against a low-memory HF reference. Tokens, CUDA RNG digests and expression bytes matched. Shared GPU run interrupted. No full-workflow or native-model speed claim.",
+    "signal": [
+      "Repeated prompt prefill for independent draws",
+      "Single-token launches and redundant KV expansion",
+      "Long prompt memory pressure"
+    ],
+    "source": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/trajectory.json",
+    "steps": [
+      {
+        "change": "Select the remainder threshold and break ties by original column order. Trace the caller and measure fresh-process time.",
+        "decision": "diagnosed",
+        "evidence_ids": [
+          "postprocessing",
+          "readme"
+        ],
+        "hypothesis": "Faster integer allocation could reduce the workflow cost.",
+        "id": "move-into-generation",
+        "invariants": [
+          "Depth and integer outputs"
+        ],
+        "result": "The 2.06x operator result gave 1.16x in the separate CPU workflow. The maintainer prioritized embedded LLM inference."
+      },
+      {
+        "change": "Fork a read-only prefill snapshot and resample each suffix using its own seed.",
+        "decision": "retained",
+        "evidence_ids": [
+          "prefill"
+        ],
+        "hypothesis": "Repeated draws recompute the same prompt.",
+        "id": "separate-prefill",
+        "invariants": [
+          "Prompt identity",
+          "Fresh RNG progression"
+        ],
+        "result": "Ten short calls took 24.35 vs 17.09 s. The decode phase alone had no gain."
+      },
+      {
+        "change": "Capture static segments around dynamic global attention, move projections into segments and reserve KV storage. Retest with logits export disabled.",
+        "decision": "inconclusive",
+        "evidence_ids": [
+          "decode",
+          "readme"
+        ],
+        "hypothesis": "Small decoding kernels and repeated KV growth could dominate latency.",
+        "id": "test-graph-segments",
+        "invariants": [
+          "Logical attention length",
+          "Original sampling order"
+        ],
+        "result": "The C variant gave 1.60x with instrumentation and only 1.02x without it. Reject the instrumented ratio for ordinary generation."
+      },
+      {
+        "change": "Group the queries at one decoding position. Preserve explicit padding masks and scale.",
+        "decision": "retained",
+        "evidence_ids": [
+          "decode",
+          "accelerator-v2"
+        ],
+        "hypothesis": "Four co-located queries can use one KV head without replication.",
+        "id": "group-heads",
+        "invariants": [
+          "No causal ordering among heads",
+          "One output per query head"
+        ],
+        "result": "Two 384-token development calls took 40.76 vs 32.17 s. The batch implementation retained the guarded layout."
+      },
+      {
+        "change": "Compact sliding storage, fork prefix state and invalidate on input changes. Restore the model after exceptions.",
+        "decision": "retained",
+        "evidence_ids": [
+          "accelerator-v3",
+          "snapshot-cpu",
+          "offload-gpu",
+          "pairs"
+        ],
+        "hypothesis": "A cached prefill can be shared if subsequent writes are isolated.",
+        "id": "isolate-snapshots",
+        "invariants": [
+          "No reuse across changed inputs or model state",
+          "Per-draw tokens and RNG"
+        ],
+        "result": "Reduced-model checks passed for changing batches and input invalidation. The production path recorded 195 hits and 25 misses."
+      },
+      {
+        "change": "Reconstruct the prompts and compare current reference outputs against earlier files.",
+        "decision": "rejected",
+        "evidence_ids": [
+          "pairs",
+          "readme"
+        ],
+        "hypothesis": "Historical expression outputs might serve as a deterministic reference.",
+        "id": "replace-historical-control",
+        "invariants": [
+          "Same panel, target, decoder, seed and split"
+        ],
+        "result": "Historical values differed and no historical token trace was available. Use a contemporaneous paired reference."
+      },
+      {
+        "change": "Use the same weight schedule on misses and clear graphs before changing addresses. Audit logits separately from timing.",
+        "decision": "retained",
+        "evidence_ids": [
+          "offloaded-reference",
+          "accelerator-v4",
+          "audit",
+          "pilot"
+        ],
+        "hypothesis": "Both arms can fit the same prompt by moving frozen layers during prefill.",
+        "id": "match-weight-staging",
+        "invariants": [
+          "BF16",
+          "Stable addresses during replay",
+          "Identical token and output arrays"
+        ],
+        "result": "Four audit pairs matched each step. Four uninstrumented pilot pairs gave 1.86x."
+      },
+      {
+        "change": "Alternate first arm by group. Include all complete groups and count cold draws after restarts.",
+        "decision": "retained",
+        "evidence_ids": [
+          "pairs",
+          "coverage",
+          "verify",
+          "review"
+        ],
+        "hypothesis": "The combination can save time on real ten-draw batches while preserving output.",
+        "id": "verify-complete-groups",
+        "invariants": [
+          "Matching input, seed, tokens, post-call RNG and expression bytes",
+          "No probes during formal timings"
+        ],
+        "result": "217 of 220 pairs were faster. Three misses slowed down. Only completed groups enter the 2.39x aggregate."
+      }
+    ],
+    "tier": "gold",
+    "title": "Reusing prefill for repeated sampling in CellGemma E4B"
+  },
+  {
+    "change": "Capture static segments around dynamic global attention, move projections into segments and reserve KV storage. Retest with logits export disabled.",
+    "id": "cellgemma/ljzylinpr/repeated-prefill#test-graph-segments",
+    "invariants": [
+      "Logical attention length",
+      "Original sampling order"
+    ],
+    "scope": "On 22 of 80 planned Perturb-ME groups, 220 matched generate calls per arm took 8228.53 vs 3441.76 s (2.39x) against a low-memory HF reference. Tokens, CUDA RNG digests and expression bytes matched. Shared GPU run interrupted. No full-workflow or native-model speed claim.",
+    "signal": "The C variant gave 1.60x with instrumentation and only 1.02x without it. Reject the instrumented ratio for ordinary generation.",
+    "source": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/trajectory.json",
+    "tier": "failure",
+    "title": "Small decoding kernels and repeated KV growth could dominate latency."
+  },
+  {
+    "change": "Reconstruct the prompts and compare current reference outputs against earlier files.",
+    "id": "cellgemma/ljzylinpr/repeated-prefill#replace-historical-control",
+    "invariants": [
+      "Same panel, target, decoder, seed and split"
+    ],
+    "scope": "On 22 of 80 planned Perturb-ME groups, 220 matched generate calls per arm took 8228.53 vs 3441.76 s (2.39x) against a low-memory HF reference. Tokens, CUDA RNG digests and expression bytes matched. Shared GPU run interrupted. No full-workflow or native-model speed claim.",
+    "signal": "Historical values differed and no historical token trace was available. Use a contemporaneous paired reference.",
+    "source": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/trajectory.json",
+    "tier": "failure",
+    "title": "Historical expression outputs might serve as a deterministic reference."
+  },
+  {
+    "change": [
       "Candidate-only cosine evaluation after global XY neighbor selection and type filtering",
       "C++/OpenMP gene sampling with draws prepared in original NumPy order"
     ],

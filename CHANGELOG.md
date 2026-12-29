@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added the [CellGemma E4B Gold trajectory](trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/README.md) with frozen inference code, a public evidence verifier and measurements for 22 completed groups. Updated the retrieval catalog and offline packages. The existing v0.2.0 assets are unchanged.
+
 ## v0.2.0 — 2026-12-28
 
 - Added the AU source-audit and FC feature-coverage workflows to the combined BioOpt entry, with paired benchmark and Watcher integration.

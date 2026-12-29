@@ -23,7 +23,7 @@ BioOpt helps researchers identify bottlenecks, test code changes, and measure wh
 
 ### What to expect
 
-A completed evaluation includes the proposed code change, a reproducible baseline, paired measurements, output comparisons, and a description of when to use the original implementation. Execution depends on the files, dependencies, and compute resources available to the session. BioOpt records unavailable measurements as unknown. The published benchmarks below were measured in dedicated test environments.
+A completed evaluation includes the proposed code change, a reproducible baseline, paired measurements, output comparisons, and a description of when to use the original implementation. Execution depends on the files, dependencies, and compute resources available to the session. BioOpt records unavailable measurements as unknown. Each benchmark below documents its execution environment and any shared-resource limitations.
 
 ## How BioOpt works
 
@@ -47,7 +47,7 @@ For two interacting changes, BioOpt compares the original workflow, each change 
 
 ## Benchmark evidence
 
-The v0.2.0 catalog includes **one Gold case** led by a human expert and **five Silver cases** developed by agents and reviewed independently of candidate generation. Each approval applies to the documented implementation, workload, and comparison criteria.
+The current catalog contains **two Gold cases** and **five Silver cases**. Each approval covers the documented implementation, workload, and comparison criteria. The [current BioOpt skill](skills/bioopt.skill) includes CellGemma. The original v0.2.0 release contains SpatialZ and the five Silver cases.
 
 ### Silver cases
 
@@ -63,7 +63,9 @@ Each cell reports the median of six paired runtime ratios on synthetic holdouts,
 
 The [independent review and replay materials](trajectories/campaigns/omics-depth-20261228/silver/README.md) include per-case decisions, paired measurements, and source mappings. The replay checks output equivalence on new examples. It does not recreate the historical timings.
 
-### Gold case
+### Gold cases
+
+The [CellGemma E4B study](trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/README.md) tested repeated sampling on Perturb-ME. Across 220 paired requests, generation time fell from **8,228.53 s to 3,441.76 s (2.39×)** against a low-memory Hugging Face reference. Generated tokens, final CUDA random states and reconstructed expression arrays matched. A shared GPU incident interrupted the run after 22 of 80 groups. The result covers those groups only and excludes downstream scoring.
 
 In the [SpatialZ expression synthesis study](trajectories/gold/spatialz/ljzylinpr/expression-synthesis/README.md), in-memory generation time fell from **157.229 s to 39.943 s (3.94×)** across three MERFISH cases on an NVIDIA A100. Coordinates, cell-type labels, descriptor blocks, and expression arrays matched in all three cases. The timing excludes output serialization, volume merging, and plotting.
 

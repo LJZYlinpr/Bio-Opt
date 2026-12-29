@@ -6,6 +6,11 @@ Search the bottleneck or mechanism, then open the case for its tested conditions
 
 ## Gold
 
+- **CellGemma** · [Reusing prefill for repeated sampling in CellGemma E4B](https://github.com/LJZYlinpr/Bio-Opt/blob/main/trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/README.md)
+  by `ljzylinpr`
+  - Bottlenecks — Repeated prompt prefill for independent draws · Single-token launches and redundant KV expansion · Long prompt memory pressure
+  - Mechanisms — Fork a prefill snapshot only for identical inputs and a frozen model · Replay CUDA graph segments around dynamic attention and group queries by KV head · Compact sliding windows and invalidate graphs before moving weights
+  - Evidence scope — On 22 of 80 planned Perturb-ME groups, 220 matched generate calls per arm took 8228.53 vs 3441.76 s (2.39x) against a low-memory HF reference. Tokens, CUDA RNG digests and expression bytes matched. Shared GPU run interrupted. No full-workflow or native-model speed claim.
 - **SpatialZ** · [Manual expression-synthesis optimization](https://github.com/LJZYlinpr/Bio-Opt/blob/main/trajectories/gold/spatialz/ljzylinpr/expression-synthesis/README.md)
   by `ljzylinpr`
   - Bottlenecks — Dense reference-by-query cosine similarities · Python weighted sampling for each generated cell and gene

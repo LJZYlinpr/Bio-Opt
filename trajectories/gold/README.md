@@ -4,4 +4,5 @@ Gold contains reviewed, reproducible expert-led decisions. File each case under 
 
 - [Submit an expert trajectory](../README.md#submit-a-pull-request)
 - [Gold catalog](../../skills/bioopt-auto-optimization/references/trajectory-catalog.md#gold)
+- [CellGemma E4B repeated sampling on Perturb-ME](cellgemma/ljzylinpr/repeated-prefill/README.md)
 - [SpatialZ manual expression synthesis](spatialz/ljzylinpr/expression-synthesis/README.md)

@@ -1,0 +1,13 @@
+2.6.0+cu124 5.13.0 NVIDIA GeForce RTX 4090 D
+heads [(256, 4), (256, 4), (256, 4), (256, 4), (256, 4), (512, 4), (256, 4), (256, 4), (256, 4), (256, 4), (256, 4), (512, 4)]
+512 13 6 0 steps 5 captures 1 tokens logits KV RNG PASS hits 0 peak MiB 579
+512 13 6 1 steps 5 captures 1 tokens logits KV RNG PASS hits 1 peak MiB 667
+512 13 6 2 steps 5 captures 1 tokens logits KV RNG PASS hits 2 peak MiB 667
+606 12 1 0 steps 5 captures 2 tokens logits KV RNG PASS hits 2 peak MiB 667
+606 12 1 1 steps 5 captures 2 tokens logits KV RNG PASS hits 3 peak MiB 703
+606 12 1 2 steps 5 captures 2 tokens logits KV RNG PASS hits 4 peak MiB 703
+549 13 2 0 steps 5 captures 3 tokens logits KV RNG PASS hits 4 peak MiB 703
+549 13 2 1 steps 5 captures 3 tokens logits KV RNG PASS hits 5 peak MiB 703
+549 13 2 2 steps 5 captures 3 tokens logits KV RNG PASS hits 6 peak MiB 703
+restore PASS grouped_calls 90 compacted 15
+offloads 3 total prefill with offload 0.9742385640274733 peak 737586176

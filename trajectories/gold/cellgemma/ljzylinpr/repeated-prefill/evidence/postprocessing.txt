@@ -1,0 +1,10 @@
+dev/attempt-00001/measure pass
+wall medians 1.69525 1.43138 paired 1.1142 wins 3/4 range 0.942 1.390
+integer medians 0.52386 0.23173 paired 2.2374 wins 4/4 range 2.213 2.340
+RSS MiB medians 237.94141 235.49414 paired 1.0101 wins 3/4 range 0.993 1.015
+CPU medians 1.69356 1.42959 paired 1.1141 wins 3/4 range 0.941 1.391
+independent pass
+wall medians 1.85979 1.59373 paired 1.1595 wins 8/8 range 1.128 1.309
+integer medians 0.52476 0.25407 paired 2.0640 wins 8/8 range 2.015 2.135
+RSS MiB medians 237.53125 235.83789 paired 0.9981 wins 4/8 range 0.982 1.030
+CPU medians 1.85691 1.59175 paired 1.1606 wins 8/8 range 1.127 1.310

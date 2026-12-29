@@ -1,0 +1,371 @@
+{
+  "schema_version": "1.2",
+  "trajectory_id": "cellgemma/ljzylinpr/repeated-prefill",
+  "category": "gold",
+  "title": "Reusing prefill for repeated sampling in CellGemma E4B",
+  "algorithm": "CellGemma",
+  "submitter": "ljzylinpr",
+  "contributors": [
+    "LJZYlinpr (project direction, acceptance criteria and review)",
+    "Codex and two GPT-6.2 Sol agents (candidate design, implementation, experiments and checks)"
+  ],
+  "case_id": "cellgemma-e4b-perturb-me-20261229-v4",
+  "origin": "expert_led",
+  "bottlenecks": [
+    "Repeated prompt prefill for independent draws",
+    "Single-token launches and redundant KV expansion",
+    "Long prompt memory pressure"
+  ],
+  "optimization_mechanisms": [
+    "Fork a prefill snapshot only for identical inputs and a frozen model",
+    "Replay CUDA graph segments around dynamic attention and group queries by KV head",
+    "Compact sliding windows and invalidate graphs before moving weights"
+  ],
+  "baseline_revision": "google/cellgemma-e4b@6212145e0131d3744171739ea5232afc6aaa7c76 with offloaded_reference.py SHA-256 9369fccc9807ae51499d4b4966344366c7b57f9e1195c10a6e5f7dc4ef9bf80d",
+  "candidate_revision": "V4 SHA-256 cf3b50226713a0944f48de6bfa03132e9bb6903ec23ecc515760452ed7c97238 with pinned V2 and V3 modules in other_evidence",
+  "agent": {
+    "model": "Codex with two GPT-6.2 Sol high agents",
+    "harness": "BioOpt and local paired inference harness",
+    "config_revision": "689d7a3b573576a24ff03bedd5c7dc85c501afde",
+    "budget": "At most three shared GPU workers. 462 saved production requests, 440 in completed groups.",
+    "human_intervention": "Maintainer redirected optimization to the embedded LLM, required mechanism-level work and real paired fidelity checks, then approved the completed scope."
+  },
+  "decision": "accepted",
+  "review": {
+    "status": "approved",
+    "record": {
+      "reviewer": "LJZYlinpr (BioOpt project maintainer)",
+      "date": "2026-12-29",
+      "method": "Explicit maintainer decision after review of the measured scope, paired fidelity and timing limitations",
+      "scope": "Only the 22 completed low-memory paired generation groups",
+      "independent_of_candidate_generation": null,
+      "report": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/REVIEW.md"
+    }
+  },
+  "claim_scope": "On 22 of 80 planned Perturb-ME groups, 220 matched generate calls per arm took 8228.53 vs 3441.76 s (2.39x) against a low-memory HF reference. Tokens, CUDA RNG digests and expression bytes matched. Shared GPU run interrupted. No full-workflow or native-model speed claim.",
+  "steps": [
+    {
+      "id": "move-into-generation",
+      "hypothesis": "Faster integer allocation could reduce the workflow cost.",
+      "change": "Select the remainder threshold and break ties by original column order. Trace the caller and measure fresh-process time.",
+      "invariants": [
+        "Depth and integer outputs"
+      ],
+      "result": "The 2.06x operator result gave 1.16x in the separate CPU workflow. The maintainer prioritized embedded LLM inference.",
+      "decision": "diagnosed",
+      "evidence_ids": [
+        "postprocessing",
+        "readme"
+      ]
+    },
+    {
+      "id": "separate-prefill",
+      "hypothesis": "Repeated draws recompute the same prompt.",
+      "change": "Fork a read-only prefill snapshot and resample each suffix using its own seed.",
+      "invariants": [
+        "Prompt identity",
+        "Fresh RNG progression"
+      ],
+      "result": "Ten short calls took 24.35 vs 17.09 s. The decode phase alone had no gain.",
+      "decision": "retained",
+      "evidence_ids": [
+        "prefill"
+      ]
+    },
+    {
+      "id": "test-graph-segments",
+      "hypothesis": "Small decoding kernels and repeated KV growth could dominate latency.",
+      "change": "Capture static segments around dynamic global attention, move projections into segments and reserve KV storage. Retest with logits export disabled.",
+      "invariants": [
+        "Logical attention length",
+        "Original sampling order"
+      ],
+      "result": "The C variant gave 1.60x with instrumentation and only 1.02x without it. Reject the instrumented ratio for ordinary generation.",
+      "decision": "inconclusive",
+      "evidence_ids": [
+        "decode",
+        "readme"
+      ]
+    },
+    {
+      "id": "group-heads",
+      "hypothesis": "Four co-located queries can use one KV head without replication.",
+      "change": "Group the queries at one decoding position. Preserve explicit padding masks and scale.",
+      "invariants": [
+        "No causal ordering among heads",
+        "One output per query head"
+      ],
+      "result": "Two 384-token development calls took 40.76 vs 32.17 s. The batch implementation retained the guarded layout.",
+      "decision": "retained",
+      "evidence_ids": [
+        "decode",
+        "accelerator-v2"
+      ]
+    },
+    {
+      "id": "isolate-snapshots",
+      "hypothesis": "A cached prefill can be shared if subsequent writes are isolated.",
+      "change": "Compact sliding storage, fork prefix state and invalidate on input changes. Restore the model after exceptions.",
+      "invariants": [
+        "No reuse across changed inputs or model state",
+        "Per-draw tokens and RNG"
+      ],
+      "result": "Reduced-model checks passed for changing batches and input invalidation. The production path recorded 195 hits and 25 misses.",
+      "decision": "retained",
+      "evidence_ids": [
+        "accelerator-v3",
+        "snapshot-cpu",
+        "offload-gpu",
+        "pairs"
+      ]
+    },
+    {
+      "id": "replace-historical-control",
+      "hypothesis": "Historical expression outputs might serve as a deterministic reference.",
+      "change": "Reconstruct the prompts and compare current reference outputs against earlier files.",
+      "invariants": [
+        "Same panel, target, decoder, seed and split"
+      ],
+      "result": "Historical values differed and no historical token trace was available. Use a contemporaneous paired reference.",
+      "decision": "rejected",
+      "evidence_ids": [
+        "pairs",
+        "readme"
+      ]
+    },
+    {
+      "id": "match-weight-staging",
+      "hypothesis": "Both arms can fit the same prompt by moving frozen layers during prefill.",
+      "change": "Use the same weight schedule on misses and clear graphs before changing addresses. Audit logits separately from timing.",
+      "invariants": [
+        "BF16",
+        "Stable addresses during replay",
+        "Identical token and output arrays"
+      ],
+      "result": "Four audit pairs matched each step. Four uninstrumented pilot pairs gave 1.86x.",
+      "decision": "retained",
+      "evidence_ids": [
+        "offloaded-reference",
+        "accelerator-v4",
+        "audit",
+        "pilot"
+      ]
+    },
+    {
+      "id": "verify-complete-groups",
+      "hypothesis": "The combination can save time on real ten-draw batches while preserving output.",
+      "change": "Alternate first arm by group. Include all complete groups and count cold draws after restarts.",
+      "invariants": [
+        "Matching input, seed, tokens, post-call RNG and expression bytes",
+        "No probes during formal timings"
+      ],
+      "result": "217 of 220 pairs were faster. Three misses slowed down. Only completed groups enter the 2.39x aggregate.",
+      "decision": "retained",
+      "evidence_ids": [
+        "pairs",
+        "coverage",
+        "verify",
+        "review"
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "paired-generation",
+      "scope": "On 22 of 80 planned Perturb-ME groups, 220 matched generate calls per arm took 8228.53 vs 3441.76 s (2.39x) against a low-memory HF reference. Tokens, CUDA RNG digests and expression bytes matched. Shared GPU run interrupted. No full-workflow or native-model speed claim.",
+      "workload": "CHST13, DMRTC2 and partial RABGGTA, 12 or 13 cells per batch, 10 seeds, 384 generated positions per cell",
+      "comparison_type": "paired",
+      "conditions": {
+        "hardware": "Shared RTX 4090 D",
+        "torch": "2.6.0+cu124",
+        "transformers": "5.13.0",
+        "precision": "BF16",
+        "attention": "SDPA",
+        "temperature": 0.7,
+        "top_k": 64,
+        "top_p": 0.95,
+        "reference": "HF decoding with compact cache and per-layer prefill staging for each draw",
+        "candidate": "V4 replay with grouped attention, sliding windows and scoped prefill snapshots",
+        "order": "Ten draws per arm. Each arm first in eleven groups."
+      },
+      "verification": {
+        "comparison": "Byte equality of generated tokens and reconstructed float64 matrices. Exact SHA-256 match of final CUDA RNG states.",
+        "pairs": 220,
+        "cell_draws": 2760,
+        "token_positions": 1059840,
+        "expression_entries": 38490960,
+        "mismatched_pairs": 0
+      },
+      "timing": {
+        "metric": "Sum of synchronized generation seconds including misses",
+        "reference_seconds": 8228.534262841,
+        "candidate_seconds": 3441.757432219,
+        "speedup": 2.390794362,
+        "same_process_same_gpu_pairs": 189,
+        "same_process_same_gpu_speedup": 2.432309
+      },
+      "limitations": [
+        "Shared GPUs, block order, interrupted queue and short-input selection",
+        "Includes pilot prompts and seeds",
+        "No claim for historical identity, native runtime, full VCC6 or safe shared deployment"
+      ],
+      "evidence_ids": [
+        "pairs",
+        "coverage",
+        "verify",
+        "readme",
+        "model"
+      ]
+    },
+    {
+      "id": "logit-audit",
+      "scope": "Separate diagnostic with logits hooks",
+      "workload": "High CHST13, two batches, two draws per batch",
+      "comparison_type": "paired",
+      "verification": {
+        "comparison": "All 1536 per-step logits digests matched along with outputs and RNG",
+        "pairs": 4
+      },
+      "timing": null,
+      "limitations": [
+        "Overlaps production inputs. Excluded from timing totals."
+      ],
+      "evidence_ids": [
+        "audit",
+        "verify"
+      ]
+    }
+  ],
+  "artifacts": {
+    "task_manifest": null,
+    "candidate_manifest": null,
+    "patch": null,
+    "receipts": [
+      "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/evidence/pairs.csv",
+      "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/evidence/audit.csv",
+      "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/evidence/pilot.csv"
+    ],
+    "other_evidence": [
+      {
+        "id": "readme",
+        "kind": "report",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/README.md",
+        "sha256": "dc022f6d77b1793c6db44b272e3580d6f39eade6968616fec47db47bff6f4633"
+      },
+      {
+        "id": "review",
+        "kind": "report",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/REVIEW.md",
+        "sha256": "61449510b52d7bfcaf7842e892419e306997c029fb27048e23e024c403493c2b"
+      },
+      {
+        "id": "audit",
+        "kind": "measurements",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/evidence/audit.csv",
+        "sha256": "a6ce1e75e6c7a19b5d055e3039e49f179f14f295c4f10eeddec3c296200d17af"
+      },
+      {
+        "id": "coverage",
+        "kind": "measurements",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/evidence/coverage.csv",
+        "sha256": "1c251c42ef6a6ea07cca50fc0280b4068dd65113ee8cd77f06cc10cd50bf0409"
+      },
+      {
+        "id": "decode",
+        "kind": "experiment_log",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/evidence/decode.txt",
+        "sha256": "e51a9170809fe9ccf288cbfbf1d2cb5bbec3f7c76ef194e03ca34307df35f18f"
+      },
+      {
+        "id": "model",
+        "kind": "checksums",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/evidence/model.sha256",
+        "sha256": "3c9bf8277cc1c25ae39043378db34f1dd8a285033a2a5ef67648299acd0b9c72"
+      },
+      {
+        "id": "offload-gpu",
+        "kind": "experiment_log",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/evidence/offload_gpu.txt",
+        "sha256": "e8ebbcf39beff88989b1b320fd2d5278703a06f182c72121f4fc6e91dcd8f6c9"
+      },
+      {
+        "id": "pairs",
+        "kind": "measurements",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/evidence/pairs.csv",
+        "sha256": "8ac8497d69b4eaf322bdb5ecbacc745ff52aef09c9df4ce1c1e9b1019bb8845a"
+      },
+      {
+        "id": "pilot",
+        "kind": "measurements",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/evidence/pilot.csv",
+        "sha256": "628906a69d24d904371b9fe023110a7df17e11a2f8253e331fb066852a3f8aa1"
+      },
+      {
+        "id": "postprocessing",
+        "kind": "experiment_log",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/evidence/postprocessing.txt",
+        "sha256": "7e4d6403709539723aa200f46c54bde4bcd628eda190e017168b9d443d5c3508"
+      },
+      {
+        "id": "prefill",
+        "kind": "experiment_log",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/evidence/prefill.txt",
+        "sha256": "c0a06c2a5e831073bba85ae5ef49db7a9fc0177d85842f47ddde1a1b12e78d8c"
+      },
+      {
+        "id": "snapshot-cpu",
+        "kind": "experiment_log",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/evidence/snapshot_cpu.txt",
+        "sha256": "f6393872c690b9c3fb4e4825cd6cf2ccde1f368898b76e62302c2d7e010d3b7f"
+      },
+      {
+        "id": "usage",
+        "kind": "report",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/implementation/README.md",
+        "sha256": "9ddac39cc2b785587e1faab0d6bbe324186406c0d82d98812680e2b7c5cd3bcd"
+      },
+      {
+        "id": "accelerator-v2",
+        "kind": "source",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/implementation/accelerator_v2.py",
+        "sha256": "e2ca967fda94cb3b4842062ce802c486c8ed9b0b84746ef58f378806e8317c14"
+      },
+      {
+        "id": "accelerator-v3",
+        "kind": "source",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/implementation/accelerator_v3.py",
+        "sha256": "61543b58a249e962f373901bf9cdc9f8ea161c3abdc77b49411c028667d05979"
+      },
+      {
+        "id": "accelerator-v4",
+        "kind": "source",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/implementation/accelerator_v4.py",
+        "sha256": "cf3b50226713a0944f48de6bfa03132e9bb6903ec23ecc515760452ed7c97238"
+      },
+      {
+        "id": "offload-gpu-fixture",
+        "kind": "source",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/implementation/offload_gpu.py",
+        "sha256": "7268a249c1b13f5092de21edaae1c54e0dc878c3e90f689ec6e4a3deff4d728d"
+      },
+      {
+        "id": "offloaded-reference",
+        "kind": "source",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/implementation/offloaded_reference.py",
+        "sha256": "9369fccc9807ae51499d4b4966344366c7b57f9e1195c10a6e5f7dc4ef9bf80d"
+      },
+      {
+        "id": "snapshot-cpu-fixture",
+        "kind": "source",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/implementation/snapshot_cpu.py",
+        "sha256": "93ead73ae0ff52e3551c10889c3e888c4568eb51a12084dee36d1fb5199ab6b4"
+      },
+      {
+        "id": "verify",
+        "kind": "source",
+        "path": "trajectories/gold/cellgemma/ljzylinpr/repeated-prefill/verify.py",
+        "sha256": "900300fca2b6bb46f6ce40e9bab93f81c7d3e29ccbfb4c68b335e636fc20bf5a"
+      }
+    ]
+  }
+}

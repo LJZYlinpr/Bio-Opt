@@ -23,7 +23,7 @@ trajectories/<gold-or-silver>/<method>/<github-login>/<short-topic>/
 └── evidence/          # Optional small measured artifacts or patch
 ```
 
-Reuse the method slug in the catalog. The current project methods use `spatialz`, `isost`, `spagrn`, and `spacetracer`. For a new method, propose a slug in the PR. Use lowercase letters, digits and hyphen separators. Use the submitting account's lowercase GitHub login for its directory and credit everyone who produced the result in `contributors`. A team's members can submit under their own accounts without editing each other's directories.
+Reuse the method slug in the catalog. The current project methods use `cellgemma`, `spatialz`, `isost`, `spagrn`, and `spacetracer`. For a new method, propose a slug in the PR. Use lowercase letters, digits and hyphen separators. Use the submitting account's lowercase GitHub login for its directory and credit everyone who produced the result in `contributors`. A team's members can submit under their own accounts without editing each other's directories.
 
 For example, `spatialz/alice/cache-weights`, `spatialz/alice/stage-overlap` and `spatialz/bob/batch-descriptors` are three different IDs. They can all coexist. Both tiers share the ID namespace `method/github-login/short-topic`. Amend the current record for corrections or add a new comparison for the same mechanism. Give a materially different optimization or experimental question a new topic and link related cases. Keep one archive copy of each trajectory.
 
