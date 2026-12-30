@@ -1,0 +1,275 @@
+{
+  "schema_version": "1.2",
+  "trajectory_id": "spatialz/ljzylinpr/single-pass-radius",
+  "title": "Reuse one outer-radius query for six unnormalized MENDER scales",
+  "category": "silver",
+  "algorithm": "SpatialZ",
+  "submitter": "ljzylinpr",
+  "contributors": [
+    "LJZYlinpr",
+    "Codex agent under maintainer direction"
+  ],
+  "case_id": "spatialz-abca1-v100-20261227",
+  "origin": "agent_autonomous",
+  "agent": {
+    "model": "Codex agent, exact model snapshot unavailable",
+    "harness": "BioOpt Watcher and source inspection, followed by AO/AU CPU confirmation",
+    "config_revision": "BioOpt 7c2777911fec969ec124874d61e41db28ab67596 plus experimental Watcher and AO changes. Per-file revisions included.",
+    "budget": "Two 25-iteration C/D pilots, 12 main windows plus 4 reverse-order repeats. CPU confirmation used one AO attempt with four pairs. The historical search token budget was not recorded.",
+    "human_intervention": "The maintainer specified the two methods, fidelity requirement and resource investigation. The agent implemented and tested the candidates. Independent review remains open."
+  },
+  "decision": "accepted",
+  "review": {
+    "status": "pending",
+    "record": null
+  },
+  "bottlenecks": [
+    "Repeated neighborhood construction and copying accounted for 12.57 s across two C layer means."
+  ],
+  "optimization_mechanisms": [
+    "Bin distances in 1,024-row batches, keep the transposed count convention and omit expression copies only in the descriptor call."
+  ],
+  "baseline_revision": "C szfast.py sha256 53863df0198778559d829ed5aedcd476b1a76b1e1dde69decb17645311b29ee1",
+  "candidate_revision": "D sznext.py sha256 076826a00e6f9fd9270cf31a6559d0dc5c71e91229f152f5e8d28c802c1abaa2",
+  "claim_scope": "18.91% less summed mean wall time for D versus optimized C on two fixed workloads. Read both input layers through finite checks and completed output write. Historical comparison is outside the clock.",
+  "steps": [
+    {
+      "id": "gradient-order",
+      "hypothesis": "Routing repeated ranks could avoid scatter overhead but floating-point addition order matters.",
+      "change": "Try three accumulation orders against direct gather gradients and loss gradients on four shapes.",
+      "invariants": [
+        "Six disjoint bands with right-inclusive boundaries 15 through 90",
+        "Include self, retain type and cell order and preserve spatial coordinates",
+        "Only the pinned descriptor constructor can discard X"
+      ],
+      "result": "Only mode 1 matched both gradients on every shape. Discard modes 0 and 2.",
+      "decision": "diagnosed",
+      "evidence_ids": [
+        "measurements",
+        "gate",
+        "route",
+        "routed"
+      ]
+    },
+    {
+      "id": "sparse-counts",
+      "hypothesis": "Per-cell label votes and repeated type scans dominated earlier host work.",
+      "change": "Use vectorized single-neighbor voting, one-hot sparse counts per radius and the verified OT backward in C.",
+      "invariants": [
+        "Six disjoint bands with right-inclusive boundaries 15 through 90",
+        "Include self, retain type and cell order and preserve spatial coordinates",
+        "Only the pinned descriptor constructor can discard X"
+      ],
+      "result": "Sum of layer means fell from 180.67 to 47.94 seconds. Multiple changes contribute.",
+      "decision": "retained",
+      "evidence_ids": [
+        "measurements",
+        "szfast",
+        "routed_cache"
+      ]
+    },
+    {
+      "id": "max-radius",
+      "hypothesis": "Repeated neighborhood construction and copying accounted for 12.57 s across two C layer means.",
+      "change": "Bin distances in 1,024-row batches, keep the transposed count convention and omit expression copies only in the descriptor call.",
+      "invariants": [
+        "Six disjoint bands with right-inclusive boundaries 15 through 90",
+        "Include self, retain type and cell order and preserve spatial coordinates",
+        "Only the pinned descriptor constructor can discard X"
+      ],
+      "result": "The microenvironment stage fell to 2.84 s and total time fell to 38.87 s. The extra 010 DCCD test saved 15.95%.",
+      "decision": "retained",
+      "evidence_ids": [
+        "measurements",
+        "sznext"
+      ]
+    },
+    {
+      "id": "scale-check",
+      "hypothesis": "A different, larger input could expose count or ordering drift.",
+      "change": "Section 080, 37,068 cells. Read input, run only MENDER radius counts, generate output fingerprint.",
+      "invariants": [
+        "Six disjoint bands with right-inclusive boundaries 15 through 90",
+        "Include self, retain type and cell order and preserve spatial coordinates",
+        "Only the pinned descriptor constructor can discard X"
+      ],
+      "result": "Each of four C/D pairs matched for all six scales, descriptors, axes, type order and coordinates.",
+      "decision": "retained",
+      "evidence_ids": [
+        "measurements",
+        "radius"
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "fixed-workloads",
+      "scope": "Read both input layers through finite checks and completed output write. Historical comparison is outside the clock.",
+      "workload": "ABCA-1 layers 010-011-003 and 041-042-003, 7,929 and 13,383 generated cells with 1,122 genes. 1,000 iterations, 200 projections, seed 42.",
+      "comparison_type": "interleaved",
+      "conditions": {
+        "hardware": "Tesla V100-SXM2 32 GB, 10 logical CPUs per group",
+        "software": "Python environment with NumPy 1.22.2, scipy 1.10.1, sklearn 1.2.2, Squidpy 1.2.3, PyTorch 2.2.2+cu118, POT 0.9.3",
+        "orders": [
+          "ACDDCA",
+          "DCAACD"
+        ],
+        "repeats_per_arm_per_group": 2,
+        "mender_source_sha256": "93533821541143e14e89f91f42e38ba27eb51805b6961666ccaaa3e46f01d103",
+        "spatialz_source_sha256": "58cf0b6812d74d05dbff9d105f9b7718a00d71f502b9e723990fcc3b967d63ff",
+        "sznext_run.py_sha256": "74a0f90a515ca11804dc40e007a338b643049b6cdf1ce4f22440fdad66e66378"
+      },
+      "verification": {
+        "comparison": "16/16 outputs including four repeat windows matched the stored layer file digests, 12 HDF5 datasets and 55 attributes. Three descriptor fingerprints per run agreed across arms."
+      },
+      "timing": {
+        "sum_of_means_s": {
+          "A": 180.66567289829254,
+          "C": 47.94028556346893,
+          "D": 38.87370681762695
+        },
+        "reduction_pct": 18.912233498981955,
+        "reference": "C"
+      },
+      "resources": {
+        "cpu_core_s": {
+          "A": 301.75170336847543,
+          "C": 79.06859918100729,
+          "D": 50.469363346495555
+        },
+        "gpu_board_busy_s": {
+          "A": 42.76440885305405,
+          "C": 13.52777666091919,
+          "D": 13.387412638664246
+        },
+        "pss_peak_gib": {
+          "A": 4.311155319213867,
+          "C": 4.2844109535217285,
+          "D": 4.090575218200684
+        },
+        "vram_peak_gib": {
+          "A": 1.28125,
+          "C": 1.02734375,
+          "D": 1.005859375
+        },
+        "logical_mib_read": {
+          "A": 225.6276195930431,
+          "C": 193.4037604057139,
+          "D": 216.14992335921906
+        },
+        "tcp_max_connections": {
+          "A": 0.0,
+          "C": 0.0,
+          "D": 0.0
+        }
+      },
+      "limitations": [
+        "Only two synthetic layers. OT timing varied. No extrapolation to whole volumes, alternative geometry, normalization or MENDER versions.",
+        "Earlier arm A already includes optimizations. Resource readings are sampled."
+      ],
+      "evidence_ids": [
+        "measurements",
+        "gate",
+        "szfast",
+        "sznext"
+      ]
+    },
+    {
+      "id": "cpu-confirmation",
+      "scope": "Fresh CPU process through output fingerprint, validator timed separately.",
+      "workload": "Section 080, 37,068 cells. Read input, run only MENDER radius counts, generate output fingerprint.",
+      "comparison_type": "paired",
+      "conditions": {
+        "logical_cpus": 4,
+        "order": [
+          "AB",
+          "BA",
+          "AB",
+          "BA"
+        ],
+        "gpu_visible": false
+      },
+      "verification": {
+        "comparison": "Each of four C/D pairs matched for all six scales, descriptors, axes, type order and coordinates."
+      },
+      "timing": {
+        "medians_s": [
+          31.008705701562576,
+          14.5855755393859
+        ],
+        "median_paired_reduction_pct": 52.895881885228995
+      },
+      "limitations": [
+        "Isolated stage, including startup. This cannot measure a full pipeline gain."
+      ],
+      "evidence_ids": [
+        "measurements",
+        "radius"
+      ]
+    }
+  ],
+  "artifacts": {
+    "other_evidence": [
+      {
+        "id": "check",
+        "kind": "code",
+        "path": "trajectories/silver/spatialz/ljzylinpr/single-pass-radius/check.py",
+        "sha256": "9a0aa56c7200c77323af6e756cfa221ea5c8eb411fe398ed0c20f7261bb4fbef"
+      },
+      {
+        "id": "gate",
+        "kind": "measurements",
+        "path": "trajectories/silver/spatialz/ljzylinpr/single-pass-radius/gate.json",
+        "sha256": "e678518bb06c2995dde12968740341d4c79c05f4c7276b57a7ee442749e49aa7"
+      },
+      {
+        "id": "measurements",
+        "kind": "measurements",
+        "path": "trajectories/silver/spatialz/ljzylinpr/single-pass-radius/measurements.json",
+        "sha256": "7e752a5a70ea8c1dcbe58e33c1cce6b3eb9c3b9fa8b9acdc16b1170456fd25a9"
+      },
+      {
+        "id": "build_route",
+        "kind": "code",
+        "path": "trajectories/silver/spatialz/ljzylinpr/single-pass-radius/src/build_route.sh",
+        "sha256": "ce50c213109dbb9414926c0da6717d0d76a9291b3a8ae2bddff75bd555a750a1"
+      },
+      {
+        "id": "radius",
+        "kind": "code",
+        "path": "trajectories/silver/spatialz/ljzylinpr/single-pass-radius/src/radius.py",
+        "sha256": "7bfec721459a60fa4b26e36e1acb7c077e5f3949ba43bb85080c69f417706d46"
+      },
+      {
+        "id": "route",
+        "kind": "code",
+        "path": "trajectories/silver/spatialz/ljzylinpr/single-pass-radius/src/route.py",
+        "sha256": "71f62252975d060be682e1a34ce32edc54c56766c399207aaad9f11e5bc7a120"
+      },
+      {
+        "id": "routed",
+        "kind": "code",
+        "path": "trajectories/silver/spatialz/ljzylinpr/single-pass-radius/src/routed.cu",
+        "sha256": "78a930d9e29bf9db2a85f4075b7f36feb049622272e45c3478f53848b6e839e4"
+      },
+      {
+        "id": "routed_cache",
+        "kind": "code",
+        "path": "trajectories/silver/spatialz/ljzylinpr/single-pass-radius/src/routed_cache.py",
+        "sha256": "b881fc1c1020a7f854ed2a518673be74fb41507ca11a98a01cc2bb865cac88bf"
+      },
+      {
+        "id": "szfast",
+        "kind": "code",
+        "path": "trajectories/silver/spatialz/ljzylinpr/single-pass-radius/src/szfast.py",
+        "sha256": "53863df0198778559d829ed5aedcd476b1a76b1e1dde69decb17645311b29ee1"
+      },
+      {
+        "id": "sznext",
+        "kind": "code",
+        "path": "trajectories/silver/spatialz/ljzylinpr/single-pass-radius/src/sznext.py",
+        "sha256": "076826a00e6f9fd9270cf31a6559d0dc5c71e91229f152f5e8d28c802c1abaa2"
+      }
+    ]
+  }
+}

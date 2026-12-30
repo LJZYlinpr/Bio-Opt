@@ -1,0 +1,317 @@
+{
+  "schema_version": "1.2",
+  "trajectory_id": "tangram/ljzylinpr/ordered-normal-initializer",
+  "title": "Preserve the NumPy random stream while parallelizing FP32 matrix initialization",
+  "category": "silver",
+  "algorithm": "Tangram",
+  "submitter": "ljzylinpr",
+  "contributors": [
+    "LJZYlinpr",
+    "Codex agent under maintainer direction"
+  ],
+  "case_id": "tangram-abca1-v100-20261227",
+  "origin": "agent_autonomous",
+  "agent": {
+    "model": "Codex agent, exact model snapshot unavailable",
+    "harness": "BioOpt Watcher and source inspection, followed by AO/AU CPU confirmation",
+    "config_revision": "BioOpt 7c2777911fec969ec124874d61e41db28ab67596 plus experimental Watcher and AO changes. Per-file revisions included.",
+    "budget": "Two 25-epoch B/D pilots and 12 main windows. Two CPU AO attempts, one rejected negative-control pair and four valid pairs. The historical search token budget was not recorded.",
+    "human_intervention": "The maintainer specified the two methods, fidelity requirement and resource investigation. The agent implemented and tested the candidates. Independent review remains open."
+  },
+  "decision": "accepted",
+  "review": {
+    "status": "pending",
+    "record": null
+  },
+  "bottlenecks": [
+    "The first section in each pair leaves initialization exposed. Preparation cost 13.37 s across the two B means."
+  ],
+  "optimization_mechanisms": [
+    "Draw legacy MT19937 uniforms in order. Transform pairs in parallel, compact accepted samples in block order and give the tail back to NumPy."
+  ],
+  "baseline_revision": "B candidate_score.py sha256 9652407471c544926ae5d12b46b9fb658eae43259533cf71be046ce61484b521",
+  "candidate_revision": "D next_score.py sha256 677cd261a160408069d1bbb8e0f013b82c757b42a0168e087331566b303c80ff",
+  "claim_scope": "7.03% less summed mean wall time for D versus optimized B on two fixed workloads. First preparation through both CPU projections and validation. Includes prefetch and excludes process startup, warmup and full H5AD serialization.",
+  "steps": [
+    {
+      "id": "score",
+      "hypothesis": "Repeated cosine score operations may waste GPU work.",
+      "change": "Keep shared tensors and target cache from A and fuse the predicted cosine path in B.",
+      "invariants": [
+        "Freshly seeded legacy NumPy RandomState with no cached Gaussian",
+        "Bitwise FP32 matrix and unchanged subsequent RNG state",
+        "Fixed cells-mode loss, epochs, full projection and validation"
+      ],
+      "result": "The retained variant passed score, gradient and optimizer-step checks on 010 and 041. Total fell from 87.40 to 83.90 s. The synthetic edge microtest was slower.",
+      "decision": "retained",
+      "evidence_ids": [
+        "measurements",
+        "gate",
+        "score",
+        "fused"
+      ]
+    },
+    {
+      "id": "ordered-polar",
+      "hypothesis": "The first section in each pair leaves initialization exposed. Preparation cost 13.37 s across the two B means.",
+      "change": "Draw legacy MT19937 uniforms in order. Transform pairs in parallel, compact accepted samples in block order and give the tail back to NumPy.",
+      "invariants": [
+        "Freshly seeded legacy NumPy RandomState with no cached Gaussian",
+        "Bitwise FP32 matrix and unchanged subsequent RNG state",
+        "Fixed cells-mode loss, epochs, full projection and validation"
+      ],
+      "result": "First preparation fell to 7.46 s. Training stayed near 69 s. Both full paired workloads became faster.",
+      "decision": "retained",
+      "evidence_ids": [
+        "measurements",
+        "polar-cpp",
+        "polar",
+        "polar_check"
+      ]
+    },
+    {
+      "id": "wrong-output",
+      "hypothesis": "A superficially fast candidate could be accepted if the verifier misses one changed value.",
+      "change": "Perturb the final matrix element after initialization.",
+      "invariants": [
+        "Freshly seeded legacy NumPy RandomState with no cached Gaussian",
+        "Bitwise FP32 matrix and unchanged subsequent RNG state",
+        "Fixed cells-mode loss, epochs, full projection and validation"
+      ],
+      "result": "Validation failed despite 9.14 to 5.14 s. Stop after the first pair.",
+      "decision": "rejected",
+      "evidence_ids": [
+        "measurements",
+        "experiment"
+      ]
+    },
+    {
+      "id": "rng-state",
+      "hypothesis": "Matching one matrix could still leave a different stream.",
+      "change": "CPU initialization only, four 2,048 by 12,677 matrices per run, seeds 42, 7, 104 and 131.",
+      "invariants": [
+        "Freshly seeded legacy NumPy RandomState with no cached Gaussian",
+        "Bitwise FP32 matrix and unchanged subsequent RNG state",
+        "Fixed cells-mode loss, epochs, full projection and validation"
+      ],
+      "result": "All four pairs matched the full matrix and RNG state digests. A deliberate last-element change failed validation in the first pair.",
+      "decision": "retained",
+      "evidence_ids": [
+        "measurements",
+        "experiment"
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "fixed-workloads",
+      "scope": "First preparation through both CPU projections and validation. Includes prefetch and excludes process startup, warmup and full H5AD serialization.",
+      "workload": "ABCA-1 section pairs 015/010 and 041/012. Each section ran 1,000 epochs in FP32 cells mode, seed 42, with projection to 1,122 genes.",
+      "comparison_type": "interleaved",
+      "conditions": {
+        "hardware": "Tesla V100-SXM2 32 GB, 10 logical CPUs per group",
+        "software": "NumPy 1.23.5, PyTorch 2.5.1+cu124, SciPy 1.11.4, g++ 13.3.0",
+        "orders": [
+          "ABDDBA",
+          "DBAABD"
+        ],
+        "repeats_per_arm_per_group": 2,
+        "tgnext_run.py_sha256": "7eb8606788c9530be8b43b2d49fa4d7bf1aaf9a470289e7c7121324c73ccfa4f",
+        "pipeline.py_sha256": "749e27cf526d3b8bf95323bc64c655b123ecd98d88ef8325783913d61b427a74"
+      },
+      "verification": {
+        "comparison": "24/24 section results matched historical official and prefetch reference fingerprints and scalars across eight fields. Mapping, projection, history, reference and spatial axes, training and projection gene axes, held-out Pearson."
+      },
+      "timing": {
+        "sum_of_means_s": {
+          "A": 87.39866161346436,
+          "B": 83.9007658958435,
+          "D": 78.00655519962311
+        },
+        "reduction_pct": 7.025216794251454,
+        "reference": "B"
+      },
+      "resources": {
+        "cpu_core_s": {
+          "A": 107.27244614549201,
+          "B": 103.47942736467377,
+          "D": 103.33893475435556
+        },
+        "gpu_board_busy_s": {
+          "A": 71.91267798423767,
+          "B": 68.5575,
+          "D": 68.16499999999999
+        },
+        "pss_peak_gib": {
+          "A": 2.2063956260681152,
+          "B": 2.2522201538085938,
+          "D": 1.9569849967956543
+        },
+        "vram_peak_gib": {
+          "A": 4.220703125,
+          "B": 4.0390625,
+          "D": 4.0390625
+        },
+        "logical_mib_read": {
+          "A": 115.17580267686186,
+          "B": 118.23124480398624,
+          "D": 136.61333265515384
+        },
+        "tcp_max_connections": {
+          "A": 0.0,
+          "B": 0.0,
+          "D": 0.0
+        }
+      },
+      "limitations": [
+        "Two section pairs only. Distributional similarity is insufficient. Recheck library builds, seeds, compiler flags, shapes, threading and the legacy random state before reuse.",
+        "Earlier arm A already includes optimizations. Resource readings are sampled."
+      ],
+      "evidence_ids": [
+        "measurements",
+        "gate",
+        "candidate_score",
+        "next_score"
+      ]
+    },
+    {
+      "id": "cpu-confirmation",
+      "scope": "Fresh CPU process through output fingerprint, validator timed separately.",
+      "workload": "CPU initialization only, four 2,048 by 12,677 matrices per run, seeds 42, 7, 104 and 131.",
+      "comparison_type": "paired",
+      "conditions": {
+        "logical_cpus": 4,
+        "order": [
+          "AB",
+          "BA",
+          "AB",
+          "BA"
+        ],
+        "gpu_visible": false
+      },
+      "verification": {
+        "comparison": "All four pairs matched the full matrix and RNG state digests. A deliberate last-element change failed validation in the first pair."
+      },
+      "timing": {
+        "medians_s": [
+          9.176374502945691,
+          5.153845635475591
+        ],
+        "median_paired_reduction_pct": 44.16014503766078
+      },
+      "limitations": [
+        "Isolated stage, including startup. This cannot measure a full pipeline gain."
+      ],
+      "evidence_ids": [
+        "measurements",
+        "experiment"
+      ]
+    }
+  ],
+  "artifacts": {
+    "other_evidence": [
+      {
+        "id": "check",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/check.py",
+        "sha256": "9a0aa56c7200c77323af6e756cfa221ea5c8eb411fe398ed0c20f7261bb4fbef"
+      },
+      {
+        "id": "gate",
+        "kind": "measurements",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/gate.json",
+        "sha256": "3a8892962db9461dc6f066d25e9e7d3d243b0476f2b6496e78033cf1e08e5840"
+      },
+      {
+        "id": "measurements",
+        "kind": "measurements",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/measurements.json",
+        "sha256": "a09097af12e0286178fd8fbbe4def9d5f8f98d19b52b79ac2d98ad6fbc6b8775"
+      },
+      {
+        "id": "polar_check",
+        "kind": "measurements",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/polar_check.json",
+        "sha256": "fc57cd1d1bc201d2d25932b027fec9c1c2819de8c0a4c65f622014697c9d3c19"
+      },
+      {
+        "id": "adam",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/src/adam.cu",
+        "sha256": "5112e13e00b8073a627e15a59284a9dfab0c0587b0efc2578e75ee6534950d3d"
+      },
+      {
+        "id": "adam_exact",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/src/adam_exact.py",
+        "sha256": "e62d6724eb722c7fda5689a4ec311cb7615f8e85fbc17b78f22b871a42871df6"
+      },
+      {
+        "id": "build",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/src/build.sh",
+        "sha256": "74061c4112a1e348e9a86870334fa6a3e929119604e3ca447d63394a14d3a5eb"
+      },
+      {
+        "id": "build_polar",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/src/build_polar.sh",
+        "sha256": "1b4c8ff177b307a7e91061b38d61558dc2324d24cb470dd1dc8e170c368c6719"
+      },
+      {
+        "id": "candidate",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/src/candidate.py",
+        "sha256": "5cd576e1e9974a118922b702ebb01a6f606a921375425e9fd4a35c03e5a563d5"
+      },
+      {
+        "id": "candidate_score",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/src/candidate_score.py",
+        "sha256": "9652407471c544926ae5d12b46b9fb658eae43259533cf71be046ce61484b521"
+      },
+      {
+        "id": "experiment",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/src/experiment.py",
+        "sha256": "74338f2a715fed0184679b14bc1212672ec50a7935cfb6de9a315e646c4f2b37"
+      },
+      {
+        "id": "fast",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/src/fast.py",
+        "sha256": "f00ac65b23977221992c6130932eddbb5267f0612b3fd49740d2e3a08a2b88de"
+      },
+      {
+        "id": "fused",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/src/fused.py",
+        "sha256": "7319314454adbd9cf2cd268566caa67370e82a71a42adf00d815367e216c4eab"
+      },
+      {
+        "id": "next_score",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/src/next_score.py",
+        "sha256": "677cd261a160408069d1bbb8e0f013b82c757b42a0168e087331566b303c80ff"
+      },
+      {
+        "id": "polar-cpp",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/src/polar.cpp",
+        "sha256": "32b95dca755098e3cea1ece8c59e79ccb78d5cd9c494357bb60c305e5d707596"
+      },
+      {
+        "id": "polar",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/src/polar.py",
+        "sha256": "5302ae9e490107863416ea58e3b75f68fbbb1c660262c8066f130df06754b34b"
+      },
+      {
+        "id": "score",
+        "kind": "code",
+        "path": "trajectories/silver/tangram/ljzylinpr/ordered-normal-initializer/src/score.cu",
+        "sha256": "186fbecd24d4d911c35e82f8c46712bbe7bbefa408e5a64c4a29414c04031132"
+      }
+    ]
+  }
+}

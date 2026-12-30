@@ -1,0 +1,305 @@
+{
+  "schema_version": "1.2",
+  "trajectory_id": "tangram/ljzylinpr/abca1-147-section-prefetch",
+  "category": "silver",
+  "title": "Tangram on all 147 ABCA-1 sections with ordered Adam arithmetic, addmm and lookahead",
+  "algorithm": "Tangram",
+  "submitter": "ljzylinpr",
+  "contributors": [
+    "LJZYlinpr",
+    "Codex agent under maintainer direction"
+  ],
+  "case_id": "abca1-tangram-full-v100",
+  "origin": "agent_autonomous",
+  "bottlenecks": [
+    "Inactive branches, optimizer traffic and inter-section waits",
+    "Alternating small and large matrices on shared devices"
+  ],
+  "optimization_mechanisms": [
+    "Omit inactive branches with strict guards",
+    "Retain FP32 operation order in CUDA Adam and combine density and projection gradients with addmm",
+    "One active optimizer and one lookahead per device"
+  ],
+  "baseline_revision": "Upstream 4c68995a418f41dc8caef567598c4d9b47781a13",
+  "candidate_revision": "Prefetch worker sha256 c272804b2a2fbe7f46f0373b56441a865141dc73a378356c04bbfddedb77a795 with Mapper sha256 4cc2121ad1b90ccd7df38bb432ccc65106e8d0ee004d801e90f427a3f88b3d4c",
+  "agent": {
+    "model": "Codex agent. Exact historical model snapshot unavailable.",
+    "harness": "BioOpt Watch with a controller and four ordered Tangram workers",
+    "config_revision": "BioOpt fa8f9e543aa7e19f630e5d8b69501bdf26c78262 with the archived scripts and lanes in measurements.json",
+    "budget": "Three implementations, 8 sections each at 30 epochs for the pilot, then 147 each at 1,000 epochs. Four V100s, ten CPU cores per worker. Prior search token cap unavailable.",
+    "human_intervention": "The maintainer requested an upstream comparison with monitoring, full workload and fidelity. The agent assembled and tested the implementations. Independent evaluation is pending."
+  },
+  "decision": "accepted",
+  "review": {
+    "status": "pending",
+    "record": null
+  },
+  "claim_scope": "Four V100s, 147 sections, 4,167,870 target cells. Four block wall times summed to 5,994.14 s upstream and 3,150.75 s with prefetch, a 1.902x speedup through projection and validation, excluding H5AD serialization and merge.",
+  "steps": [
+    {
+      "id": "strict-rollout",
+      "hypothesis": "Inactive losses could cost time even when their coefficients vanish.",
+      "change": "Check sections 019, 052 and 080, then roll the specialized Mapper out to the full stored workload.",
+      "invariants": [
+        "Same target sections, references and axis ordering",
+        "Seed 42, cells mode, FP32 and 1,000 epochs",
+        "Preserve projection, history, held-out statistic and enabled loss terms"
+      ],
+      "result": "147 pairs of mapping and projection files matched, as did the merged projection.",
+      "decision": "retained",
+      "evidence_ids": [
+        "production",
+        "production-table",
+        "pilots",
+        "src-legacy-py"
+      ]
+    },
+    {
+      "id": "unsafe-fusion",
+      "hypothesis": "Combining density and projection and changing Adam could reduce work.",
+      "change": "Compare the fused branch on the 060 window and section 080.",
+      "invariants": [
+        "Same target sections, references and axis ordering",
+        "Seed 42, cells mode, FP32 and 1,000 epochs",
+        "Preserve projection, history, held-out statistic and enabled loss terms"
+      ],
+      "result": "Both runs were faster but differed in mapping and projection. Reject under the exact contract.",
+      "decision": "rejected",
+      "evidence_ids": [
+        "pilots"
+      ]
+    },
+    {
+      "id": "arithmetic",
+      "hypothesis": "Fused updates must preserve operation order.",
+      "change": "Reproduce foreach rounding in CUDA, then check gradient layout and addmm.",
+      "invariants": [
+        "Same target sections, references and axis ordering",
+        "Seed 42, cells mode, FP32 and 1,000 epochs",
+        "Preserve projection, history, held-out statistic and enabled loss terms"
+      ],
+      "result": "Exact Adam and addmm matched both pilots. The addmm upstream timings were collected in a different run.",
+      "decision": "retained",
+      "evidence_ids": [
+        "pilots",
+        "src-adam-cu",
+        "src-candidate-py"
+      ]
+    },
+    {
+      "id": "admission",
+      "hypothesis": "Overlapping preparation may avoid the memory cost of simultaneous training.",
+      "change": "Test two training workers, then one active worker with prefetch and a separate 12-section test.",
+      "invariants": [
+        "Same target sections, references and axis ordering",
+        "Seed 42, cells mode, FP32 and 1,000 epochs",
+        "Preserve projection, history, held-out statistic and enabled loss terms"
+      ],
+      "result": "Two workers reached 25,924 MiB on large pairs. Lookahead reduced the eight-section training gap from 36.93 to 7.85 s.",
+      "decision": "retained",
+      "evidence_ids": [
+        "pilots",
+        "src-worker_modes-py"
+      ]
+    },
+    {
+      "id": "full-watch",
+      "hypothesis": "Kernel gains could disappear across a mixed full workload.",
+      "change": "Rotate three implementations over matched blocks with startup, preparation, projection and verification.",
+      "invariants": [
+        "Same target sections, references and axis ordering",
+        "Seed 42, cells mode, FP32 and 1,000 epochs",
+        "Preserve projection, history, held-out statistic and enabled loss terms"
+      ],
+      "result": "Both optimized implementations matched all 147 official fingerprints. Prefetch was 1.902x as fast on the measured scope.",
+      "decision": "retained",
+      "evidence_ids": [
+        "measurements",
+        "sections-table",
+        "src-lanes-json"
+      ]
+    },
+    {
+      "id": "later-audit",
+      "hypothesis": "Preparation, projection and cosine work still consume exposed time.",
+      "change": "Test target caching, asynchronous projection and fused cosine on subsets.",
+      "invariants": [
+        "Same target sections, references and axis ordering",
+        "Seed 42, cells mode, FP32 and 1,000 epochs",
+        "Preserve projection, history, held-out statistic and enabled loss terms"
+      ],
+      "result": "The eight-section audit saved 4.31% and the subsequent four-section pilot saved 4.07% on different baselines.",
+      "decision": "diagnosed",
+      "evidence_ids": [
+        "pilots"
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "production",
+      "comparison_type": "historical output comparison",
+      "scope": "Three historical complete runs with output serialization and merge.",
+      "workload": "147 measured sections, 1,122 genes.",
+      "conditions": {
+        "source": "frozen ABCA-1 inputs, varying device availability and preparation"
+      },
+      "verification": {
+        "comparison": "147/147 pairs of mapping and projection H5AD files matched the initial run for legacy. Two whole-brain H5AD comparisons each matched 24 datasets and 82 attributes."
+      },
+      "timing": {
+        "initial_production": 7045.356844,
+        "later_upstream": 6344.239028,
+        "strict_legacy": 4870.556439
+      },
+      "limitations": [
+        "Different startup, input readiness and hardware allocation. No controlled speed ratio from these intervals."
+      ],
+      "evidence_ids": [
+        "production",
+        "production-table"
+      ]
+    },
+    {
+      "id": "full-watch",
+      "comparison_type": "matched workload",
+      "scope": "Sum of block makespans with fresh worker startup, inputs, fitting, projection, held-out evaluation and hashing.",
+      "workload": "147 sections and 4,167,870 targets across four ordered blocks.",
+      "conditions": {
+        "arms": [
+          "official",
+          "legacy",
+          "prefetch"
+        ],
+        "repeats_per_section": 1,
+        "gpus": 4,
+        "cores_per_worker": 10
+      },
+      "verification": {
+        "comparison": "Both optimized arms matched 147 official fingerprints each. Disabled all-NaN diagnostics were checked by count. Other fields matched exactly."
+      },
+      "timing": {
+        "official": {
+          "elapsed_s": 5994.136020183563,
+          "speedup": 1.0
+        },
+        "legacy": {
+          "elapsed_s": 4244.4526109695435,
+          "speedup": 1.4122282823212735
+        },
+        "prefetch": {
+          "elapsed_s": 3150.749696493149,
+          "speedup": 1.9024475434704202
+        }
+      },
+      "limitations": [
+        "Excludes output file serialization and merging. No individual attribution within the combined changes. Later initialization speedups cover only a subset."
+      ],
+      "evidence_ids": [
+        "measurements",
+        "sections-table",
+        "src-worker_modes-py"
+      ]
+    }
+  ],
+  "artifacts": {
+    "other_evidence": [
+      {
+        "id": "check",
+        "kind": "source",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/check.py",
+        "sha256": "bcba389138c270266b3e134d58858de83723ad12e9c738989a831e4ba4d0f22e"
+      },
+      {
+        "id": "measurements",
+        "kind": "measurements",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/measurements.json",
+        "sha256": "c4c3a5f7952f218fc55513287937c92fc3e27443396825e2f38f8b9d7233b4c5"
+      },
+      {
+        "id": "pilots",
+        "kind": "measurements",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/pilots.json",
+        "sha256": "7deaf45544be1a1bed5c841d9bf53049bde1c2fdfb1d32ef9a1cc7826a2d18b7"
+      },
+      {
+        "id": "production-table",
+        "kind": "measurements",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/production.csv",
+        "sha256": "b7430612d4e8d1a9e5b3e2cf4ccd0a403025bef781026442d792e76cde4c8eda"
+      },
+      {
+        "id": "production",
+        "kind": "measurements",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/production.json",
+        "sha256": "1300701e53d59ae309bc7786025cf9b1ba3e05b5e23523bc1b8ab70a9459a57c"
+      },
+      {
+        "id": "sections-table",
+        "kind": "measurements",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/sections.csv",
+        "sha256": "22099b6907c4dee8fdaef8869aa7544182086e2646de07e02197eabba2e6dfeb"
+      },
+      {
+        "id": "src-adam-cu",
+        "kind": "source",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/src/adam.cu",
+        "sha256": "5112e13e00b8073a627e15a59284a9dfab0c0587b0efc2578e75ee6534950d3d"
+      },
+      {
+        "id": "src-adam_exact-py",
+        "kind": "source",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/src/adam_exact.py",
+        "sha256": "e62d6724eb722c7fda5689a4ec311cb7615f8e85fbc17b78f22b871a42871df6"
+      },
+      {
+        "id": "src-candidate-py",
+        "kind": "source",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/src/candidate.py",
+        "sha256": "5cd576e1e9974a118922b702ebb01a6f606a921375425e9fd4a35c03e5a563d5"
+      },
+      {
+        "id": "src-config-py",
+        "kind": "source",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/src/config.py",
+        "sha256": "5adba67d29ebe1d2bdea4b98ca7bdb927a39bdcf324be0f5d443ef0804f2273c"
+      },
+      {
+        "id": "src-lanes-json",
+        "kind": "measurements",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/src/lanes.json",
+        "sha256": "89b707a4aed7a481c27d641a8b6db791d16dd7213d115e1dd53a086b950bde61"
+      },
+      {
+        "id": "src-legacy-py",
+        "kind": "source",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/src/legacy.py",
+        "sha256": "01b5354c20ed6b03feb597fc0bf094128294fb29305c22c96944737c7bd02744"
+      },
+      {
+        "id": "src-phase-py",
+        "kind": "source",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/src/phase.py",
+        "sha256": "8c9ad1ecdbf193b87f4f3688f3bb8f236fdbc3dc1e3dd5f3fd2218e2c0ee49b3"
+      },
+      {
+        "id": "src-run_section-py",
+        "kind": "source",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/src/run_section.py",
+        "sha256": "6ec1ba5e50e4e7b19f2c49ca8cfc9527dad0ee06fb6b4d8f357a62d8bc7e14f3"
+      },
+      {
+        "id": "src-worker-py",
+        "kind": "source",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/src/worker.py",
+        "sha256": "ff5042679a223ea1411328eae8616c3130ddc62d133a75f60311c2b51558f390"
+      },
+      {
+        "id": "src-worker_modes-py",
+        "kind": "source",
+        "path": "trajectories/silver/tangram/ljzylinpr/abca1-147-section-prefetch/src/worker_modes.py",
+        "sha256": "0b5e0284c772ac82dbaab293ef8ea786f4e560273d7c2b7e9f6ba01a0f7dc70f"
+      }
+    ]
+  }
+}
